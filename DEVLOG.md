@@ -33,7 +33,7 @@ Rebuilt on the house shell rather than adapted in place. The workbook stayed the
 | Contrast, ink and muted | 18.0 and 5.9 |
 | Theme switch | chrome and charts repaint |
 | Card navigation | fourth card opens costs |
-| Gate | passphrase `ofw` unlocks the page |
+| Gate | passphrase `osw` unlocks the page |
 
 **Open**
 

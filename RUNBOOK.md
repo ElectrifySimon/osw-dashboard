@@ -3,7 +3,7 @@
 ## Live
 
 https://electrifysimon.github.io/osw-dashboard/
-Passphrase: `ofw` (Staticrypt, no remember-me).
+Passphrase: `osw` (Staticrypt, no remember-me).
 
 ## Rebuild after a data change
 
@@ -31,7 +31,7 @@ If a new sheet changes the shape of a series, the derived value goes `None` and 
 python3 -m http.server 8099
 python3 /path/to/dashboard-designer/scripts/canon_audit.py http://127.0.0.1:8099/build/index.html --pass compute
 python3 /path/to/dashboard-designer/scripts/responsive_qa.py http://127.0.0.1:8099/build/index.html
-python3 scripts/probe.py http://127.0.0.1:8099/index.html /tmp/gate ofw
+python3 scripts/probe.py http://127.0.0.1:8099/index.html /tmp/gate osw
 ```
 
 Pass conditions from the last run: canon audit first card 338px (limit 340), tabs 273px, contrast 18.0 and 5.9, zero horizontal overflow. Responsive QA passes at 320, 390, 414, 600, 768, 1024 and 1440. Gate probe: five tabs, every plot holds an instance, no page errors, fourth KPI opens costs.

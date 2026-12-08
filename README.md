@@ -2,7 +2,7 @@
 
 A single-page dashboard on offshore wind: what is installed, where the resource sits, how the technology is changing, and what it costs.
 
-Live: https://electrifysimon.github.io/osw-dashboard/ (passphrase `ofw`)
+Live: https://electrifysimon.github.io/osw-dashboard/ (passphrase `osw`)
 
 ## What it shows
 
@@ -30,7 +30,7 @@ python3 build.py                # -> build/index.html
 bash publish.sh                 # -> gated/index.html, encrypted, then index.html
 ```
 
-`publish.sh` runs the first two steps, gates the result with Staticrypt using `gate-template.html`, and copies the encrypted page to the repo root. The passphrase lives in the `OSW_PASS` environment variable, defaulting to `ofw`.
+`publish.sh` runs the first two steps, gates the result with Staticrypt using `gate-template.html`, and copies the encrypted page to the repo root. The passphrase lives in the `OSW_PASS` environment variable, defaulting to `osw`.
 
 Run publish before `git add`. The script rewrites `index.html`, so staging first would commit the previous build.
 

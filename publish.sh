@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PASS="${OSW_PASS:-ofw}"
+PASS="${OSW_PASS:-osw}"
 
 python3 scripts/build_data.py
 python3 build.py
