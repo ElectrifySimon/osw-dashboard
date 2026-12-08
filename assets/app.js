@@ -1,0 +1,909 @@
+/* Offshore wind dashboard — rendering.
+   Data layer: window.__DATA__ (one JSON, inlined at build).
+   Every figure on the page is computed here from that object. */
+(() => {
+  'use strict';
+  const D = window.__DATA__;
+  const S = D.series, T = D.tables, X = D.derived;
+
+  /* ---------- small helpers ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const arr = (r, i) => (r && r.length > i ? r[i] : null);
+  const num = v => (v === null || v === undefined || v === '' || Number.isNaN(v)) ? 'n/a' : v;
+
+  const nf = new Intl.NumberFormat('en-GB');
+  function fmt(v, dec = 0) {
+    if (v === null || v === undefined || Number.isNaN(v)) return 'n/a';
+    const a = Math.abs(v);
+    if (a >= 10000 && dec === 0) return nf.format(Math.round(v));
+    if (dec === 0) return nf.format(Math.round(v));
+    return nf.format(Number(v.toFixed(dec)));
+  }
+  function compact(v) {
+    const a = Math.abs(v);
+    if (a >= 1e6) return (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'm';
+    if (a >= 1e4) return nf.format(Math.round(v));
+    if (a >= 1000) return nf.format(Math.round(v));
+    return fmt(v, a < 10 ? 2 : 1);
+  }
+  const signPct = v => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+
+  /* ---------- theme ---------- */
+  const THEME_KEY = 'osw-theme';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem(THEME_KEY, t);
+    const b = $('#themeLabel');
+    if (b) b.textContent = t === 'dark' ? 'Light' : 'Dark';
+    const btn = $('#theme');
+    if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    window.dispatchEvent(new Event('osw-theme'));
+  }
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  /* ---------- chart primitives (read tokens at call time) ---------- */
+  function tokens() {
+    return {
+      ink: cssv('--ink'), muted: cssv('--muted'), line: cssv('--line'),
+      accent: cssv('--accent'), surface: cssv('--surface'), soft: cssv('--accent-soft'),
+      warn: cssv('--warn'),
+    };
+  }
+  const PALETTE = () => {
+    const t = tokens();
+    return [t.accent, '#00A3CA', '#86BC25', '#F4B700', '#EE8700', '#B03218', '#6E368C', '#58585A'];
+  };
+
+  function axisCommon(t) {
+    return {
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: t.muted, fontSize: 11, fontFamily: 'Inter' },
+      splitLine: { show: false },
+    };
+  }
+  function catAxis(t, data, extra = {}) {
+    return Object.assign({
+      type: 'category', data, boundaryGap: true,
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: t.muted, fontSize: 11, fontFamily: 'Inter', hideOverlap: true },
+      splitLine: { show: false },
+    }, extra);
+  }
+  function valAxis(t, extra = {}) {
+    return Object.assign({
+      type: 'value',
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: t.muted, fontSize: 11, fontFamily: 'Inter', formatter: v => compact(v) },
+      splitLine: { show: true, lineStyle: { color: t.line, width: 1 } },
+    }, extra);
+  }
+  function base(t, grid = {}) {
+    return {
+      animationDuration: 480,
+      textStyle: { fontFamily: 'Inter', color: t.ink, fontSize: 12 },
+      grid: Object.assign({ left: 6, right: 14, top: 30, bottom: 6, containLabel: true }, grid),
+      tooltip: {
+        trigger: 'axis', confine: true,
+        backgroundColor: t.surface, borderColor: t.line, borderWidth: 1,
+        textStyle: { color: t.ink, fontSize: 12, fontFamily: 'Inter' },
+        padding: [8, 10], extraCssText: 'box-shadow:0 8px 24px -12px rgba(0,0,0,.35);border-radius:8px;',
+        axisPointer: { type: 'line', lineStyle: { color: t.line, width: 1 } },
+      },
+      legend: {
+        bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 14,
+        textStyle: { color: t.muted, fontSize: 11, fontFamily: 'Inter' },
+        type: 'scroll', pageIconSize: 9, pageTextStyle: { color: t.muted, fontSize: 10 },
+      },
+    };
+  }
+  const areaStyle = (t, op = 0.11) => ({
+    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+      { offset: 0, color: hexa(t.accent, op + 0.06) },
+      { offset: 1, color: hexa(t.accent, 0.01) },
+    ]),
+  });
+  function hexa(hex, a) {
+    const h = hex.replace('#', '');
+    const s = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const n = parseInt(s, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  const charts = new Map(); // id -> instance
+  function mount(id, build) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (charts.has(id)) { charts.get(id).resize(); return; }
+    const c = echarts.init(el, null, { renderer: 'canvas' });
+    c.setOption(build());
+    charts.set(id, c);
+  }
+  function remountAll() {
+    charts.forEach((c, id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      c.setOption(buildById[id](), true);
+    });
+  }
+  const buildById = {};
+  function reg(id, fn) { buildById[id] = fn; }
+
+  window.addEventListener('osw-theme', () => { if (charts.size) remountAll(); if (document.getElementById('map') && document.getElementById('map').querySelector('svg')) drawMap(); });
+  let rt;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => charts.forEach(c => c.resize()), 160);
+  });
+
+  /* ---------- panels ---------- */
+  const PANELS = [
+    /* overview */
+    { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed offshore wind has grown ${X.capacity_multiple} times since ${X.capacity_first_year}`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
+    { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()} per cent of installed capacity`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
+    { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
+    { tab: 'overview', id: 'gentop', span: 'half', h: 'h300', title: () => `${topGen().name} produces ${topGen().share} per cent of offshore wind electricity`, unit: 'Generation by country and area (TWh), 2024', src: 'IRENA (2026b)', draw: 'gentop' },
+    { tab: 'overview', id: 'gap', span: 'third', h: 'h300', title: () => `The build rate has to rise ${X.build_ratio} times to meet the 2030 pathway`, unit: 'Capacity added per year (GW), 2025 actual against 2026 to 2030 requirement', src: 'IRENA, COP31 Presidency and GRA (2026)', draw: 'gap' },
+    { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: () => `${X.pathway_pct} per cent of the 2030 pathway is built`, unit: `Installed capacity against target (GW), ${X.capacity_year}`, src: 'IRENA, COP31 Presidency and GRA (2026)', draw: 'ambition' },
+    { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
+
+    /* resource */
+    { tab: 'resource', id: 'map', span: 'full', h: 'h460', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map' },
+    { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
+    { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
+    { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
+
+    /* technology */
+    { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: () => `Annual additions peaked at ${fmt(peakOf(S.additions).v, 1)} GW in ${peakOf(S.additions).y}`, unit: 'Net change in installed capacity (GW per year)', src: 'IRENA (2026b)', draw: 'additions' },
+    { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: () => `The average turbine went from ${X.turbine_first} MW to ${X.turbine_now} MW`, unit: 'Turbine capacity (MW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'turbine' },
+    { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: () => `The average project reached ${fmt(lastOf(S.project_size).v)} MW`, unit: 'Average offshore wind farm capacity (MW)', src: 'IRENA (2026c)', draw: 'size' },
+    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: () => `Patent activity peaked at ${fmt(patentPeak().total)} families a year in ${patentPeak().year}`, unit: 'International patent families by technology component', src: 'IRENA (2026a)', draw: 'patents' },
+    { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: () => `${topMarket().name} holds ${fmt(topMarket().share, 1)} per cent of installed capacity`, unit: 'Installed capacity (GW) and share of world total, end 2025', src: 'IRENA (2026b)', draw: 'top10' },
+    { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: 'What is moving on the technology side', unit: 'Designs and components in commercial use', src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
+
+    /* costs */
+    { tab: 'costs', id: 'lcoe', span: 'two', h: 'h330', title: () => `The levelised cost fell ${Math.abs(X.lcoe_change).toFixed(0)} per cent between ${X.lcoe_first_year} and ${arr(lastOf(S.lcoe), 0)}`, unit: 'Levelised cost of electricity (USD/kWh, 2025 money), global and by region', src: 'IRENA (2026c)', draw: 'lcoe' },
+    { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: () => `The turbine is ${turbineShare()} per cent of installed cost`, unit: 'Share of total installed cost by component, per cent', src: 'IRENA (2026c)', draw: 'breakdown' },
+    { tab: 'costs', id: 'tic', span: 'half', h: 'h300', title: () => `Installed cost fell ${Math.abs(X.tic_change).toFixed(0)} per cent since ${arr(S.tic_trend[0], 0)}`, unit: 'Total installed cost (2025 USD/kW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'tic' },
+    { tab: 'costs', id: 'cf', span: 'half', h: 'h300', title: () => `Capacity factors rose from ${cfFirst()} to ${cfLast()} per cent`, unit: 'Capacity factor of newly commissioned projects (per cent)', src: 'IRENA (2026c)', draw: 'cf' },
+    { tab: 'costs', id: 'omtrend', span: 'half', h: 'h300', title: () => `Fixed O&M sits at ${fmt(omLast())} USD per kW a year`, unit: 'Fixed operation and maintenance cost (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omtrend' },
+    { tab: 'costs', id: 'omcountry', span: 'half', h: 'h300', title: () => `${omMax().c} carries the highest fixed O&M cost`, unit: 'Average fixed O&M cost by country (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omcountry' },
+    { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: () => `Annual investment needs to reach ${fmt(investNeed())} billion USD`, unit: 'Offshore wind investment (USD billion a year, 2025 money)', src: 'IRENA (2026c)', draw: 'invest' },
+    { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: () => `The cost of capital ranges from ${waccRange().min} to ${waccRange().max} per cent`, unit: 'Real after-tax weighted average cost of capital (per cent), 2025', src: 'IRENA (2026c)', draw: 'wacc' },
+    { tab: 'costs', id: 't-market', span: 'third', h: 'hauto', title: 'Costs and performance by market', unit: 'Weighted averages for projects commissioned in 2025', src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
+  ];
+
+  /* ---------- derived claim helpers ---------- */
+  function topRegion() { const r = [...S.regions].sort((a, b) => b[1] - a[1])[0]; return r[0]; }
+  function topRegionShare() { const tot = S.regions.reduce((s, r) => s + (r[1] || 0), 0); return ((topRegionValue() / tot) * 100).toFixed(0); }
+  function topRegionValue() { const r = [...S.regions].sort((a, b) => b[1] - a[1])[0]; return r[1]; }
+  function topGen() {
+    const tot = S.gen_top10.reduce((s, r) => s + (r[1] || 0), 0);
+    const top = [...S.gen_top10].sort((a, b) => b[1] - a[1])[0];
+    return { name: top[0], share: ((top[1] / tot) * 100).toFixed(0) };
+  }
+  function sidsTotal() { return S.sids_potential.reduce((s, r) => s + (r[1] || 0) + (r[2] || 0), 0); }
+  function peakOf(rows) { let b = { y: null, v: -Infinity }; rows.forEach(r => { if (r[1] > b.v) b = { y: r[0], v: r[1] }; }); return b; }
+  function lastOf(rows) { const r = rows[rows.length - 1]; return { y: r[0], v: r[1] }; }
+  function patentPeak() {
+    let b = { year: null, total: -1 };
+    S.patents.forEach(r => { const tot = r.slice(1).reduce((s, v) => s + (typeof v === 'number' ? v : 0), 0); if (tot > b.total) b = { year: r[0], total: tot }; });
+    return b;
+  }
+  function topMarket() {
+    const r = [...S.top10].sort((a, b) => b[2] - a[2])[0];
+    return { name: r[0], share: r[3] };
+  }
+  function turbineShare() {
+    const r = S.cost_breakdown.find(x => /turbine/i.test(String(x[0]))) || S.cost_breakdown[0];
+    return fmt(r[1], 0);
+  }
+  function cfFirst() { return fmt(S.cf_trend[0][2], 1); }
+  function cfLast() { const l = S.cf_trend[S.cf_trend.length - 1]; return fmt(l[2], 0); }
+  function omLast() { const l = S.om_trend[S.om_trend.length - 1]; return l[2]; }
+  function omMax() { const r = [...S.om_country].sort((a, b) => b[1] - a[1])[0]; return { c: r[0], v: r[1] }; }
+  function investNeed() { const l = S.invest_gap[S.invest_gap.length - 1]; return l[1]; }
+  function waccRange() {
+    const v = S.wacc_offshore.map(r => r[1]).filter(x => typeof x === 'number');
+    return { min: Math.min(...v).toFixed(1), max: Math.max(...v).toFixed(1) };
+  }
+
+  /* ---------- builders ---------- */
+  reg('capacity', () => {
+    const t = tokens(); const p = PALETTE();
+    return Object.assign(base(t, { left: 4, right: 18, top: 26, bottom: 4 }), {
+      legend: { show: false },
+      xAxis: catAxis(t, S.capacity.map(r => r[0]), { boundaryGap: false }),
+      yAxis: valAxis(t, { name: 'GW', nameTextStyle: { color: t.muted, fontSize: 10, padding: [0, 0, 0, -6] }, nameGap: 14 }),
+      series: [{
+        type: 'line', name: 'Installed capacity', data: S.capacity.map(r => r[1]),
+        lineStyle: { width: 2.4, color: p[0] }, itemStyle: { color: p[0] },
+        symbol: 'circle', symbolSize: 5, showSymbol: true,
+        areaStyle: areaStyle(t),
+        emphasis: { focus: 'series' },
+        markPoint: {
+          symbol: 'circle', symbolSize: 7,
+          itemStyle: { color: p[0], borderColor: cssv('--surface'), borderWidth: 2 },
+          label: { show: true, position: 'top', color: t.ink, fontSize: 12, fontWeight: 600, formatter: v => fmt(v.value, 1) + ' GW' },
+          data: [{ coord: [S.capacity.length - 1, S.capacity[S.capacity.length - 1][1]], value: S.capacity[S.capacity.length - 1][1] }],
+        },
+      }],
+    });
+  });
+
+  reg('regions', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = S.regions.filter(r => r[1] !== null);
+    return Object.assign(base(t, { left: 4, right: 10, top: 8, bottom: 8 }), {
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${fmt(x.value, 1)} GW</b> (${x.percent.toFixed(0)}%)` },
+      legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 }, type: 'scroll' },
+      graphic: [{
+        type: 'text', left: 'center', top: '38%',
+        style: { text: fmt(rows.reduce((a, r) => a + (r[1] || 0), 0), 1) + ' GW', fill: t.ink, fontSize: 17, fontWeight: 600, fontFamily: 'Inter', align: 'center' },
+      }, {
+        type: 'text', left: 'center', top: '46%',
+        style: { text: 'installed', fill: t.muted, fontSize: 10.5, fontFamily: 'Inter', align: 'center' },
+      }],
+      series: [{
+        type: 'pie', radius: ['58%', '80%'], center: ['50%', '44%'], avoidLabelOverlap: true,
+        itemStyle: { borderColor: cssv('--surface'), borderWidth: 2 },
+        label: { show: true, formatter: '{d}%', color: t.muted, fontSize: 11, fontFamily: 'Inter', fontWeight: 600 },
+        labelLine: { length: 8, length2: 8, lineStyle: { color: t.line } },
+        data: rows.map((r, i) => ({ name: r[0], value: r[1], itemStyle: { color: p[i % p.length] } })),
+      }],
+    });
+  });
+
+  reg('generation', () => {
+    const t = tokens(); const p = PALETTE();
+    return Object.assign(base(t, { top: 24, bottom: 4 }), {
+      legend: { show: false },
+      xAxis: catAxis(t, S.generation.map(r => r[0]), { boundaryGap: false }),
+      yAxis: valAxis(t, { name: 'TWh', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      series: [{
+        type: 'line', data: S.generation.map(r => r[1]), smooth: false,
+        lineStyle: { width: 2.2, color: p[1] }, itemStyle: { color: p[1] },
+        symbol: 'none', areaStyle: { color: hexa(p[1], 0.12) },
+      }],
+    });
+  });
+
+  reg('gentop', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = [...S.gen_top10].sort((a, b) => b[1] - a[1]).slice(0, 8).reverse();
+    return Object.assign(base(t, { left: 4, right: 26, top: 10, bottom: 4 }), {
+      legend: { show: false },
+      grid: { left: 4, right: 30, top: 10, bottom: 4, containLabel: true },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${fmt(x.value, 1)} TWh</b>` },
+      xAxis: valAxis(t, { splitLine: { show: true, lineStyle: { color: t.line } }, axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      yAxis: catAxis(t, rows.map(r => shortName(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, width: 108, overflow: 'truncate' } }),
+      series: [{ type: 'bar', data: rows.map(r => r[1]), barWidth: '58%', itemStyle: { color: p[1], borderRadius: [0, 3, 3, 0] }, label: { show: true, position: 'right', color: t.muted, fontSize: 10.5, formatter: x => fmt(x.value, 1) } }],
+    });
+  });
+
+  reg('gap', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = S.deploy_gap;
+    return Object.assign(base(t, { top: 20, bottom: 6 }), {
+      legend: { show: false },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${rows[x.dataIndex][0]}<br/><b>${x.value} GW</b> a year` },
+      xAxis: catAxis(t, rows.map(r => /needed/i.test(r[0]) ? '2026 to 2030\nrequired each year' : '2025\nadded'), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, lineHeight: 14, width: 110, overflow: 'break' } }),
+      yAxis: valAxis(t, { name: 'GW/yr', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      series: [{
+        type: 'bar', barWidth: '44%',
+        data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 0 ? p[7] : p[0], borderRadius: [4, 4, 0, 0] } })),
+        label: { show: true, position: 'top', color: t.ink, fontSize: 12, fontWeight: 600, formatter: x => fmt(x.value, 1) },
+      }],
+    });
+  });
+
+  reg('ambition', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = S.ambition.filter(r => typeof r[2] === 'number').slice(0, 2);
+    const labels = rows.map(r => `${r[0].replace(/\s*\(.*\)/, '')} ${r[1]}`);
+    const target = rows[0] ? rows[0][2] : X.pathway_2030;
+    return Object.assign(base(t, { top: 22, bottom: 6 }), {
+      legend: { show: false },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
+      xAxis: catAxis(t, ['Installed 2025', labels[0] || 'Pathway'], { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, width: 90, overflow: 'break', lineHeight: 13 } }),
+      yAxis: valAxis(t, { name: 'GW', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      series: [
+        {
+          type: 'bar', barWidth: '46%', stack: 'a',
+          data: [
+            { value: X.capacity_now, itemStyle: { color: p[0], borderRadius: [4, 4, 0, 0] } },
+            { value: X.capacity_now, itemStyle: { color: p[0], borderRadius: [4, 4, 0, 0] } },
+          ],
+          label: { show: true, position: 'inside', color: '#fff', fontSize: 10.5, formatter: x => fmt(x.value, 1) },
+        },
+        {
+          type: 'bar', barWidth: '46%', stack: 'a',
+          data: [
+            { value: 0, itemStyle: { color: 'transparent' } },
+            { value: Math.max(0, target - X.capacity_now), itemStyle: { color: hexa(p[0], 0.2), borderRadius: [4, 4, 0, 0] } },
+          ],
+          label: { show: true, position: 'top', color: t.muted, fontSize: 10.5, formatter: x => (x.value ? '+' + fmt(x.value, 0) : '') },
+        },
+      ],
+    });
+  });
+
+  /* map: equirectangular bubbles */
+  reg('map', () => null); // drawn as SVG, registered for theme redraw
+  function drawMap() {
+    const host = document.getElementById('map');
+    if (!host) return;
+    host.classList.add('mapwrap');
+    const t = tokens();
+    const rows = S.resource_map.filter(r => typeof r[4] === 'number' && typeof r[5] === 'number');
+    const W = 1000, H = 480, PAD = 12;
+    const x = lon => PAD + ((lon + 180) / 360) * (W - PAD * 2);
+    const y = lat => PAD + ((84 - clamp(lat, -58, 84)) / (84 + 58)) * (H - PAD * 2);
+    const max = Math.max(...rows.map(r => (r[2] || 0) + (r[3] || 0)));
+    const rOf = v => 3 + Math.sqrt(v / max) * 26;
+    const parts = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Technical potential by country and area">`];
+    // graticule
+    for (let i = 1; i < 6; i++) {
+      const gx = PAD + (i * (W - PAD * 2)) / 6;
+      parts.push(`<line x1="${gx}" y1="${PAD}" x2="${gx}" y2="${H - PAD}" stroke="${hexa(t.line, .55)}" stroke-width="1"/>`);
+    }
+    for (let i = 1; i < 4; i++) {
+      const gy = PAD + (i * (H - PAD * 2)) / 4;
+      parts.push(`<line x1="${PAD}" y1="${gy}" x2="${W - PAD}" y2="${gy}" stroke="${hexa(t.line, .55)}" stroke-width="1"/>`);
+    }
+    rows.sort((a, b) => ((b[2] || 0) + (b[3] || 0)) - ((a[2] || 0) + (a[3] || 0)));
+    rows.forEach(r => {
+      const [name, , fixed, floating, lat, lon] = r;
+      const tot = (fixed || 0) + (floating || 0);
+      const rad = rOf(tot);
+      const share = tot ? (floating || 0) / tot : 0;
+      const fill = hexa(t.accent, 0.18 + 0.42 * (tot / max));
+      parts.push(`<g class="bub" data-name="${esc(name)}" data-tot="${tot}" data-fixed="${fixed || 0}" data-float="${floating || 0}" data-lat="${lat}" data-lon="${lon}">`);
+      parts.push(`<circle cx="${x(lon).toFixed(1)}" cy="${y(lat).toFixed(1)}" r="${rad.toFixed(1)}" fill="${fill}" stroke="${t.accent}" stroke-width="${rad > 8 ? 1.2 : 0.8}" stroke-opacity="${0.35 + 0.4 * share}"/>`);
+      if (tot > max * 0.12) parts.push(`<text x="${(x(lon)).toFixed(1)}" y="${(y(lat) + 3.2).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="9.5" font-weight="600" fill="${t.ink}" opacity=".85" pointer-events="none">${esc(String(name).split(' ')[0])}</text>`);
+      parts.push('</g>');
+    });
+    parts.push('</svg>');
+    const box = host;
+    if (box) {
+      box.innerHTML = parts.join('') + `<div class="tip" id="maptip"></div>`;
+      const tip = document.getElementById('maptip');
+      box.querySelectorAll('g.bub').forEach(g => {
+        g.style.cursor = 'pointer';
+        g.addEventListener('mousemove', ev => {
+          const b = box.getBoundingClientRect();
+          tip.style.left = (ev.clientX - b.left) + 'px';
+          tip.style.top = (ev.clientY - b.top) + 'px';
+          tip.style.opacity = '1';
+          tip.innerHTML = `<b>${esc(g.dataset.name)}</b>
+            <div class="r"><span>Total</span><span>${fmt(+g.dataset.tot)} GW</span></div>
+            <div class="r"><span>Fixed</span><span>${fmt(+g.dataset.fixed)} GW</span></div>
+            <div class="r"><span>Floating</span><span>${fmt(+g.dataset.float)} GW</span></div>`;
+        });
+        g.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+      });
+    }
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function shortName(s) { return String(s).replace('United Kingdom', 'UK').replace('United States', 'US').replace('Chinese Taipei', 'Taiwan').replace('Republic of Korea', 'Korea').replace('Russian Federation', 'Russia'); }
+
+  reg('potregion', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = [...S.potential_region].sort((a, b) => (a[1] + a[2]) - (b[1] + b[2]));
+    return Object.assign(base(t, { left: 4, right: 18, top: 12, bottom: 26 }), {
+      grid: { left: 4, right: 20, top: 12, bottom: 28, containLabel: true },
+      legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
+      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      yAxis: catAxis(t, rows.map(r => r[0].replace('Europe & Central Asia', 'Europe and Central Asia').replace('Middle East & North Africa', 'Middle East and North Africa').replace('Latin America & Caribbean', 'Latin America and Caribbean')), { axisLabel: { color: t.muted, fontSize: 10.5, width: 130, overflow: 'truncate' } }),
+      series: [
+        { name: 'Fixed-bottom', type: 'bar', stack: 'p', data: rows.map(r => r[1]), itemStyle: { color: p[0] }, barWidth: '62%' },
+        { name: 'Floating', type: 'bar', stack: 'p', data: rows.map(r => r[2]), itemStyle: { color: p[1], borderRadius: [0, 3, 3, 0] } },
+      ],
+    });
+  });
+
+  reg('sids', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = [...S.sids_potential].map(r => ({ n: r[0], f: r[1] || 0, fl: r[2] || 0, tot: (r[1] || 0) + (r[2] || 0) }))
+      .filter(r => r.tot >= 1).sort((a, b) => b.tot - a.tot).slice(0, 12).reverse();
+    return Object.assign(base(t, { left: 4, right: 18, top: 12, bottom: 26 }), {
+      grid: { left: 4, right: 20, top: 12, bottom: 28, containLabel: true },
+      legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
+      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      yAxis: catAxis(t, rows.map(r => r.n), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
+      series: [
+        { name: 'Fixed-bottom', type: 'bar', stack: 's', data: rows.map(r => r.f), itemStyle: { color: p[0] }, barWidth: '64%' },
+        { name: 'Floating', type: 'bar', stack: 's', data: rows.map(r => r.fl), itemStyle: { color: p[1], borderRadius: [0, 3, 3, 0] } },
+      ],
+    });
+  });
+
+  reg('additions', () => {
+    const t = tokens(); const p = PALETTE();
+    const peak = peakOf(S.additions);
+    return Object.assign(base(t, { top: 22, bottom: 6 }), {
+      legend: { show: false },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 1) + ' GW' },
+      xAxis: catAxis(t, S.additions.map(r => r[0])),
+      yAxis: valAxis(t, { name: 'GW', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      series: [{
+        type: 'bar', barWidth: '56%',
+        data: S.additions.map(r => ({ value: r[1], itemStyle: { color: r[0] === peak.y ? p[0] : hexa(p[0], 0.42), borderRadius: [3, 3, 0, 0] } })),
+      }],
+    });
+  });
+
+  reg('turbine', () => {
+    const t = tokens(); const p = PALETTE();
+    const cats = S.turbine.map(r => r[0]);
+    return Object.assign(base(t, { top: 22, bottom: 26 }), {
+      legend: { data: ['Average', '5th to 95th percentile'], bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
+      xAxis: catAxis(t, cats, { boundaryGap: false }),
+      yAxis: valAxis(t, { name: 'MW', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      series: [
+        { name: '5th to 95th percentile', type: 'line', data: S.turbine.map(r => r[2]), stack: 'band', lineStyle: { opacity: 0 }, symbol: 'none', areaStyle: { color: 'transparent' }, silent: true, tooltip: { show: false } },
+        { name: '5th to 95th percentile', type: 'line', data: S.turbine.map(r => (r[3] - r[2])), stack: 'band', lineStyle: { opacity: 0 }, symbol: 'none', areaStyle: { color: hexa(p[0], 0.12) }, silent: true, tooltip: { show: false } },
+        { name: 'Average', type: 'line', data: S.turbine.map(r => r[1]), lineStyle: { width: 2.4, color: p[0] }, itemStyle: { color: p[0] }, symbol: 'circle', symbolSize: 4, z: 5 },
+      ],
+    });
+  });
+
+  reg('size', () => {
+    const t = tokens(); const p = PALETTE();
+    return Object.assign(base(t, { top: 22, bottom: 6 }), {
+      legend: { show: false },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' MW' },
+      xAxis: catAxis(t, S.project_size.map(r => r[0]), { boundaryGap: false }),
+      yAxis: valAxis(t, { name: 'MW', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      series: [{ type: 'line', data: S.project_size.map(r => r[1]), lineStyle: { width: 2.2, color: p[2] }, itemStyle: { color: p[2] }, symbol: 'circle', symbolSize: 4, areaStyle: { color: hexa(p[2], 0.12) } }],
+    });
+  });
+
+  reg('patents', () => {
+    const t = tokens(); const p = PALETTE();
+    const comps = ['Floating foundations', 'Fixed foundations', 'Installation', 'Power transmission', 'Towers', 'Other'];
+    const idx = [1, 2, 3, 4, 5, 6];
+    return Object.assign(base(t, { top: 16, bottom: 28 }), {
+      legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 10, textStyle: { color: t.muted, fontSize: 10.5 }, type: 'scroll' },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
+      xAxis: catAxis(t, S.patents.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, interval: 3 } }),
+      yAxis: valAxis(t, {}),
+      series: comps.map((c, i) => ({
+        name: c, type: 'bar', stack: 'pat', barWidth: '70%',
+        data: S.patents.map(r => r[idx[i]] || 0),
+        itemStyle: { color: p[i % p.length] },
+      })),
+    });
+  });
+
+  reg('top10', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = [...S.top10].sort((a, b) => b[2] - a[2]);
+    return Object.assign(base(t, { top: 12, bottom: 4 }), {
+      legend: { show: false },
+      grid: { left: 4, right: 22, top: 12, bottom: 6, containLabel: true },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 2) + ' GW' },
+      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      yAxis: catAxis(t, rows.map(r => shortName(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
+      series: [{ type: 'bar', barWidth: '58%', data: rows.map(r => ({ value: r[2], itemStyle: { color: r[3] > 20 ? p[0] : hexa(p[0], 0.4), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10, color: t.muted, formatter: x => x.value + ' GW' } }],
+    });
+  });
+
+  reg('lcoe', () => {
+    const t = tokens(); const p = PALETTE();
+    const cats = S.lcoe.map(r => r[0]);
+    const seriesDef = [
+      { n: 'Global', i: 1, c: p[0], w: 2.6, sym: true },
+      { n: 'Asia', i: 2, c: p[1], w: 1.6, sym: false },
+      { n: 'Europe', i: 3, c: p[2], w: 1.6, sym: false },
+      { n: 'North America', i: 4, c: p[3], w: 1.6, sym: false },
+    ].filter(s => S.lcoe.some(r => typeof r[s.i] === 'number'));
+    return Object.assign(base(t, { top: 18, bottom: 26 }), {
+      legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 14, textStyle: { color: t.muted, fontSize: 11 } },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => v === null ? 'n/a' : Number(v).toFixed(3) + ' USD/kWh' },
+      xAxis: catAxis(t, cats, { boundaryGap: false }),
+      yAxis: valAxis(t, { name: 'USD/kWh', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14, axisLabel: { color: t.muted, fontSize: 11, formatter: v => (v * 1000).toFixed(0) + 'c' } }),
+      series: seriesDef.map(s => ({
+        name: s.n, type: 'line', data: S.lcoe.map(r => (typeof r[s.i] === 'number' ? r[s.i] : null)),
+        lineStyle: { width: s.w, color: s.c }, itemStyle: { color: s.c },
+        symbol: s.sym ? 'circle' : 'none', symbolSize: 4, connectNulls: true,
+        areaStyle: s.n === 'Global' ? areaStyle(t, 0.09) : undefined,
+      })),
+    });
+  });
+
+  reg('breakdown', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = [...S.cost_breakdown].sort((a, b) => b[1] - a[1]);
+    return Object.assign(base(t, { top: 10, bottom: 6 }), {
+      legend: { show: false },
+      grid: { left: 4, right: 34, top: 10, bottom: 6, containLabel: true },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}%</b>` },
+      xAxis: valAxis(t, { max: 100, axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
+      yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10.5, width: 120, overflow: 'truncate' } }),
+      series: [{ type: 'bar', barWidth: '62%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 0 ? p[0] : hexa(p[0], 0.35 + 0.1 * (rows.length - i)), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10.5, color: t.muted, formatter: '{c}%' } }],
+    });
+  });
+
+  function bandChart(rows, label, unit, color) {
+    return () => {
+      const t = tokens(); const p = PALETTE();
+      return Object.assign(base(t, { top: 18, bottom: 26 }), {
+        legend: { data: [label, '5th to 95th percentile'], bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => (v === null ? 'n/a' : fmt(v, 1)) },
+        xAxis: catAxis(t, rows.map(r => r[0]), { boundaryGap: false }),
+        yAxis: valAxis(t, { name: unit, nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+        series: [
+          { name: '5th to 95th percentile', type: 'line', data: rows.map(r => r[1]), stack: 'b', lineStyle: { opacity: 0 }, symbol: 'none', areaStyle: { color: 'transparent' }, silent: true, tooltip: { show: false } },
+          { name: '5th to 95th percentile', type: 'line', data: rows.map(r => r[3] - r[1]), stack: 'b', lineStyle: { opacity: 0 }, symbol: 'none', areaStyle: { color: hexa(color || p[0], 0.12) }, silent: true, tooltip: { show: false } },
+          { name: label, type: 'line', data: rows.map(r => r[2]), lineStyle: { width: 2.4, color: color || p[0] }, itemStyle: { color: color || p[0] }, symbol: 'circle', symbolSize: 4, z: 4 },
+        ],
+      });
+    };
+  }
+  reg('tic', bandChart(S.tic_trend, 'Weighted average', 'USD/kW'));
+  reg('cf', bandChart(S.cf_trend, 'Weighted average', '%'));
+  reg('omtrend', bandChart(S.om_trend, 'Weighted average', 'USD/kW/yr'));
+
+  reg('omcountry', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = [...S.om_country].sort((a, b) => b[1] - a[1]).slice(0, 10).reverse();
+    return Object.assign(base(t, { top: 10, bottom: 6 }), {
+      legend: { show: false },
+      grid: { left: 4, right: 34, top: 10, bottom: 6, containLabel: true },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}</b> USD/kW/yr` },
+      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
+      series: [{ type: 'bar', barWidth: '60%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === rows.length - 1 ? p[0] : hexa(p[0], 0.45), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10, color: t.muted } }],
+    });
+  });
+
+  reg('invest', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = S.invest_gap;
+    return Object.assign(base(t, { top: 16, bottom: 4 }), {
+      legend: { show: false },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value} bn USD</b> a year` },
+      xAxis: catAxis(t, rows.map(r => String(r[0])), { axisLabel: { color: t.muted, fontSize: 10, interval: 0, width: 70, overflow: 'break', lineHeight: 12 } }),
+      yAxis: valAxis(t, { name: 'USD bn', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      series: [{ type: 'bar', barWidth: '50%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === rows.length - 1 ? p[0] : hexa(p[0], 0.4), borderRadius: [3, 3, 0, 0] } })), label: { show: true, position: 'top', fontSize: 10.5, color: t.muted } }],
+    });
+  });
+
+  reg('wacc', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = [...S.wacc_offshore].sort((a, b) => a[1] - b[1]);
+    const min = rows[0][1], max = rows[rows.length - 1][1];
+    return Object.assign(base(t, { top: 10, bottom: 6 }), {
+      legend: { show: false },
+      grid: { left: 4, right: 34, top: 10, bottom: 6, containLabel: true },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}%</b>` },
+      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
+      yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, width: 120, overflow: 'truncate' } }),
+      series: [{ type: 'bar', barWidth: '58%', data: rows.map(r => ({ value: r[1], itemStyle: { color: hexa(p[0], 0.25 + 0.65 * ((r[1] - min) / (max - min || 1))), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10, color: t.muted, formatter: '{c}%' } }],
+    });
+  });
+
+  /* ---------- tables ---------- */
+  const tableState = {};
+  function renderTable(card, spec) {
+    const host = card.querySelector('.tbl-host');
+    const src = spec.table === 'market_2025' ? T.market_2025 : T.potential_table;
+    const cols = src.columns.map(c => String(c || ''));
+    const rows = src.rows.map(r => r.slice());
+    const key = spec.id;
+    const regionI = cols.findIndex(c => /region/i.test(c));
+    const st = tableState[key] = tableState[key] || { sort: null, dir: -1, q: '', region: 'All', limit: 400 };
+
+    const regions = regionI >= 0
+      ? ['All', ...Array.from(new Set(rows.map(r => String(r[regionI]))).values())].filter(Boolean)
+      : ['All'];
+
+    host.innerHTML = `
+      ${rows.length > 25 ? `<div class="toolrow">
+        <input class="search" type="search" placeholder="Search country or market" aria-label="Search table">
+        ${regionI >= 0 ? `<div class="chips"><span class="lbl">Region</span>${regions.map(r => `<button class="chip" data-r="${esc(r)}" aria-pressed="${r === 'All'}">${esc(shortRegion(r))}</button>`).join('')}</div>` : ''}
+      </div>` : ''}
+      <div class="tbl-wrap"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+      <div class="tblcount"></div>`;
+
+    const tbody = host.querySelector('tbody');
+    const thead = host.querySelector('thead tr');
+    const count = host.querySelector('.tblcount');
+    const search = host.querySelector('.search');
+
+    thead.innerHTML = cols.map((c, i) => `<th data-i="${i}" class="${i === 0 ? '' : 'n'}">${esc(c)}</th>`).join('');
+
+    function paint() {
+      let view = rows.slice();
+      if (st.q) {
+        const q = st.q.toLowerCase();
+        view = view.filter(r => cols.some((c, i) => String(r[i] ?? '').toLowerCase().includes(q)));
+      }
+      if (regionI >= 0 && st.region !== 'All') view = view.filter(r => String(r[regionI]) === st.region);
+      if (st.sort !== null) {
+        const i = st.sort, d = st.dir;
+        view.sort((a, b) => {
+          const av = a[i], bv = b[i];
+          if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * d;
+          return String(av ?? '').localeCompare(String(bv ?? '')) * d;
+        });
+      }
+      tbody.innerHTML = view.slice(0, st.limit).map(r => `<tr>${cols.map((c, i) => {
+        const v = r[i];
+        const numeric = typeof v === 'number';
+        const isYear = /^year$/i.test(c.trim());
+        let txt = '';
+        if (v !== null && v !== undefined && v !== '') {
+          if (isYear) txt = String(v);
+          else if (numeric) txt = Number.isInteger(v) ? fmt(v) : fmt(v, Math.abs(v) < 20 ? 3 : 1);
+          else txt = String(v);
+        }
+        return `<td class="${i === 0 ? 'name' : (numeric ? 'n' : '')}">${esc(txt)}</td>`;
+      }).join('')}</tr>`).join('');
+      count.textContent = `${fmt(view.length)} ${view.length === 1 ? 'row' : 'rows'}${view.length > st.limit ? `, first ${st.limit} shown` : ''}`;
+    }
+    paint();
+
+    thead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+      const i = +th.dataset.i;
+      if (st.sort === i) st.dir *= -1; else { st.sort = i; st.dir = -1; }
+      thead.querySelectorAll('th').forEach(x => x.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', st.dir === 1 ? 'ascending' : 'descending');
+      paint();
+    }));
+    if (search) {
+      let deb;
+      search.addEventListener('input', () => {
+        clearTimeout(deb);
+        deb = setTimeout(() => { st.q = search.value.trim(); paint(); }, 120);
+      });
+    }
+    host.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      st.region = b.dataset.r;
+      host.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      paint();
+    }));
+  }
+  function shortRegion(r) {
+    return String(r).replace('Europe & Central Asia', 'Europe, Central Asia')
+      .replace('Middle East & North Africa', 'Middle East, North Africa')
+      .replace('Latin America & Caribbean', 'Latin America')
+      .replace('Sub-Saharan Africa', 'Sub-Saharan Africa');
+  }
+
+  function renderSummary(host) {
+    const rows = [
+      ['Installed capacity', fmt(X.capacity_now, 1) + ' GW', X.capacity_year],
+      ['Capacity added in the year', '+' + fmt(X.capacity_added, 1) + ' GW', X.capacity_year],
+      ['Generation', fmt(X.generation_now, 1) + ' TWh', X.generation_year],
+      ['Average LCOE', X.lcoe_now.toFixed(3) + ' USD/kWh', X.year_last],
+      ['Total installed cost', fmt(X.tic_now) + ' USD/kW', X.year_last],
+      ['Technical potential', fmt(Math.round(X.potential_total)) + ' GW', '2021'],
+      ['2030 pathway', fmt(X.pathway_2030) + ' GW', 2030],
+    ];
+    host.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Measure</th><th class="n">Value</th><th class="n">Year</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="name">${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${esc(String(r[2]))}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  /* ---------- cards ---------- */
+  function renderCards(host, name) {
+    const t = T[name];
+    if (!t) return;
+    const cols = t.columns;
+    const nameI = cols.findIndex(c => /name/i.test(c));
+    const descI = cols.findIndex(c => /desc/i.test(c));
+    const trlI = cols.findIndex(c => /trl|status/i.test(c));
+    host.innerHTML = `<div class="cards2">${t.rows.filter(r => r[nameI]).slice(0, 8).map(r => `
+      <div class="mini">
+        <h4>${esc(r[nameI])}</h4>
+        <p>${esc(r[descI] || '')}</p>
+        ${r[trlI] ? `<span class="tag">${esc(r[trlI])}</span>` : ''}
+      </div>`).join('')}</div>`;
+  }
+
+  /* ---------- KPI strip ---------- */
+  function kpiStrip() {
+    const items = [
+      { label: 'Installed capacity', v: X.capacity_now, unit: 'GW', to: 'overview', icon: 'i-bolt', dec: 1 },
+      { label: 'Technical potential', v: Math.round(X.potential_total), unit: 'GW', to: 'resource', icon: 'i-globe' },
+      { label: 'Average turbine', v: X.turbine_now, unit: 'MW', to: 'technology', icon: 'i-fan', dec: 1 },
+      { label: 'Global average LCOE', v: X.lcoe_now, unit: 'USD/kWh', to: 'costs', icon: 'i-coin', dec: 3 },
+      { label: 'Build rate needed', v: X.needed_per_year, unit: 'GW a year', to: 'technology', icon: 'i-up' },
+    ];
+    const host = document.getElementById('kpis');
+    host.innerHTML = items.map(it => `
+      <button class="kpi" data-go="${it.to}" type="button">
+        <div class="kt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#${it.icon}"/></svg><span>${esc(it.label)}</span></div>
+        <div class="kv">${fmt(it.v, it.dec || 0)}<span class="u">${esc(it.unit)}</span></div>
+      </button>`).join('');
+    host.querySelectorAll('.kpi').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+  }
+
+  /* ---------- tabs ---------- */
+  const TABS = [
+    { id: 'overview', n: '01', label: 'Overview', icon: 'i-pulse' },
+    { id: 'resource', n: '02', label: 'Resource', icon: 'i-globe' },
+    { id: 'technology', n: '03', label: 'Technology', icon: 'i-fan' },
+    { id: 'costs', n: '04', label: 'Costs', icon: 'i-coin' },
+    { id: 'data', n: '05', label: 'Data and notes', icon: 'i-doc' },
+  ];
+  let current = 'overview';
+
+  function buildTabs() {
+    const host = document.getElementById('tabs');
+    host.innerHTML = TABS.map(t => `<button class="tab" role="tab" id="tab-${t.id}" aria-controls="v-${t.id}" aria-selected="${t.id === current}" data-screen="${t.id}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#${t.icon}"/></svg>
+      <span class="n">${t.n}</span>${t.label}</button>`).join('');
+    host.querySelectorAll('.tab').forEach(b => {
+      b.addEventListener('click', () => show(b.dataset.screen));
+      b.addEventListener('keydown', ev => {
+        const i = TABS.findIndex(x => x.id === b.dataset.screen);
+        let j = null;
+        if (ev.key === 'ArrowRight') j = (i + 1) % TABS.length;
+        if (ev.key === 'ArrowLeft') j = (i - 1 + TABS.length) % TABS.length;
+        if (ev.key === 'Home') j = 0;
+        if (ev.key === 'End') j = TABS.length - 1;
+        if (j !== null) { ev.preventDefault(); show(TABS[j].id); document.getElementById('tab-' + TABS[j].id).focus(); }
+      });
+    });
+  }
+
+  function buildViews() {
+    const host = document.getElementById('views');
+    host.className = '';
+    host.innerHTML = '';
+    TABS.forEach(t => {
+      const sec = document.createElement('section');
+      sec.className = 'view' + (t.id === current ? ' on' : '');
+      sec.id = 'v-' + t.id;
+      sec.setAttribute('role', 'tabpanel');
+      sec.setAttribute('aria-labelledby', 'tab-' + t.id);
+      if (t.id === 'data') { sec.innerHTML = notesHTML(); host.appendChild(sec); return; }
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      PANELS.filter(p => p.tab === t.id).forEach(p => grid.appendChild(makeCard(p)));
+      sec.appendChild(grid);
+      host.appendChild(sec);
+    });
+  }
+
+  function makeCard(p) {
+    const el = document.createElement('article');
+    el.className = 'card ' + p.span + ' ' + (p.h || 'h300');
+    el.id = 'card-' + p.id;
+    const title = typeof p.title === 'function' ? p.title() : p.title;
+    const unit = typeof p.unit === 'function' ? p.unit() : p.unit;
+    el.innerHTML = `<div class="hd"><h3>${esc(title)}</h3><p class="unit">${esc(unit)}</p></div>
+      <div class="${p.kind === 'table' || p.kind === 'cards' ? 'tbl-host' : 'plot'}" id="${p.id}"></div>
+      ${p.src ? `<p class="src"><b>Source:</b> ${esc(p.src)}</p>` : ''}`;
+    return el;
+  }
+
+  function mountTab(tab) {
+    if (tab === 'data') return;
+    PANELS.filter(p => p.tab === tab).forEach(p => {
+      const el = document.getElementById(p.id);
+      if (!el) return;
+      if (p.kind === 'summary') {
+        if (!el.dataset.done) { renderSummary(el); el.dataset.done = '1'; }
+      } else if (p.kind === 'table') {
+        const card = document.getElementById('card-' + p.id);
+        if (card && !card.dataset.done) { renderTable(card, p); card.dataset.done = '1'; }
+      } else if (p.kind === 'cards') {
+        if (!el.dataset.done) { renderCards(el, p.cards); el.dataset.done = '1'; }
+      } else if (p.id === 'map') {
+        drawMap();
+      } else if (buildById[p.id]) {
+        mount(p.id, buildById[p.id]);
+        requestAnimationFrame(() => { const c = charts.get(p.id); if (c) c.resize(); });
+      }
+    });
+  }
+
+  function show(tab) {
+    if (!TABS.some(t => t.id === tab)) return;
+    current = tab;
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.screen === tab)));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
+    mountTab(tab);
+    if (history.replaceState) history.replaceState(null, '', '#' + tab);
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+
+  /* ---------- notes ---------- */
+  function notesHTML() {
+    const seen = new Set();
+    const srcList = D.sources.filter(s => {
+      const k = (s.title || '') + '|' + (s.citation || '');
+      if (seen.has(k)) return false;
+      seen.add(k); return true;
+    }).map(s => `<div class="srcline"><span class="st">${esc(s.title || '')}</span><span class="sc">${esc(s.citation || '')}</span></div>`).join('');
+    return `<div class="notes">
+      <div class="block">
+        <h3>How to read this page</h3>
+        <p>Capacity figures are cumulative installed capacity at the end of the year. Technical potential is the offshore wind resource that could be built with today's technology, before any economic or grid constraint. Cost figures are in 2025 money and refer to projects commissioned in 2025 unless the panel says otherwise.</p>
+      </div>
+      <div class="block">
+        <h3>Definitions</h3>
+        <ul>
+          <li><b>LCOE</b>: levelised cost of electricity, the constant price per kWh that recovers all costs over the life of the plant at a given cost of capital.</li>
+          <li><b>Total installed cost</b>: capital cost per kW of capacity, excluding transmission assets that sit outside the project boundary.</li>
+          <li><b>Capacity factor</b>: electricity generated over a year divided by the output the plant would produce running at full capacity for the same period.</li>
+          <li><b>Technical potential</b>: fixed-bottom resource in water up to 50 m and floating resource in water from 50 m to 1,000 m.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Sources</h3>
+        <p>All figures are drawn from IRENA and ESMAP publications. The data workbook behind this page is available from the download button.</p>
+        <div class="srclist">${srcList}</div>
+      </div>
+      <div class="block">
+        <h3>Data quality</h3>
+        <div class="kv-row"><span>Countries and areas in the potential dataset</span><span>${fmt(X.potential_countries)}</span></div>
+        <div class="kv-row"><span>Sum of country potential</span><span>${fmt(Math.round(X.potential_total))} GW</span></div>
+        <div class="kv-row"><span>Sum of regional potential, fixed plus floating</span><span>${fmt(X.potential_fixed + X.potential_floating)} GW</span></div>
+        <div class="kv-row"><span>Installed capacity, ${X.capacity_year}</span><span>${fmt(X.capacity_now, 1)} GW</span></div>
+        <div class="kv-row"><span>Last data point in the cost series</span><span>${arr(S.lcoe[S.lcoe.length - 1], 0)}</span></div>
+        <p style="margin-top:10px">Country totals and regional totals differ by a rounding margin of about ${fmt(Math.abs(Math.round(X.potential_total) - (X.potential_fixed + X.potential_floating)))} GW because each is summed from a different sheet of the source workbook.</p>
+      </div>
+    </div>`;
+  }
+
+  /* ---------- download ---------- */
+  function initDownload() {
+    $('#dl').addEventListener('click', () => {
+      const payload = JSON.stringify(window.__DATA__, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'offshore-wind-data.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+  }
+
+  /* ---------- boot ---------- */
+  const ICONS = {
+    'i-pulse': '<path d="M3 12h4l2.5-6 4 12L16 12h5"/>',
+    'i-globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/>',
+    'i-fan': '<path d="M12 12 7 7m5 5 5-5m-5 5-5 5m5-5 5 5"/><circle cx="12" cy="12" r="2"/>',
+    'i-coin': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5h3.2a1.8 1.8 0 0 1 0 3.6H9.8a1.8 1.8 0 0 0 0 3.6h3.7"/>',
+    'i-up': '<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>',
+    'i-doc': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+    'i-bolt': '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  };
+
+  function injectIcons() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.style.position = 'absolute';
+    svg.innerHTML = Object.entries(ICONS).map(([id, d]) => `<symbol id="${id}" viewBox="0 0 24 24">${d}</symbol>`).join('');
+    document.body.appendChild(svg);
+  }
+
+  function boot() {
+    injectIcons();
+    kpiStrip();
+    buildTabs();
+    buildViews();
+    initDownload();
+    $('#theme').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+    const hash = (location.hash || '').replace('#', '');
+    if (TABS.some(t => t.id === hash)) current = hash;
+    show(current);
+    // second mount pass: fonts and layout settle late
+    setTimeout(() => mountTab(current), 400);
+    setTimeout(() => { mountTab(current); charts.forEach(c => c.resize()); }, 1200);
+    const foot = $('#footsrc');
+    if (foot) foot.textContent = `Data to ${X.year_last} · ${fmt(X.potential_countries)} countries and areas in the potential dataset`;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

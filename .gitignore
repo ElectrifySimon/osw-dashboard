@@ -1,0 +1,4 @@
+build/
+gated/
+.staticrypt.json
+__pycache__/
