@@ -164,9 +164,9 @@
     { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: 'What is moving on the technology side', unit: 'Designs and components in commercial use', src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
 
     /* costs */
-    { tab: 'costs', id: 'lcoe', span: 'two', h: 'h330', title: () => `The levelised cost fell ${Math.abs(X.lcoe_change).toFixed(0)} per cent between ${X.lcoe_first_year} and ${arr(lastOf(S.lcoe), 0)}`, unit: 'Levelised cost of electricity (USD/kWh, 2025 money), global and by region', src: 'IRENA (2026c)', draw: 'lcoe' },
+    { tab: 'costs', id: 'lcoe', span: 'two', h: 'h330', title: () => `The levelised cost fell ${Math.abs(X.lcoe_change).toFixed(0)} per cent between ${X.lcoe_first_year} and ${lastOf(S.lcoe).y}`, unit: 'Levelised cost of electricity (USD/kWh, 2025 money), global and by region', src: 'IRENA (2026c)', draw: 'lcoe' },
     { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: () => `The turbine is ${turbineShare()} per cent of installed cost`, unit: 'Share of total installed cost by component, per cent', src: 'IRENA (2026c)', draw: 'breakdown' },
-    { tab: 'costs', id: 'tic', span: 'half', h: 'h300', title: () => `Installed cost fell ${Math.abs(X.tic_change).toFixed(0)} per cent since ${arr(S.tic_trend[0], 0)}`, unit: 'Total installed cost (2025 USD/kW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'tic' },
+    { tab: 'costs', id: 'tic', span: 'half', h: 'h300', title: () => `Installed cost fell ${Math.abs(X.tic_change).toFixed(0)} per cent since ${S.tic_trend[0][0]}`, unit: 'Total installed cost (2025 USD/kW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'tic' },
     { tab: 'costs', id: 'cf', span: 'half', h: 'h300', title: () => `Capacity factors rose from ${cfFirst()} to ${cfLast()} per cent`, unit: 'Capacity factor of newly commissioned projects (per cent)', src: 'IRENA (2026c)', draw: 'cf' },
     { tab: 'costs', id: 'omtrend', span: 'half', h: 'h300', title: () => `Fixed O&M sits at ${fmt(omLast())} USD per kW a year`, unit: 'Fixed operation and maintenance cost (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omtrend' },
     { tab: 'costs', id: 'omcountry', span: 'half', h: 'h300', title: () => `${omMax().c} carries the highest fixed O&M cost`, unit: 'Average fixed O&M cost by country (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omcountry' },
@@ -525,7 +525,7 @@
       grid: { left: 4, right: 34, top: 10, bottom: 6, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}%</b>` },
       xAxis: valAxis(t, { max: 100, axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
-      yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10.5, width: 120, overflow: 'truncate' } }),
+      yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, width: 150, overflow: 'break', lineHeight: 12 } }),
       series: [{ type: 'bar', barWidth: '62%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 0 ? p[0] : hexa(p[0], 0.35 + 0.1 * (rows.length - i)), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10.5, color: t.muted, formatter: '{c}%' } }],
     });
   });
