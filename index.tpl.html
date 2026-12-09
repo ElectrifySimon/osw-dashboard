@@ -7,6 +7,21 @@
 <meta name="description" content="Installed capacity, technical potential, technology and cost of offshore wind worldwide.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230073AB'/></svg>">
 <style>
+
+.sea-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:
+  radial-gradient(120% 95% at 50% -12%,#e8f1f4 0%,#f0f2f2 55%,#f1f1f1 100%)}
+.sea-bg span{position:absolute;display:block;border-radius:50%;filter:blur(64px);opacity:.7;mix-blend-mode:multiply;will-change:transform}
+.sea-bg .s1{width:62vw;height:52vw;left:-14vw;top:-10vw;background:radial-gradient(closest-side,#a9d3e2,rgba(191,224,234,0)) ;animation:drift1 54s ease-in-out infinite}
+.sea-bg .s2{width:54vw;height:46vw;right:-12vw;top:6vh;background:radial-gradient(closest-side,#cfe6d9,rgba(207,230,217,0));animation:drift2 68s ease-in-out infinite}
+.sea-bg .s3{width:48vw;height:40vw;left:18vw;bottom:-18vw;background:radial-gradient(closest-side,#b9d3e4,rgba(185,211,228,0));animation:drift3 76s ease-in-out infinite}
+.sea-bg .s4{width:38vw;height:34vw;right:6vw;bottom:-14vw;background:radial-gradient(closest-side,#dfe9f0,rgba(223,233,240,0));animation:drift4 61s ease-in-out infinite}
+.sea-bg .grain{position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(4vw,3vh,0) scale(1.08)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.05)}50%{transform:translate3d(-5vw,2vh,0) scale(.96)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-3vh,0) scale(1.1)}}
+@keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1.04)}50%{transform:translate3d(-3vw,-2vh,0) scale(.97)}}
+.wrap{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.sea-bg span{animation:none}}
 @font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/montserrat-var.woff2) format('woff2')}
 @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(vendor/fonts/instrument-sans.woff2) format('woff2')}
 @font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:400 800;font-display:swap;src:url(vendor/fonts/bricolage-grotesque.woff2) format('woff2')}
@@ -316,6 +331,7 @@ th[aria-sort="descending"]::after{content:" ↓"}
 </style>
 </head>
 <body>
+<div class="sea-bg" aria-hidden="true"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span><i class="grain"></i></div>
 <div class="wrap">
 
   <header class="mast">
@@ -323,7 +339,6 @@ th[aria-sort="descending"]::after{content:" ↓"}
     <div class="mast-row">
       <div>
         <h1>Offshore Wind Dashboard</h1>
-        <p class="stand">Technical potential is 785 times the capacity installed, and 18.4% of the 2030 pathway is built.</p>
       </div>
       <div class="tools">
         <a class="btn" href="longread.html">
