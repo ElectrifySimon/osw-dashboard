@@ -83,12 +83,13 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
   font-weight:650;margin:0 0 14px}
 .about .act-body .about-note{font-size:15px;line-height:1.6;color:var(--muted);margin:26px 0 0;max-width:68ch}
 .act+.act{border-top:1px solid var(--line)}
-.part{max-width:var(--wrap);margin:0 auto;padding:0 0 4px}
-.part-in{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--line);padding:30px 0 0}
+#answer{padding:64px 0 76px}
+.part{max-width:var(--wrap);margin:0 auto;padding:0 0 10px}
+.part-in{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--line);padding:34px 0 6px}
 .part-no{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-deep);font-weight:700}
 .part-name{font-size:13px;color:var(--muted);letter-spacing:.02em}
 .part-line{flex:1;height:1px;background:var(--line);margin-left:6px}
-.answer{margin:0;padding-left:20px;display:grid;gap:12px}
+.answer{margin:20px 0 0;padding-left:20px;display:grid;gap:14px}
 .answer li{color:var(--ink-2);font-size:17.5px;line-height:1.55}
 .answer b{color:var(--ink);font-weight:650}
 .act-grid{display:grid;grid-template-columns:132px minmax(0,72ch);gap:54px;justify-content:start}
@@ -235,7 +236,6 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
     <span class="brand__text"><span class="brand__name">Offshore wind</span><span class="brand__year">2025 data · long read</span></span>
   </a>
   <nav>
-    <a href="index.html">Dashboard</a>
     <a class="cta" href="index.html">Open dashboard</a>
   </nav>
 </div></header>
@@ -266,6 +266,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   </div>
 </section>
 
+<section class="act" id="answer">
   <div class="wrap act-grid">
     <aside class="act-rail"><p class="act-num">00</p><p class="act-kicker">The answer</p></aside>
     <div class="act-body">
@@ -277,6 +278,8 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
       </ol>
     </div>
   </div>
+</section>
+
 <div class="part"><div class="wrap"><div class="part-in"><span class="part-no">Part one</span><span class="part-name">What is built</span><span class="part-line"></span></div></div></div>
 
 <section class="act" id="s1">
