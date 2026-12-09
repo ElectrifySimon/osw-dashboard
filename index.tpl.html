@@ -5,54 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Offshore wind — IRENA</title>
 <meta name="description" content="Installed capacity, technical potential, technology and cost of offshore wind worldwide.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230073AB'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2300463D'/></svg>">
 <style>
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/montserrat-var.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/instrument-sans-var.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:400 800;font-display:swap;src:url(vendor/fonts/bricolage-var.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/inter-var.woff2) format('woff2')}
 
 :root{
-  --irena-blue:#0073AB;
+  --irena-blue:#00463d;
   --irena-grey:#58585A;
   --re-wind-onshore:#8F8085;
-  --re-wind-offshore:#0073AB;
+  --re-wind-offshore:#00463d;
   --re-floating:#00A3CA;
 
-  --bg:#f5f5f2;
+  --bg:#f1f1f1;
   --surface:#ffffff;
-  --surface-2:#fbfbf9;
-  --ink:#12171c;
-  --muted:#5b666d;
-  --line:#e3e3dd;
-  --line-strong:#cfcfc7;
-  --accent:#0073AB;
-  --accent-ink:#ffffff;
-  --accent-soft:#e7f2f8;
-  --warn:#B4530A;
-  --shadow:0 1px 2px rgba(16,24,32,.04),0 8px 24px -12px rgba(16,24,32,.14);
-  --shadow-lift:0 2px 4px rgba(16,24,32,.05),0 16px 36px -16px rgba(16,24,32,.22);
+  --surface-2:#f7f7f7;
+  --ink:#151515;
+  --muted:#474747;
+  --line:#d4d4d4;
+  --line-strong:#bcbcbc;
+  --accent:#00463d;
+  --accent-ink:#f4fffc;
+  --accent-soft:#e6eeec;
+  --warn:#8a4b12;
+  --shadow:0 1px 2px rgba(16,24,32,.05),0 14px 34px rgba(16,24,32,.07);
+  --shadow-lift:0 2px 6px rgba(16,24,32,.07),0 30px 70px rgba(16,24,32,.12);
 
-  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --display:'Montserrat',system-ui,sans-serif;
-  --num:'Inter',system-ui,sans-serif;
+  --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --num:'Instrument Sans',system-ui,sans-serif;
 
-  --r:14px;
-  --r-sm:9px;
-  --pad:20px;
+  --r:12px;
+  --r-sm:10px;
+  --pad:16px;
 }
 :root[data-theme="dark"]{
-  --bg:#0c1015;
-  --surface:#131a21;
-  --surface-2:#101720;
-  --ink:#eef2f5;
-  --muted:#95a2ac;
-  --line:#222c36;
-  --line-strong:#33404c;
-  --accent:#4EA8D8;
-  --accent-ink:#04121a;
-  --accent-soft:#13242f;
-  --warn:#E2A15B;
-  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px -14px rgba(0,0,0,.7);
-  --shadow-lift:0 2px 6px rgba(0,0,0,.4),0 20px 40px -18px rgba(0,0,0,.8);
+  --bg:#1b1b1b;
+  --surface:#262626;
+  --surface-2:#303030;
+  --ink:#f2f2f2;
+  --muted:#9e9e9e;
+  --line:#525252;
+  --line-strong:#666666;
+  --accent:#90d7c8;
+  --accent-ink:#16211f;
+  --accent-soft:#22322f;
+  --warn:#e2a15b;
+  --shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4);
+  --shadow-lift:inset 0 1px 0 rgba(255,255,255,.07),0 10px 20px rgba(0,0,0,.4),0 30px 70px rgba(0,0,0,.55);
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -161,7 +163,7 @@ h1{
  padding:6px 26px 6px 10px;font:inherit;font-size:12.5px;cursor:pointer;
  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
-.mapsel:focus-visible{outline:2px solid #0073AB;outline-offset:2px}
+.mapsel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card{position:relative}
 .cmodal{position:absolute;inset:0;display:none;z-index:30;border-radius:var(--radius,14px);overflow:hidden}
 .cmodal.open{display:block}
@@ -176,12 +178,12 @@ h1{
 .cmodal-x{position:absolute;top:8px;right:10px;border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
 .mapviews{display:inline-flex;background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:8px;overflow:hidden}
 .mapview{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;padding:5px 9px;cursor:pointer}
-.mapview.on{background:#0073AB;color:#fff}
+.mapview.on{background:var(--accent);color:var(--accent-ink)}
 .mapview:not(.on):hover{background:rgba(0,115,171,.09)}
 .mapfoot .bin{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mapfoot .bin i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .mapfoot b{font-weight:600;color:var(--ink)}
-.mapfoot .ramp{width:74px;height:6px;border-radius:3px;background:linear-gradient(90deg,#dfe9f0,#9dc4dc,#4d97c0,#0073AB,#063a52)}
+.mapfoot .ramp{width:74px;height:6px;border-radius:3px;background:linear-gradient(90deg,#d3e0dd,#a8c4be,#7aa79e,#4b8578,#00463d)}
 
 .map-load{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px}
 
