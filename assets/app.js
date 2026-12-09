@@ -230,7 +230,7 @@
     { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: "Financing rate by market, 2025", unit: "% · real · after tax", src: 'IRENA (2026c)', draw: 'wacc' },
     /* new */
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
-    { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "Strike price and capacity awarded at each UK CfD round, 2015 to 2026", unit: "GBP/MWh line · GW bars", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7', draw: 'cfd' },
+    { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "Strike price and capacity awarded at each UK CfD round, 2015 to 2026", unit: "GBP/MWh line · GW bars", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
     { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · phases of 100 MW and above · above 200 m not plotted", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026', draw: 'depth' },
     { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · phases of 100 MW and above · above 200 km not plotted", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026', draw: 'dist' },
     { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
@@ -1408,7 +1408,7 @@
       data: NEWT.points.filter(p => p.st === i && p[key] != null && p[key] <= cap).map(p => [p.mw, p[key]]),
     })).filter(s2 => s2.data.length);
     return Object.assign(o, {
-      xAxis: Object.assign(axisCommon(t), { type: 'value', name: 'MW', min: 0 }),
+      xAxis: Object.assign(axisCommon(t), { type: 'value', name: 'MW', nameLocation: 'middle', nameGap: 30, min: 0 }),
       yAxis: valAxis(t, { name: unit, min: 0, splitLine: { show: true, lineStyle: { color: t.line, opacity: 0.5 } } }),
       series,
       legend: Object.assign(o.legend, { top: 8, bottom: 'auto' }),
