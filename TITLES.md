@@ -2,6 +2,14 @@
 
 Written 2026-12-09 after the offshore-wind long read. The failure it corrects: I treated "titles" as the section headings and left the masthead, deck, rail, figure titles and table captions untouched, then justified it after the fact.
 
+## Step 0. Write the governing thought (McKinsey pyramid apex)
+
+One sentence the whole document proves, plus the three or four claims that carry it. Nothing below this line is invented; every title descends from it.
+
+Where this belongs: before the inventory, because the number of claims decides the number of headings, which decides the number of titles. Skipping it is why the first build had seven co-equal sections and no answer at the top.
+
+Format for an IGO client: subject, the three conditions, and the consequence of missing them. No metaphor, no verbless slogan.
+
 ## Step 1. Inventory the slots before writing anything
 
 Count every place a title appears. A long read carries twelve kinds:
@@ -24,6 +32,14 @@ Scope is the count. If the count is not written down, the scope will silently sh
 ## Step 2. Reduce each section to one sentence
 
 Read the section's prose and write: subject, change, magnitude, date. Nothing else. If the section has no magnitude, it is not a data section and its title should be a scope statement, not a finding.
+
+## Step 2b. Group the sentences into a MECE structure (McKinsey issue-tree rule)
+
+Two to five first-level groups, three is the standard. The groups must be mutually exclusive and add up to the governing thought. Anything that fits nowhere goes into a low-key "other" bucket, never at the top of the list.
+
+This is a gate on the count from Step 1: if the prose yields seven findings, they do not become seven headings. They become three groups, each holding two or three findings. On this page: what is built, what it costs, what decides delivery.
+
+The rail shows the group; the heading shows the finding inside it.
 
 ## Step 3. Build the finding
 
@@ -76,6 +92,9 @@ Set the voice before writing, not after. For an IGO client:
 3. Scope test. Number of slots in the inventory equals number of titles changed. Then grep for any title string that still reads as a label.
 
 ## Failure modes seen
+
+- Replacing a working process with a consulting framework, instead of inserting the framework at the one step where it earns its place. The pyramid belongs at Step 0 and the MECE gate at Step 2b; the rest of the process is unchanged.
+
 
 - Treating "titles" as section headings only, then defending the omission as a design choice.
 - Justifying a label rail by saying full sentences are slow to scan. True for the rail, irrelevant to the masthead.
