@@ -586,8 +586,8 @@
     }
     const render = () => {
       const a = pipeAgg();
-      const tot = a.map((x, i) => `<span class="bin"><i style="background:rgb(${PIPE_COL[i].join(',')})"></i>${PIPE_ST[i][1]} ${fmt(x.n, 0)} projects, ${fmt(x.gw)} GW</span>`).join('')
-        + '<span class="bin" style="margin-left:auto;color:var(--muted)">Dot size is project capacity</span>';
+      const tot = a.map((x, i) => `<span class="bin"><i class="pdot" style="background:rgb(${PIPE_COL[i].join(',')})"></i>${PIPE_ST[i][1]} ${fmt(x.n, 0)} projects, ${fmt(x.gw)} GW</span>`).join('')
+        + '<span class="bin" style="margin-left:auto;color:var(--muted)">Click a marker for the project</span>';
       document.getElementById('mapfoot3').innerHTML = tot;
       const card = host.closest('.panel, .card, figure, article');
       const h3 = card && card.querySelector('h3');
@@ -600,10 +600,11 @@
           id: 'pipeline-dots', data: rows.slice().sort((a, b) => b[5] - a[5]), pickable: true,
           radiusUnits: 'pixels', stroked: true, filled: true,
           getPosition: d => [d[3], d[2]],
-          getRadius: d => 1.2 + Math.sqrt(d[4]) / 8,
+          getRadius: () => 4.6,
           getFillColor: d => PIPE_COL[d[5]].concat([232]),
-          getLineColor: [255, 255, 255, 190], lineWidthMinPixels: 0.5,
-          radiusMinPixels: 1.3, radiusMaxPixels: 14,
+          getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 1.4,
+          autoHighlight: true, highlightColor: [21, 21, 21, 90],
+          onClick: info => { if (info && info.object) openPipeModal(info.object); },
           updateTriggers: { getFillColor: [stage], getRadius: [stage] },
         });
       };
@@ -621,7 +622,7 @@
           const ov = new deck.MapboxOverlay({
             interleaved: false, layers: [scatter],
             getTooltip: ({ object }) => object ? {
-              html: `<b>${esc(object[0])}</b><br>${esc(object[1])} &middot; ${fmt(object[4], 0)} MW<br>${PIPE_ST[object[5]][1]}${object[6] ? ' &middot; ' + object[6] : ''}`,
+              html: `<b>${esc(object[0])}</b><br>${fmt(object[4], 0)} MW &middot; ${PIPE_ST[object[5]][1]}`,
               style: { background: '#fff', color: '#151515', font: '11px Instrument Sans, sans-serif', padding: '6px 8px', borderRadius: '6px' },
             } : null,
           });
@@ -638,6 +639,39 @@
     fetch('data/pipeline.json').then(r => r.json()).then(d => { PIPE = d; render(); }).catch(() => {
       const h = document.getElementById('mapfoot3'); if (h) h.textContent = 'Project data unavailable';
     });
+  }
+
+
+  function openPipeModal(d) {
+    const host = document.getElementById('mapcanvas-map3');
+    if (!host) return;
+    let m = document.getElementById('pipe-modal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'pipe-modal';
+      m.className = 'cmodal';
+      m.innerHTML = '<div class="cmodal-bg" data-close="1"></div><div class="cmodal-card" role="dialog" aria-modal="true"><div class="cmodal-h"></div><div class="cmodal-s"></div><div class="cmodal-body"></div></div>';
+      host.appendChild(m);
+      m.addEventListener('click', e => { if (e.target.dataset.close) closePipeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closePipeModal(); });
+    }
+    const rows = [
+      ['Capacity', `${fmt(d[4], 0)} MW`],
+      ['Stage', PIPE_ST[d[5]][1]],
+      ['Country', d[1]],
+      ['Commissioning year', d[6] ? String(d[6]) : 'Not set'],
+      ['Owner', d[7] || 'Not recorded'],
+      ['Operator', d[8] || 'Not recorded'],
+      ['Location', d[9] || 'Not recorded'],
+    ];
+    m.querySelector('.cmodal-h').textContent = d[0];
+    m.querySelector('.cmodal-s').textContent = `${d[1]} · ${PIPE_ST[d[5]][1]}`;
+    m.querySelector('.cmodal-body').innerHTML = rows.map(([k, v]) => `<div class="crow"><span>${k}</span><b>${esc(String(v))}</b></div>`).join('');
+    m.classList.add('open');
+  }
+  function closePipeModal() {
+    const m = document.getElementById('pipe-modal');
+    if (m) m.classList.remove('open');
   }
 
   function drawMap(hostId) {

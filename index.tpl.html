@@ -194,6 +194,8 @@ h1{
 .mapview:not(.on):hover{background:rgba(0,115,171,.09)}
 .mapfoot .bin{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mapfoot .bin i{width:9px;height:9px;border-radius:2px;display:inline-block}
+    .mapfoot .bin i.pdot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(0,0,0,.14)}
+    #map3 .cmodal{z-index:40}
 .mapfoot b{font-weight:600;color:var(--ink)}
 .mapfoot .ramp{width:74px;height:6px;border-radius:3px;background:linear-gradient(90deg,#dfe9f0,#9dc4dc,#4d97c0,#0073AB,#063a52)}
 
@@ -335,7 +337,7 @@ th[aria-sort="descending"]::after{content:" ↓"}
 .footmeta b{color:var(--ink);font-weight:600}
 .footgrid{display:grid;grid-template-columns:1.15fr .95fr 1.05fr 1.05fr .85fr;gap:26px}
 .footgrid section{min-width:0}
-.footgrid h2{font-family:var(--sans);font-size:11.5px;font-weight:600;margin:0 0 7px;color:var(--ink);letter-spacing:.01em}
+.footgrid h3{font-family:var(--sans);font-size:11.5px;font-weight:600;margin:0 0 7px;color:var(--ink);letter-spacing:.01em}
 .foot p{margin:0 0 8px}
 .foot a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line-strong)}
 .foot a:hover{color:var(--ink);border-bottom-color:var(--ink)}
@@ -381,11 +383,11 @@ th[aria-sort="descending"]::after{content:" ↓"}
   <footer class="foot" id="foot">
     <p class="footmeta"><span><b>115</b> countries and areas</span><span>capacity to <b>2025</b></span><span>potential from <b>ESMAP 2021</b></span><span>CC BY 4.0</span></p>
     <div class="footgrid">
-      <section><h2>Capacity and generation</h2><p><a href="https://www.irena.org/Publications/2026/Jul/Renewable-energy-statistics-2026" target="_blank" rel="noopener">IRENA, Renewable energy statistics 2026</a>. Offshore wind capacity by country and region, 2016 to 2025, and electricity generation to 2024.</p></section>
-      <section><h2>Costs and technology</h2><p><a href="https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025" target="_blank" rel="noopener">IRENA, Renewable power generation costs in 2025</a>. LCOE, installed cost, capacity factor and O&amp;M, 2010 to 2025.</p></section>
-      <section><h2>Technical potential</h2><p><a href="https://datacatalog.worldbank.org/search/dataset/0037787/global-offshore-wind-technical-potential" target="_blank" rel="noopener">ESMAP, Global offshore wind technical potential</a>, 2021. 115 countries and areas, 179 maritime zones. Sea depth bands from Natural Earth 10m bathymetry, public domain.</p></section>
-      <section><h2>Projects and pipeline</h2><p><a href="https://globalenergymonitor.org/projects/global-wind-power-tracker" target="_blank" rel="noopener">Global Wind Power Tracker, Global Energy Monitor, February 2026 release</a>. Offshore phases of 100 MW and above; shelved and cancelled projects excluded. CC BY 4.0.</p></section>
-      <section><h2>Machine-readable</h2><p><a href="data/osw.json">data/osw.json</a> carries every series, table and source on this page. Boundaries: Natural Earth 110m, public domain.</p></section>
+      <section><h3>Capacity and generation</h3><p><a href="https://www.irena.org/Publications/2026/Jul/Renewable-energy-statistics-2026" target="_blank" rel="noopener">IRENA, Renewable energy statistics 2026</a>. Offshore wind capacity by country and region, 2016 to 2025, and electricity generation to 2024.</p></section>
+      <section><h3>Costs and technology</h3><p><a href="https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025" target="_blank" rel="noopener">IRENA, Renewable power generation costs in 2025</a>. LCOE, installed cost, capacity factor and O&amp;M, 2010 to 2025.</p></section>
+      <section><h3>Technical potential</h3><p><a href="https://datacatalog.worldbank.org/search/dataset/0037787/global-offshore-wind-technical-potential" target="_blank" rel="noopener">ESMAP, Global offshore wind technical potential</a>, 2021. 115 countries and areas, 179 maritime zones. Sea depth bands from Natural Earth 10m bathymetry, public domain.</p></section>
+      <section><h3>Projects and pipeline</h3><p><a href="https://globalenergymonitor.org/projects/global-wind-power-tracker" target="_blank" rel="noopener">Global Wind Power Tracker, Global Energy Monitor, February 2026 release</a>. Offshore phases of 100 MW and above; shelved and cancelled projects excluded. CC BY 4.0.</p></section>
+      <section><h3>Machine-readable</h3><p><a href="data/osw.json">data/osw.json</a> carries every series, table and source on this page. Boundaries: Natural Earth 110m, public domain.</p></section>
     </div>
   </footer>
 
