@@ -151,7 +151,7 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map2', span: 'full', h: 'h460', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
+    { tab: 'resource', id: 'map2', span: 'full', h: 'h360', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
     { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
@@ -334,6 +334,9 @@
   /* map: choropleth, four indicators */
   reg('map', () => null);
   let WORLD_READY = false;
+  let WORLD_GEO = null;
+  let DECK = null;
+  const hexRGB = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
   const MAPS = { map: { metric: 'potential', view: '2d' }, map2: { metric: 'share', view: '2d' } };
   const NAME_FIX = {
     'Russian Federation': 'Russia', 'United States': 'United States', 'Republic of Korea': 'Korea',
@@ -356,7 +359,9 @@
     try {
       const r = await fetch('data/world.json');
       if (!r.ok) return false;
-      echarts.registerMap('osw-world', await r.json());
+      const geo = await r.json();
+      WORLD_GEO = geo;
+      echarts.registerMap('osw-world', geo);
       WORLD_READY = true;
       return true;
     } catch (e) { return false; }
@@ -413,51 +418,52 @@
 
     host.innerHTML = `<div class="mapbar">
         <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
-              </div>
+      </div>
       <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>
       <div id="mapcanvas-${hostId}" class="mapcanvas"></div>`;
     const el = document.getElementById('mapcanvas-' + hostId);
-    const chart = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: 'canvas' });
-    chart.clear();
-    if (ST.view === '3d') {
-      chart.setOption({
-        backgroundColor: 'transparent',
-        tooltip: { trigger: 'item', confine: true, formatter: q => `<b>${q.name}</b><br/>${fmt(q.value || 0)} ${MAPVIEW[m].unit}` },
-        series: [{
-          type: 'map3D', map: 'osw-world', name: MAPVIEW[m].short,
-          regionHeight: 0.55, boxHeight: 1.4, shading: 'realistic',
-          itemStyle: { color: '#cfdae3', borderWidth: 0.5, borderColor: '#9fb2c1', opacity: 1 },
-          emphasis: { itemStyle: { color: t.accent }, label: { show: false } },
-          light: { main: { intensity: 1.35, shadow: true, alpha: 42, beta: 25 }, ambient: { intensity: 0.75 } },
-          viewControl: { alpha: 38, beta: 4, distance: 108, rotateSensitivity: 2, zoomSensitivity: 1.2 },
-          regions: data.filter(d => d.value > 0).map(d => ({ name: d.name, itemStyle: { color: binColor(d.value, m) }, height: 0.35 + 0.65 * Math.min(1, d.value / max) })),
-        }],
-        animationDuration: 600,
-      }, true);
-    } else if (ST.view === 'globe') {
-      const pts = rows.filter(r => pick(r) > 0).map(r => [r.lon !== undefined ? r.lon : 0, r.lat !== undefined ? r.lat : 0]);
-      const ptsData = (S.resource_map || []).filter(r => typeof r[4] === 'number' && typeof r[5] === 'number').map(r => {
-        const fx = r[2] || 0, fl = r[3] || 0, tot = fx + fl;
-        const capv = cap[r[0]] || 0;
-        const v = m === 'capacity' ? capv : m === 'floating' ? fl : m === 'share' ? (tot ? (fl / tot) * 100 : 0) : tot;
-        return { value: [r[5], r[4], Math.max(0.06, Math.log10(v + 1) / 2)], v, name: r[0] };
-      }).filter(d => d.v > 0);
-      chart.setOption({
-        backgroundColor: 'transparent',
-        globe: {
-          globeRadius: 66, shading: 'color', environment: 'auto',
-          itemStyle: { color: '#dfe7ee', opacity: 1 },
-          light: { main: { intensity: 1.3, shadow: false }, ambient: { intensity: 0.85 } },
-          viewControl: { autoRotate: true, autoRotateSpeed: 4, distance: 210, alpha: 16, beta: 6 },
-        },
-        series: [{
-          type: 'scatter3D', coordinateSystem: 'globe', blendMode: 'lighter',
-          symbolSize: d => 5 + (d[2] || 0) * 9,
-          itemStyle: { color: d => binColor(d.value[2] ? d.value[2] * 100 : 0, 'potential'), opacity: 0.9 },
-          data: ptsData,
-          label: { show: false },
-        }],
-      }, true);
+    const _oldc = echarts.getInstanceByDom(el); if (_oldc) { _oldc.dispose(); }
+    if (DECK) { try { DECK.finalize(); } catch (e) {} DECK = null; }
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    if (ST.view !== '2d') {
+      const isGlobe = ST.view === 'globe';
+      const old = echarts.getInstanceByDom(el); if (old) { old.dispose(); }
+      el.innerHTML = '';
+      if (DECK) { try { DECK.remove(); } catch (e) {} DECK = null; }
+      const valOf = nm => {
+        const src = (S.resource_map || []).find(r => (NAME_FIX[r[0]] || r[0]) === nm || r[0] === nm);
+        if (!src) return 0;
+        const fx = src[2] || 0, fl = src[3] || 0, tot = fx + fl;
+        return m === 'capacity' ? (cap[src[0]] || 0) : m === 'floating' ? fl : m === 'share' ? (tot ? (fl / tot) * 100 : 0) : tot;
+      };
+      const gj = { type: 'FeatureCollection', features: (WORLD_GEO.features || []).map(f => {
+        const nm = f.properties && f.properties.name;
+        const v = valOf(nm);
+        return { type: 'Feature', geometry: f.geometry,
+          properties: { name: nm, c: v > 0 ? binColor(v, m) : '#e8eef3', h: 2000 + 260000 * Math.min(1, v / max) } };
+      }) };
+      const map = new maplibregl.Map({
+        container: el,
+        style: { version: 8, sources: {}, layers: [
+          { id: 'bg', type: 'background', paint: { 'background-color': isGlobe ? '#0b1220' : '#f6f9fb' } },
+        ] },
+        center: [10, 20], zoom: isGlobe ? 0.9 : 1.35, pitch: isGlobe ? 0 : 55, bearing: isGlobe ? 0 : -18,
+        attributionControl: false, interactive: true, preserveDrawingBuffer: true,
+      });
+      DECK = map;
+      map.on('load', () => {
+        map.addSource('countries', { type: 'geojson', data: gj });
+        if (isGlobe) {
+          map.addLayer({ id: 'fill', type: 'fill', source: 'countries',
+            paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.96, 'fill-outline-color': 'rgba(255,255,255,.35)' } });
+          if (map.setProjection) map.setProjection({ type: 'globe' });
+        } else {
+          map.addLayer({ id: 'fill', type: 'fill-extrusion', source: 'countries',
+            paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'],
+              'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.95 } });
+        }
+        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+      });
     } else {
       chart.setOption({
       backgroundColor: '#f6f9fb',
