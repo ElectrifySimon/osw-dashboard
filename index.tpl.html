@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Offshore Wind Dashboard — IRENA</title>
+<title>Offshore Wind Dashboard · IRENA</title>
 <meta name="description" content="Installed capacity, technical potential, technology and cost of offshore wind worldwide.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230073AB'/></svg>">
 <style>
 
 .sea-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
   background:
-   radial-gradient(160% 120% at 50% -30%,#b7d3e1 0%,#c6dde7 30%,#d7e6ec 55%,#e3ecee 76%,#e9eef0 100%)}
+   radial-gradient(160% 120% at 50% -30%,#d9e3e3 0%,#e1e9e8 32%,#e8eeed 58%,#edf1ef 78%,#f0f2f0 100%)}
 .sea-bg canvas{position:absolute;inset:0;width:100%;height:100%}
 .sea-bg::before,.sea-bg::after{content:"";position:absolute;width:52vw;height:44vh;border-radius:50%;filter:blur(90px);mix-blend-mode:soft-light;opacity:.9;pointer-events:none}
 .sea-bg::before{left:-10vw;top:-8vh;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0));animation:shim1 38s ease-in-out infinite}
@@ -41,9 +41,10 @@
   --muted:#474747;
   --line:#d4d4d4;
   --line-strong:#bcbcbc;
-  --accent:#0073AB;
+  --accent:#151515;
   --accent-ink:#ffffff;
-  --accent-soft:#e7f2f8;
+  --accent-soft:#ececea;
+  --data:#0073AB;
   --warn:#8a4b12;
   --shadow:0 1px 2px rgba(16,24,32,.05),0 14px 34px rgba(16,24,32,.07);
   --shadow-lift:0 2px 6px rgba(16,24,32,.07),0 30px 70px rgba(16,24,32,.12);
@@ -336,7 +337,7 @@ th[aria-sort="descending"]::after{content:" ↓"}
 <div class="wrap">
 
   <header class="mast">
-    <div class="lockup"><span>IRENA</span><span class="sep"></span><span class="prod">Offshore wind</span></div>
+    <div class="lockup"><span>Energy</span><span class="sep"></span><span class="prod">Offshore wind · 2025</span></div>
     <div class="mast-row">
       <div>
         <h1>Offshore Wind Dashboard</h1>
