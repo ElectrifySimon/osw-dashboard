@@ -214,6 +214,8 @@
     /* technology */
     { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: "Annual capacity additions, 2010 to 2025", unit: "GW/year", src: 'IRENA (2026b)', draw: 'additions' },
     { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: "Average turbine capacity, 2010 to 2025", unit: "MW · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'turbine' },
+    { tab: 'technology', id: 'cf', span: 'half', h: 'h300', title: "Capacity factor of operating offshore wind, 2010 to 2025", unit: "% · capacity-weighted mean · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'cf' },
+    { tab: 'technology', id: 'depthbands', span: 'half', h: 'h300', title: "Water depth of the operating fleet against the 2026 pipeline", unit: "phases · 100 MW and above · 25 m bands", src: 'ETOPO1 relief sampled at each project coordinate; Global Wind Power Tracker, February 2026; 80 phases reading deeper than 300 m excluded as coordinate or bathymetry errors', draw: 'depthbands' },
     { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: "Average offshore wind farm capacity", unit: "MW · mean per project", src: 'IRENA (2026c)', draw: 'size' },
     { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: "Patent families by technology component", unit: "families · international", src: 'IRENA (2026a)', draw: 'patents' },
     { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: "Installed capacity and share by country, 2025", unit: "GW and % of world total", src: 'IRENA (2026b)', draw: 'top10' },
@@ -879,6 +881,47 @@
     });
   });
 
+
+  reg('cf', () => {
+    const t = tokens(); const p = PALETTE();
+    const cats = S.cf_trend.map(r => r[0]);
+    return Object.assign(base(t, { top: 46, bottom: 26 }), {
+      legend: { data: ['Average', '5th to 95th percentile'], bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
+      xAxis: catAxis(t, cats, { boundaryGap: false }),
+      yAxis: valAxis(t, { name: '%', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14, min: 0 }),
+      series: [
+        { name: '5th to 95th percentile', type: 'line', data: S.cf_trend.map(r => r[1]), stack: 'band', lineStyle: { opacity: 0 }, symbol: 'none', areaStyle: { color: 'transparent' }, silent: true, tooltip: { show: false } },
+        { name: '5th to 95th percentile', type: 'line', data: S.cf_trend.map(r => (r[3] - r[1])), stack: 'band', lineStyle: { opacity: 0 }, symbol: 'none', areaStyle: { color: hexa(p[0], 0.12) }, silent: true, tooltip: { show: false } },
+        { name: 'Average', type: 'line', data: S.cf_trend.map(r => r[2]), lineStyle: { width: 1.8, color: p[0] }, itemStyle: { color: p[0] }, symbol: 'none', z: 5 },
+      ],
+    });
+  });
+
+  reg('depthbands', () => {
+    const t = tokens(); const p = PALETTE();
+    const labels = ['0 to 25', '25 to 50', '50 to 75', '75 to 100', '100 to 150', '150 to 300'];
+    const edges = [0, 25, 50, 75, 100, 150, 301];
+    const band = v => { for (let i = 0; i < edges.length - 1; i++) if (v >= edges[i] && v < edges[i + 1]) return i; return edges.length - 1; };
+    const op = new Array(labels.length).fill(0), pl = new Array(labels.length).fill(0);
+    let dropped = 0;
+    if (NEWT) NEWT.points.forEach(pt => {
+      if (pt.depth == null) return;
+      if (pt.depth > 300) { dropped++; return; }   // implausible for any offshore turbine, flagged below
+      (pt.st === 0 ? op : pl)[band(pt.depth)]++;
+    });
+    return Object.assign(base(t, { top: 46, bottom: 26 }), {
+      legend: { data: ['Operating', 'Pipeline'], bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
+      xAxis: catAxis(t, labels, { axisLabel: { width: 74, overflow: 'break', lineHeight: 12 } }),
+      yAxis: valAxis(t, { name: 'phases', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14, min: 0 }),
+      series: [
+        { name: 'Operating', type: 'bar', barWidth: '34%', itemStyle: { color: '#c3ccd4' }, data: op },
+        { name: 'Pipeline', type: 'bar', barWidth: '34%', itemStyle: { color: p[0] }, data: pl },
+      ],
+    });
+  });
+
   reg('size', () => {
     const t = tokens(); const p = PALETTE();
     return Object.assign(base(t, { top: 46, bottom: 22 }), {
@@ -1235,8 +1278,8 @@
   function mountTab(tab) {
     if (tab === 'data') return;
     if (tab === 'sim') { const sec = document.getElementById('v-sim'); if (sec) initSim(sec); return; }
-    if (tab === 'new' && !NEWT) {
-      fetch('data/newtab.json').then(r => r.json()).then(d => { NEWT = d; mountTab('new'); }).catch(() => {});
+    if ((tab === 'new' || tab === 'technology') && !NEWT) {
+      fetch('data/newtab.json').then(r => r.json()).then(d => { NEWT = d; mountTab(tab); }).catch(() => {});
       return;
     }
     PANELS.filter(p => p.tab === tab).forEach(p => {
