@@ -118,6 +118,8 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
 .act-body tbody tr:hover td{background:#f8fcff}
 .act-body td:first-child{color:var(--ink);font-weight:600}
 .act-body td:not(:first-child){font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:32px 0 36px}
+.tablewrap table{margin:0}
 .act-body caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--muted);padding-bottom:9px}
 blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);font-size:21px;line-height:1.45;
   color:var(--ink);max-width:56ch}
@@ -241,7 +243,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
       <p>Asia holds 52.6 GW and Europe 38.3 GW, which leaves North America with 0.2 GW and every other region with a rounding error. China alone accounts for 47.4 GW, 52% of the world total, followed by the United Kingdom at 16.7 GW and Germany at 9.7 GW. The ten largest markets hold 94% of the fleet between them, and every other country in the dataset shares the rest.</p>
       <p>Concentration of that depth does more than describe a scoreboard, because it places the nacelle assembly lines, the blade moulds, the installation vessels and the underwriting experience in one market at a time. The global cost curve of offshore wind is now set by Chinese auction volumes and European supply contracts, and both can move for reasons that have nothing to do with the wind.</p>
 
-      <table>
+      <div class="tablewrap"><table>
         <caption>Installed offshore wind capacity and share of the world total, end 2025</caption>
         <thead><tr><th>Country or area</th><th>Installed (GW)</th><th>Share of world (%)</th></tr></thead>
         <tbody>
@@ -256,7 +258,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
           <tr><td>Japan</td><td>1.10</td><td>1.2</td></tr>
           <tr><td>Republic of Korea</td><td>0.95</td><td>1.0</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <figure class="act-figure">
         <div class="fig-no">Figure 1</div>
@@ -325,7 +327,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
       <p>At those numbers the cost of capital sets the price, and the arithmetic shows how far. On today's installed cost and a 25-year life, the German assumption of 3.4% produces a levelised cost of 7.7 cents, and the Vietnamese assumption of 9.2% produces 11.2 cents. The financing spread is therefore worth 3.6 cents on every kilowatt-hour, about seven times the value of a 10% cut in installed cost.</p>
       <p>That ratio explains why the sector's cost story has stalled in markets where interest rates rose and why it continues where the state carries part of the risk. It also sets the scale of the investment requirement, because offshore wind drew USD 19 billion in 2025 against the USD 270 billion a year that the 2030 pathway implies, a multiple of fourteen.</p>
 
-      <table>
+      <div class="tablewrap"><table>
         <caption>Cost and performance by market, projects commissioned in 2025, 2025 money</caption>
         <thead><tr><th>Market</th><th>LCOE (USD/kWh)</th><th>Installed cost (USD/kW)</th><th>Capacity factor (%)</th></tr></thead>
         <tbody>
@@ -338,7 +340,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
           <tr><td>United States</td><td>0.141</td><td>4,121</td><td>38.0</td></tr>
           <tr><td>Republic of Korea</td><td>0.179</td><td>4,856</td><td>35.0</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <figure class="act-figure">
         <div class="fig-no">Figure 4</div>
