@@ -2,3 +2,9 @@ build/
 gated/
 .staticrypt.json
 __pycache__/
+
+# large geodata inputs (regenerate locally)
+data/geo/*.nc
+data/geo/*.geojson
+data/geo/ember_monthly.csv
+data/geo/coast_distance.json

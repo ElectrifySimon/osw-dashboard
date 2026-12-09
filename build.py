@@ -39,7 +39,8 @@ def main():
 
 
     (OUT / "data").mkdir(exist_ok=True)
-    shutil.copy2(ROOT / "data" / "pipeline.json", OUT / "data" / "pipeline.json")
+    for name in ("pipeline.json", "newtab.json"):
+        shutil.copy2(ROOT / "data" / name, OUT / "data" / name)
 
     # assert the artefacts the page needs are present
     for rel in ("vendor/echarts.min.js", "vendor/fonts/montserrat-var.woff2",

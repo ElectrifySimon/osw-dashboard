@@ -140,8 +140,8 @@
     const val = a => a && (Array.isArray(a) ? a[0] : a);
     const xa = val(opt.xAxis), ya = val(opt.yAxis);
     let name = null;
-    if (xa && xa.type === 'value' && xa.name) { name = xa.name; delete xa.name; }
-    if (ya && ya.type === 'value' && ya.name) { name = name || ya.name; delete ya.name; }
+    if (ya && ya.type === 'value' && ya.name) { name = ya.name; delete ya.name; }
+    else if (xa && xa.type === 'value' && xa.name) { name = xa.name; delete xa.name; }
     if (!name) {
       const m = (window.__axisUnit || '').match(/\(([^)]+)\)/);
       if (m) name = m[1].split(',')[0].trim();
@@ -228,6 +228,11 @@
     { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: "Fixed O&M expenditure by country, 2025", unit: "per kW/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'omcountry' },
     { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: "Annual offshore wind investment", unit: "USD billion/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'invest' },
     { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: "Financing rate by market, 2025", unit: "% · real · after tax", src: 'IRENA (2026c)', draw: 'wacc' },
+    /* new */
+    { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
+    { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "Strike price and capacity awarded at each UK CfD round, 2015 to 2026", unit: "GBP/MWh line · GW bars", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7', draw: 'cfd' },
+    { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · phases of 100 MW and above · above 200 m not plotted", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026', draw: 'depth' },
+    { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · phases of 100 MW and above · above 200 km not plotted", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026', draw: 'dist' },
     { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
@@ -1152,6 +1157,7 @@
     resource: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     technology: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
     costs: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+    new: '<path d="M12 3v3"/><path d="M12 18v3"/><path d="M4.5 7.5l2 2"/><path d="M17.5 14.5l2 2"/><circle cx="12" cy="12" r="3.5"/>',
     data: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   };
   const TABS = [
@@ -1159,6 +1165,7 @@
     { id: 'resource', label: 'Resource' },
     { id: 'technology', label: 'Technology' },
     { id: 'costs', label: 'Economics' },
+    { id: 'new', label: 'New' },
     { id: 'data', label: 'Data' },
   ];
   let current = 'overview';
@@ -1187,6 +1194,7 @@
     resource: () => `Floating platforms hold ${Math.round(100 * X.potential_floating / X.potential_total)}% of the ${fmt(X.potential_total)} GW potential`,
     technology: () => `Turbines grew ${X.turbine_growth} times since 2015, while patent filings peaked in 2021`,
     costs: () => `Cost fell ${Math.abs(X.lcoe_change).toFixed(0)}% since 2010, and the build rate must rise ${X.build_ratio} times`,
+    new: () => `Prices, auctions, water depth and distance to shore: four measures the dashboard did not carry`,
     data: () => `${X.potential_countries} countries and areas, ${D.sources.length} sources, and every figure traceable`,
   };
 
@@ -1223,6 +1231,10 @@
 
   function mountTab(tab) {
     if (tab === 'data') return;
+    if (tab === 'new' && !NEWT) {
+      fetch('data/newtab.json').then(r => r.json()).then(d => { NEWT = d; mountTab('new'); }).catch(() => {});
+      return;
+    }
     PANELS.filter(p => p.tab === tab).forEach(p => {
       const el = document.getElementById(p.id);
       if (!el) return;
@@ -1327,6 +1339,84 @@
     svg.innerHTML = Object.entries(ICONS).map(([id, d]) => `<symbol id="${id}" viewBox="0 0 24 24">${d}</symbol>`).join('');
     document.body.appendChild(svg);
   }
+
+
+  /* ---------- new tab ---------- */
+  let NEWT = null;
+  const NPAL = ['#0073AB', '#00A3CA', '#86BC25', '#F4B700', '#EE8700', '#B03218'];
+
+  function newReady() {
+    const host = document.getElementById('new-unavailable');
+    if (!host) return;
+  }
+
+  reg('price-lcoe', () => {
+    const t = tokens(), o = base(t, { top: 52 });
+    if (!NEWT) return o;
+    const years = NEWT.lcoe.map(r => r.y).filter(y => y >= 2015);
+    const prices = Object.entries(NEWT.prices).slice(0, 4);
+    const series = prices.map(([name, rows], i) => ({
+      name, type: 'line', smooth: 0.25, symbol: 'none',
+      lineStyle: { width: 1.6, color: NPAL[i] },
+      itemStyle: { color: NPAL[i] },
+      data: years.map(y => { const f = rows.find(r => r.y === y); return f ? f.v : null; }),
+    }));
+    series.push({
+      name: 'Offshore LCOE', type: 'line', smooth: 0.25, symbol: 'none',
+      lineStyle: { width: 2.4, color: t.ink, type: 'solid' },
+      itemStyle: { color: t.ink },
+      data: years.map(y => { const f = NEWT.lcoe.find(r => r.y === y); return f ? f.v : null; }),
+    });
+    return Object.assign(o, {
+      xAxis: Object.assign(axisCommon(t), { type: 'category', data: years, boundaryGap: false }),
+      yAxis: valAxis(t, { name: 'USD/MWh', splitLine: { show: true, lineStyle: { color: t.line, opacity: 0.5 } } }),
+      series,
+      legend: Object.assign(o.legend, { top: 8, bottom: 'auto' }),
+    });
+  });
+
+  reg('cfd', () => {
+    const t = tokens(), o = base(t, { top: 52 });
+    if (!NEWT) return o;
+    const rows = NEWT.cfd_uk;
+    const cats = rows.map(r => r.round);
+    return Object.assign(o, {
+      xAxis: Object.assign(axisCommon(t), { type: 'category', data: cats }),
+      yAxis: [
+        valAxis(t, { name: 'GBP/MWh', splitLine: { show: true, lineStyle: { color: t.line, opacity: 0.5 } } }),
+        valAxis(t, { name: 'GW', position: 'right', splitLine: { show: false } }),
+      ],
+      series: [
+        { name: 'Capacity awarded', type: 'bar', yAxisIndex: 1, barWidth: '46%',
+          itemStyle: { color: hexa(t.accent, 0.22), borderRadius: [2, 2, 0, 0] },
+          data: rows.map(r => r.gw) },
+        { name: 'Strike price', type: 'line', yAxisIndex: 0, symbol: 'circle', symbolSize: 6,
+          lineStyle: { width: 2, color: t.ink }, itemStyle: { color: t.ink },
+          connectNulls: false, data: rows.map(r => r.price) },
+      ],
+      legend: Object.assign(o.legend, { top: 8, bottom: 'auto' }),
+    });
+  });
+
+  function scatterNew(id, key, unit, cap) {
+    const t = tokens(), o = base(t, { top: 52 });
+    if (!NEWT) return o;
+    const ST = ['Operating', 'Under construction', 'Pre-construction', 'Announced'];
+    const series = ST.map((label, i) => ({
+      name: label, type: 'scatter', symbolSize: 5,
+      itemStyle: { color: hexa(PIPE_COL ? '#' + PIPE_COL[i].map(v => v.toString(16).padStart(2, '0')).join('') : NPAL[i], 0.78) },
+      data: NEWT.points.filter(p => p.st === i && p[key] != null && p[key] <= cap).map(p => [p.mw, p[key]]),
+    })).filter(s2 => s2.data.length);
+    return Object.assign(o, {
+      xAxis: Object.assign(axisCommon(t), { type: 'value', name: 'MW', min: 0 }),
+      yAxis: valAxis(t, { name: unit, min: 0, splitLine: { show: true, lineStyle: { color: t.line, opacity: 0.5 } } }),
+      series,
+      legend: Object.assign(o.legend, { top: 8, bottom: 'auto' }),
+      tooltip: Object.assign(o.tooltip, { trigger: 'item', formatter: p2 => `${p2.seriesName}<br/>${p2.value[0]} MW · ${p2.value[1]} ${unit}` }),
+    });
+  }
+  reg('depth', () => scatterNew('depth', 'depth', 'm', 200));
+  reg('dist', () => scatterNew('dist', 'km', 'km', 200));
 
   function boot() {
     injectIcons();
