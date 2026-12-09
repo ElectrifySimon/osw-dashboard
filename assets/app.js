@@ -235,6 +235,10 @@
     { tab: 'new', kind: 'divider', id: 'div-tech', label: 'Technology' },
     { tab: 'new', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: 'The blade sets the limit', unit: 'Metres, root to tip, offshore machines on sale in 2026', src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade' },
     { tab: 'new', kind: 'svg', id: 'cable', span: 'full', h: 'h400', title: 'Where the cable changes technology', unit: 'GW of offshore pipeline by distance to shore, kilometres', src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release, and OpenTopoData coastline distance.', build: 'cable' },
+    { tab: 'new', kind: 'svg', id: 'tower', span: 'half', h: 'h400', title: 'The tower is a stack of bolted cans', unit: 'Offshore tower, transition piece and monopile', src: 'Structural description. No publisher figures behind this card.', build: 'tower' },
+    { tab: 'new', kind: 'svg', id: 'install', span: 'half', h: 'h400', title: 'Nothing gets installed without a jack-up', unit: 'Self-elevating installation vessel at work', src: 'Structural description. No publisher figures behind this card.', build: 'install' },
+    { tab: 'new', kind: 'svg', id: 'moorings', span: 'full', h: 'h400', title: 'Floating asks three things of the seabed', unit: 'Mooring lines, anchors and a cable that moves', src: 'Structural description. Floating pipeline share from Global Wind Power Tracker, February 2026.', build: 'moorings' },
+    { tab: 'new', kind: 'svg', id: 'om', span: 'full', h: 'h400', title: 'Distance from shore picks the boat', unit: 'Service vessels against the offshore pipeline', src: 'Vessel types described structurally. Distance split from Global Wind Power Tracker, February 2026, and OpenTopoData coastline distance.', build: 'om' },
     { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Direct drive or gearbox, what the build queue says", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
     { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Turbine and foundation types, 2026", unit: "GW · operating fleet against pipeline · water depth at the project site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
 
@@ -1645,6 +1649,88 @@
       <text x="337" y="197" text-anchor="middle" font-size="10.5" fill="#5b666d">valve halls, conversion both ends</text>
       ${bars}
       <text x="${X0}" y="316" font-size="10.5" fill="#5b666d">About 80 km is where conversion starts to pay. Beyond 100 km, 35 GW.</text>
+    </svg>`;
+  };
+
+  // shared right-hand callout column for the structural technology cards
+  const callouts = (rows, x, y0, step, w) => rows.map((r, i) => {
+    const y = y0 + i * step;
+    return `<circle cx="${x + 4}" cy="${y - 4}" r="3" fill="#f3913a"/>
+      <text x="${x + 16}" y="${y}" font-size="12.5" font-weight="600" fill="#0f172a">${r[0]}</text>
+      <text x="${x + 16}" y="${y + 17}" font-size="11.5" fill="#5b666d">${r[1]}</text>`;
+  }).join('');
+
+  svgBuild.tower = () => {
+    const W = 560;
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="tw-t tw-d" font-family="Inter, system-ui, sans-serif">
+      <title id="tw-t">The tower is a stack of bolted cans</title>
+      <desc id="tw-d">Tower sections on a barge and an assembled turbine, with the four load path components named.</desc>
+      <image x="6" y="26" width="250" height="230" href="assets/img/towerbarge.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="238" y="60" width="120" height="200" href="assets/img/single.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts([
+        ['Tower cans', 'rolled steel, bolted flanges'],
+        ['Transition piece', 'yellow joint, ladder, landing'],
+        ['Connection', 'grouted into the monopile'],
+        ['Hub height', 'sets the blade tip clearance']
+      ], 372, 66, 62)}
+    </svg>`;
+  };
+
+  svgBuild.install = () => {
+    const W = 560;
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="in-t in-d" font-family="Inter, system-ui, sans-serif">
+      <title id="in-t">Nothing gets installed without a jack-up</title>
+      <desc id="in-d">A self-elevating installation vessel standing on four legs with a monopile under the crane.</desc>
+      <image x="4" y="30" width="300" height="250" href="assets/img/wtiv.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts([
+        ['Legs on the seabed', 'lifts the ship clear of swell'],
+        ['Heavy-lift crane', 'upends and lowers the monopile'],
+        ['Deck space', 'parts arrive on feeder barges'],
+        ['Weather window', 'the real limit on schedule']
+      ], 330, 76, 62)}
+    </svg>`;
+  };
+
+  svgBuild.moorings = () => {
+    const W = 1180;
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mo-t mo-d" font-family="Inter, system-ui, sans-serif">
+      <title id="mo-t">Floating asks three things of the seabed</title>
+      <desc id="mo-d">A floating platform held by three mooring lines to anchors, with the dynamic cable detail beside it.</desc>
+      <image x="10" y="24" width="330" height="270" href="assets/img/floating.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="352" y="40" width="230" height="230" href="assets/img/dyncable.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts([
+        ['Mooring lines', 'catenary chain, or taut synthetic rope'],
+        ['Anchors', 'suction bucket or drag-embedded, no piling'],
+        ['Dynamic cable', 'hangs in a lazy wave, flexes for 25 years'],
+        ['The stake', '211 GW of floating pipeline is waiting on all three']
+      ], 610, 70, 62, 520)}
+    </svg>`;
+  };
+
+  svgBuild.om = () => {
+    const W = 1180, BLUE = '#0073a7', ORANGE = '#f3913a';
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="om-t om-d" font-family="Inter, system-ui, sans-serif">
+      <title id="om-t">Distance from shore picks the boat</title>
+      <desc id="om-d">A service operation vessel and a crew transfer vessel, with the share of the pipeline beyond fifty kilometres.</desc>
+      <image x="8" y="26" width="300" height="230" href="assets/img/sov.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="158" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Service operation vessel</text>
+      <text x="158" y="288" text-anchor="middle" font-size="11" fill="#5b666d">lives on the field for weeks, gangway to the tower</text>
+      <image x="330" y="40" width="210" height="210" href="assets/img/ctv.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="435" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Crew transfer vessel</text>
+      <text x="435" y="288" text-anchor="middle" font-size="11" fill="#5b666d">day return from port, fender against the boat landing</text>
+      <line x1="580" y1="40" x2="580" y2="300" stroke="#0f172a" stroke-opacity="0.12"/>
+      <text x="612" y="66" font-size="11" font-weight="600" fill="#5b666d" letter-spacing="0.04em">PIPELINE BY DISTANCE TO SHORE</text>
+      <rect x="612" y="86" width="386" height="26" fill="${BLUE}"/>
+      <text x="622" y="104" font-size="12" font-weight="600" fill="#ffffff">633 GW under 25 km</text>
+      <rect x="612" y="124" width="193" height="26" fill="${BLUE}" fill-opacity="0.72"/>
+      <text x="622" y="142" font-size="12" font-weight="600" fill="#ffffff">317 GW</text>
+      <text x="818" y="142" font-size="11.5" fill="#5b666d">25 to 50 km</text>
+      <rect x="612" y="162" width="111" height="26" fill="${ORANGE}" fill-opacity="0.55"/>
+      <text x="736" y="180" font-size="11.5" fill="#5b666d">50 to 100 km, 183 GW</text>
+      <rect x="612" y="200" width="21" height="26" fill="${ORANGE}"/>
+      <text x="644" y="218" font-size="11.5" fill="#5b666d">beyond 100 km, 35 GW</text>
+      <text x="612" y="258" font-size="12.5" fill="#0f172a">218 GW of the pipeline sits more than 50 km out,</text>
+      <text x="612" y="277" font-size="12.5" fill="#0f172a">where a day return stops working.</text>
     </svg>`;
   };
 
