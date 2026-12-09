@@ -1589,8 +1589,6 @@
         <rect x="${X0 + 172}" y="252" width="10" height="10" fill="${MID}"/><text x="${X0 + 187}" y="261">Medium speed</text>
         <rect x="${X0 + 282}" y="252" width="10" height="10" fill="${OTHER}"/><text x="${X0 + 297}" y="261">Other or unstated</text>
       </g>
-      <text x="${X0}" y="292" font-size="11" fill="#5b666d">Siemens Gamesa and Vestas hold 51% of the 33.3 GW build queue,</text>
-      <text x="${X0}" y="309" font-size="11" fill="#5b666d">one with a direct drive, one with a gearbox.</text>
     </svg>`;
   };
 
