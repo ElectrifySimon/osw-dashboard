@@ -115,7 +115,7 @@ Dashboard: the region donut is gone, replaced by a ranked bar chart sorted large
 
 Simulator tab. The MARINEWIND LCOE tool from the University of York is ported client side, no server, no iframe.
 
-- `assets/sim.js` holds the model: Weibull wind to the IEA 15 MW power curve, capacity factor, then the three資金 calculations the original runs, 1,000 Monte Carlo paths.
+- `assets/sim.js` holds the model: Weibull wind to the IEA 15 MW power curve, capacity factor, then the cost, WACC and ROE calculations the original runs, 1,000 Monte Carlo paths.
 - Fidelity check: with a seeded RNG and identical parameters, the port returns LCOE 226.378 against the original's 226.370, WACC 8.68493 against 8.68493, ROE 11.32428 against 11.32426. The small LCOE gap is the median index convention on an even sample.
 - Inputs: ten market presets, then farm, finance, cost and resource. Four variables carry a `fixed` switch, exactly as the original does; they start off so the spread is the model's own.
 - Outputs: median with the 5th and 95th percentile, sLCOE, WACC and ROE, a histogram of the 1,000 paths, the real WACC path with its band, and the eight markets with complete presets ranked.
