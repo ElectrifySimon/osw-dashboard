@@ -379,7 +379,7 @@
     return out;
   }
 
-  const RAMP = ['#d3e0dd', '#a8c4be', '#7aa79e', '#4b8578', '#1f6357', '#00463d'];
+  const RAMP = ['#b9d3e4', '#83b3d1', '#4d98c0', '#2277a4', '#0073AB', '#063a52'];
   function binsFor(m) {
     if (m === 'share') return [[0,25,'0 to 25%'],[25,50,'25 to 50%'],[50,75,'50 to 75%'],[75,100,'75 to 100%'],[100,101,'Above 100%']];
     if (m === 'capacity') return [[0,1,'Under 1 GW'],[1,5,'1 to 5 GW'],[5,10,'5 to 10 GW'],[10,20,'10 to 20 GW'],[20,1e9,'Over 20 GW']];
@@ -981,6 +981,8 @@
 
   function show(tab) {
     if (!TABS.some(t => t.id === tab)) return;
+    const ov = document.getElementById('v-overview'), kp = document.getElementById('kpis');
+    if (ov && kp && kp.parentElement !== ov) ov.insertBefore(kp, ov.firstChild);
     current = tab;
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.screen === tab)));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));

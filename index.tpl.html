@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Offshore wind — IRENA</title>
 <meta name="description" content="Installed capacity, technical potential, technology and cost of offshore wind worldwide.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2300463D'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230073AB'/></svg>">
 <style>
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/montserrat-var.woff2) format('woff2')}
 @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/instrument-sans-var.woff2) format('woff2')}
@@ -13,10 +13,10 @@
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/inter-var.woff2) format('woff2')}
 
 :root{
-  --irena-blue:#00463d;
+  --irena-blue:#0073AB;
   --irena-grey:#58585A;
   --re-wind-onshore:#8F8085;
-  --re-wind-offshore:#00463d;
+  --re-wind-offshore:#0073AB;
   --re-floating:#00A3CA;
 
   --bg:#f1f1f1;
@@ -26,9 +26,9 @@
   --muted:#474747;
   --line:#d4d4d4;
   --line-strong:#bcbcbc;
-  --accent:#00463d;
-  --accent-ink:#f4fffc;
-  --accent-soft:#e6eeec;
+  --accent:#0073AB;
+  --accent-ink:#ffffff;
+  --accent-soft:#e7f2f8;
   --warn:#8a4b12;
   --shadow:0 1px 2px rgba(16,24,32,.05),0 14px 34px rgba(16,24,32,.07);
   --shadow-lift:0 2px 6px rgba(16,24,32,.07),0 30px 70px rgba(16,24,32,.12);
@@ -126,7 +126,7 @@ h1{
 .kpi .kv .u{font-size:.55em;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:3px}
 
 /* ---------- tabs ---------- */
-.tabbar{
+.tabbar{position:sticky;top:0;z-index:20;background:var(--bg);
   position:sticky;top:0;z-index:30;
   margin-top:20px;background:var(--bg);
   border-bottom:1px solid var(--line);
@@ -183,7 +183,7 @@ h1{
 .mapfoot .bin{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mapfoot .bin i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .mapfoot b{font-weight:600;color:var(--ink)}
-.mapfoot .ramp{width:74px;height:6px;border-radius:3px;background:linear-gradient(90deg,#d3e0dd,#a8c4be,#7aa79e,#4b8578,#00463d)}
+.mapfoot .ramp{width:74px;height:6px;border-radius:3px;background:linear-gradient(90deg,#dfe9f0,#9dc4dc,#4d97c0,#0073AB,#063a52)}
 
 .map-load{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px}
 
