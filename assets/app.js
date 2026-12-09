@@ -1103,12 +1103,19 @@
   }
 
   /* ---------- tabs ---------- */
+  const TAB_ICON = {
+    overview: '<path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>',
+    resource: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    technology: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+    costs: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+    data: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  };
   const TABS = [
-    { id: 'overview', n: '01', label: 'Overview', icon: 'i-pulse' },
-    { id: 'resource', n: '02', label: 'Resource', icon: 'i-globe' },
-    { id: 'technology', n: '03', label: 'Technology', icon: 'i-fan' },
-    { id: 'costs', n: '04', label: 'Economics', icon: 'i-coin' },
-    { id: 'data', n: '05', label: 'Data', icon: 'i-doc' },
+    { id: 'overview', label: 'Overview' },
+    { id: 'resource', label: 'Resource' },
+    { id: 'technology', label: 'Technology' },
+    { id: 'costs', label: 'Economics' },
+    { id: 'data', label: 'Data' },
   ];
   let current = 'overview';
   if (typeof ensureWorld === 'function') ensureWorld(); // preload the world map
@@ -1116,8 +1123,7 @@
   function buildTabs() {
     const host = document.getElementById('tabs');
     host.innerHTML = TABS.map(t => `<button class="tab" role="tab" id="tab-${t.id}" aria-controls="v-${t.id}" aria-selected="${t.id === current}" data-screen="${t.id}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#${t.icon}"/></svg>
-      <span class="n">${t.n}</span>${t.label}</button>`).join('');
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICON[t.id] || ''}</svg>${t.label}</button>`).join('');
     host.querySelectorAll('.tab').forEach(b => {
       b.addEventListener('click', () => show(b.dataset.screen));
       b.addEventListener('keydown', ev => {
