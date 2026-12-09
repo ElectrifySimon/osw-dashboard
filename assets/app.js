@@ -568,7 +568,7 @@
 
 
   const PIPE_ST = [['operating', 'Operating'], ['construction', 'Under construction'], ['pre-construction', 'Pre-construction'], ['announced', 'Announced']];
-  const PIPE_COL = [[8, 40, 54], [0, 88, 130], [58, 138, 176], [122, 167, 199]];
+  const PIPE_COL = [[18, 24, 28], [0, 96, 143], [63, 143, 188], [150, 178, 199]];
   let PIPE = null, PIPE_MAP = null, PIPE_VIEW = '3d';
   function pipeAgg() {
     const a = PIPE_ST.map(() => ({ n: 0, gw: 0, ctry: {} }));
@@ -651,7 +651,7 @@
       if (!PIPE_MAP) {
         const map = new maplibregl.Map({
           container: document.getElementById('mapcanvas-map3'),
-          style: 'https://tiles.openfreemap.org/styles/positron',
+          style: 'assets/basemap.json',
           center: [4, 26], zoom: 1.7, pitch: PIPE_VIEW === '2d' ? 0 : 48,
           bearing: PIPE_VIEW === '3d' ? -18 : 0,
           attributionControl: false, preserveDrawingBuffer: true,
@@ -668,7 +668,7 @@
               'icon-allow-overlap': true, 'icon-ignore-placement': true, visibility: 'none',
             },
             paint: {
-              'icon-color': ['match', ['get', 'st'], 0, 'rgb(8,40,54)', 1, 'rgb(0,88,130)', 2, 'rgb(58,138,176)', 'rgb(122,167,199)'],
+              'icon-color': ['match', ['get', 'st'], 0, 'rgb(18,24,28)', 1, 'rgb(0,96,143)', 2, 'rgb(63,143,188)', 'rgb(150,178,199)'],
               'icon-halo-color': 'rgba(255,255,255,0.95)', 'icon-halo-width': 1.2, 'icon-halo-blur': 0.2,
             },
           });
