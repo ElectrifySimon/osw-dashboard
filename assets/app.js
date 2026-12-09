@@ -100,7 +100,7 @@
     return {
       animationDuration: 480,
       textStyle: { fontFamily: "Instrument Sans", color: t.ink, fontSize: 12 },
-      grid: Object.assign({ left: 8, right: 26, top: 38, bottom: 6, containLabel: true }, grid),
+      grid: Object.assign({ left: 8, right: 26, top: 46, bottom: 18, containLabel: true }, grid),
       tooltip: {
         trigger: 'axis', confine: true,
         backgroundColor: t.surface, borderColor: t.line, borderWidth: 1,
@@ -250,7 +250,7 @@
   /* ---------- builders ---------- */
   reg('capacity', () => {
     const t = tokens(); const p = PALETTE();
-    return Object.assign(base(t, { left: 4, right: 18, top: 26, bottom: 4 }), {
+    return Object.assign(base(t, { left: 4, right: 18, top: 40, bottom: 4 }), {
       legend: { show: false },
       xAxis: catAxis(t, S.capacity.map(r => r[0]), { boundaryGap: false }),
       yAxis: valAxis(t, { name: 'GW', nameTextStyle: { color: t.muted, fontSize: 10, padding: [0, 0, 0, -6] }, nameGap: 14 }),
@@ -273,7 +273,7 @@
   reg('regions', () => {
     const t = tokens(); const p = PALETTE();
     const rows = S.regions.filter(r => r[1] !== null);
-    return Object.assign(base(t, { left: 4, right: 10, top: 8, bottom: 8 }), {
+    return Object.assign(base(t, { left: 4, right: 10, top: 32, bottom: 8 }), {
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${fmt(x.value, 1)} GW</b> (${x.percent.toFixed(0)}%)` },
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 }, type: 'scroll' },
       graphic: [{
@@ -295,7 +295,7 @@
 
   reg('generation', () => {
     const t = tokens(); const p = PALETTE();
-    return Object.assign(base(t, { top: 24, bottom: 4 }), {
+    return Object.assign(base(t, { top: 40, bottom: 4 }), {
       legend: { show: false },
       xAxis: catAxis(t, S.generation.map(r => r[0]), { boundaryGap: false }),
       yAxis: valAxis(t, { name: 'TWh', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
@@ -310,9 +310,9 @@
   reg('gentop', () => {
     const t = tokens(); const p = PALETTE();
     const rows = [...S.gen_top10].sort((a, b) => b[1] - a[1]).slice(0, 8).reverse();
-    return Object.assign(base(t, { left: 4, right: 26, top: 10, bottom: 4 }), {
+    return Object.assign(base(t, { left: 4, right: 26, top: 34, bottom: 4 }), {
       legend: { show: false },
-      grid: { left: 4, right: 30, top: 10, bottom: 4, containLabel: true },
+      grid: { left: 4, right: 30, top: 34, bottom: 4, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${fmt(x.value, 1)} TWh</b>` },
       xAxis: xValAxis(t, { splitLine: { show: true, lineStyle: { color: t.line } }, axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => shortName(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, width: 108, overflow: 'truncate' } }),
@@ -323,7 +323,7 @@
   reg('gap', () => {
     const t = tokens(); const p = PALETTE();
     const rows = S.deploy_gap;
-    return Object.assign(base(t, { top: 20, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 6 }), {
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${rows[x.dataIndex][0]}<br/><b>${x.value} GW</b> a year` },
       xAxis: catAxis(t, rows.map(r => /needed/i.test(r[0]) ? '2026 to 2030\nrequired each year' : '2025\nadded'), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, lineHeight: 14, width: 110, overflow: 'break' } }),
@@ -341,7 +341,7 @@
     const rows = S.ambition.filter(r => typeof r[2] === 'number').slice(0, 2);
     const labels = rows.map(r => `${r[0].replace(/\s*\(.*\)/, '')} ${r[1]}`);
     const target = rows[0] ? rows[0][2] : X.pathway_2030;
-    return Object.assign(base(t, { top: 22, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 6 }), {
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
       xAxis: catAxis(t, ['Installed 2025', labels[0] || 'Pathway'], { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, width: 90, overflow: 'break', lineHeight: 13 } }),
@@ -600,8 +600,8 @@
   reg('potregion', () => {
     const t = tokens(); const p = PALETTE();
     const rows = [...S.potential_region].sort((a, b) => (a[1] + a[2]) - (b[1] + b[2]));
-    return Object.assign(base(t, { left: 4, right: 18, top: 12, bottom: 26 }), {
-      grid: { left: 4, right: 20, top: 12, bottom: 28, containLabel: true },
+    return Object.assign(base(t, { left: 4, right: 18, top: 34, bottom: 26 }), {
+      grid: { left: 4, right: 20, top: 34, bottom: 28, containLabel: true },
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
@@ -617,8 +617,8 @@
     const t = tokens(); const p = PALETTE();
     const rows = [...S.sids_potential].map(r => ({ n: r[0], f: r[1] || 0, fl: r[2] || 0, tot: (r[1] || 0) + (r[2] || 0) }))
       .filter(r => r.tot >= 1).sort((a, b) => b.tot - a.tot).slice(0, 12).reverse();
-    return Object.assign(base(t, { left: 4, right: 18, top: 12, bottom: 26 }), {
-      grid: { left: 4, right: 20, top: 12, bottom: 28, containLabel: true },
+    return Object.assign(base(t, { left: 4, right: 18, top: 34, bottom: 26 }), {
+      grid: { left: 4, right: 20, top: 34, bottom: 28, containLabel: true },
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
@@ -633,7 +633,7 @@
   reg('additions', () => {
     const t = tokens(); const p = PALETTE();
     const peak = peakOf(S.additions);
-    return Object.assign(base(t, { top: 22, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 6 }), {
       legend: { show: false },
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 1) + ' GW' },
       xAxis: catAxis(t, S.additions.map(r => r[0])),
@@ -648,7 +648,7 @@
   reg('turbine', () => {
     const t = tokens(); const p = PALETTE();
     const cats = S.turbine.map(r => r[0]);
-    return Object.assign(base(t, { top: 22, bottom: 26 }), {
+    return Object.assign(base(t, { top: 46, bottom: 26 }), {
       legend: { data: ['Average', '5th to 95th percentile'], bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
       xAxis: catAxis(t, cats, { boundaryGap: false }),
@@ -663,7 +663,7 @@
 
   reg('size', () => {
     const t = tokens(); const p = PALETTE();
-    return Object.assign(base(t, { top: 22, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 6 }), {
       legend: { show: false },
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' MW' },
       xAxis: catAxis(t, S.project_size.map(r => r[0]), { boundaryGap: false }),
@@ -676,7 +676,7 @@
     const t = tokens(); const p = PALETTE();
     const comps = ['Floating foundations', 'Fixed foundations', 'Installation', 'Power transmission', 'Towers', 'Other'];
     const idx = [1, 2, 3, 4, 5, 6];
-    return Object.assign(base(t, { top: 16, bottom: 28 }), {
+    return Object.assign(base(t, { top: 36, bottom: 28 }), {
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 10, textStyle: { color: t.muted, fontSize: 10.5 }, type: 'scroll' },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
       xAxis: catAxis(t, S.patents.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, interval: 3 } }),
@@ -692,9 +692,9 @@
   reg('top10', () => {
     const t = tokens(); const p = PALETTE();
     const rows = [...S.top10].sort((a, b) => b[2] - a[2]);
-    return Object.assign(base(t, { top: 12, bottom: 4 }), {
+    return Object.assign(base(t, { top: 34, bottom: 4 }), {
       legend: { show: false },
-      grid: { left: 4, right: 22, top: 12, bottom: 6, containLabel: true },
+      grid: { left: 4, right: 22, top: 34, bottom: 18, containLabel: true },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 2) + ' GW' },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => shortName(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
@@ -711,7 +711,7 @@
       { n: 'Europe', i: 3, c: p[2], w: 1.6, sym: false },
       { n: 'North America', i: 4, c: p[3], w: 1.6, sym: false },
     ].filter(s => S.lcoe.some(r => typeof r[s.i] === 'number'));
-    return Object.assign(base(t, { top: 18, bottom: 26 }), {
+    return Object.assign(base(t, { top: 46, bottom: 26 }), {
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 14, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => v === null ? 'n/a' : Number(v).toFixed(2) + ' USD/kWh' },
       xAxis: catAxis(t, cats, { boundaryGap: false }),
@@ -728,9 +728,9 @@
   reg('breakdown', () => {
     const t = tokens(); const p = PALETTE();
     const rows = [...S.cost_breakdown].sort((a, b) => b[1] - a[1]);
-    return Object.assign(base(t, { top: 10, bottom: 6 }), {
+    return Object.assign(base(t, { top: 34, bottom: 6 }), {
       legend: { show: false },
-      grid: { left: 10, right: 34, top: 10, bottom: 6, containLabel: true },
+      grid: { left: 10, right: 34, top: 34, bottom: 18, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}%</b>` },
       xAxis: xValAxis(t, { max: 100, axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
       yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, width: 150, overflow: 'break', lineHeight: 12 } }),
@@ -741,7 +741,7 @@
   function bandChart(rows, label, unit, color) {
     return () => {
       const t = tokens(); const p = PALETTE();
-      return Object.assign(base(t, { top: 18, bottom: 26 }), {
+      return Object.assign(base(t, { top: 46, bottom: 26 }), {
         legend: { data: [label, '5th to 95th percentile'], bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
         tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => (v === null ? 'n/a' : fmt(v, 1)) },
         xAxis: catAxis(t, rows.map(r => r[0]), { boundaryGap: false }),
@@ -761,9 +761,9 @@
   reg('omcountry', () => {
     const t = tokens(); const p = PALETTE();
     const rows = [...S.om_country].sort((a, b) => b[1] - a[1]).slice(0, 10).reverse();
-    return Object.assign(base(t, { top: 10, bottom: 6 }), {
+    return Object.assign(base(t, { top: 34, bottom: 6 }), {
       legend: { show: false },
-      grid: { left: 10, right: 34, top: 10, bottom: 6, containLabel: true },
+      grid: { left: 10, right: 34, top: 34, bottom: 18, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}</b> USD/kW/yr` },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
@@ -774,7 +774,7 @@
   reg('invest', () => {
     const t = tokens(); const p = PALETTE();
     const rows = S.invest_gap;
-    return Object.assign(base(t, { top: 16, bottom: 4 }), {
+    return Object.assign(base(t, { top: 36, bottom: 4 }), {
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value} bn USD</b> a year` },
       xAxis: catAxis(t, rows.map(r => String(r[0])), { axisLabel: { color: t.muted, fontSize: 10, interval: 0, width: 70, overflow: 'break', lineHeight: 12 } }),
@@ -787,9 +787,9 @@
     const t = tokens(); const p = PALETTE();
     const rows = [...S.wacc_offshore].sort((a, b) => a[1] - b[1]);
     const min = rows[0][1], max = rows[rows.length - 1][1];
-    return Object.assign(base(t, { top: 10, bottom: 6 }), {
+    return Object.assign(base(t, { top: 34, bottom: 6 }), {
       legend: { show: false },
-      grid: { left: 10, right: 34, top: 10, bottom: 6, containLabel: true },
+      grid: { left: 10, right: 34, top: 34, bottom: 18, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}%</b>` },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
       yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, width: 120, overflow: 'truncate' } }),
