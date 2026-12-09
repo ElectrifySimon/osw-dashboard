@@ -141,7 +141,7 @@
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
-    { tab: 'overview', id: 'map', span: 'full', h: 'h460', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map' },
+    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map' },
     { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed offshore wind has grown ${X.capacity_multiple} times since ${X.capacity_first_year}`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
     { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()} per cent of installed capacity`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
     { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
@@ -499,8 +499,8 @@
         <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
         ${hostId === 'map' ? `<div class="mapviews" role="group" aria-label="View">${['2d','3d','globe'].map(v => `<button class="mapview${ST.view === v ? ' on' : ''}" data-view="${v}">${v === '2d' ? '2D' : v === '3d' ? '3D' : 'Globe'}</button>`).join('')}</div>` : ''}
       </div>
-      <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>
-      <div id="mapcanvas-${hostId}" class="mapcanvas"></div>`;
+      <div id="mapcanvas-${hostId}" class="mapcanvas"></div>
+      <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>`;
       const map = new maplibregl.Map({
         container: document.getElementById('mapcanvas-' + hostId),
         style: 'https://tiles.openfreemap.org/styles/positron',

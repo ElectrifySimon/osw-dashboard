@@ -148,14 +148,19 @@ h1{
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
 #map,#map2{position:relative}
 .mapwrap{position:relative}
-.mapbar{position:absolute;top:20px;right:32px;display:flex;align-items:center;gap:8px;z-index:4}
 .maplab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mapbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 12px}
+.mapcanvas{position:relative;width:100%;height:var(--maph,552px);border-radius:10px;overflow:hidden;background:#eef3f7;border:1px solid var(--line,#dde3e8)}
+#map2 .mapcanvas{height:calc(var(--maph,552px) * 1.2)}
+.mapfoot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:10.5px;color:var(--muted);margin:12px 0 0;background:none;padding:0;max-width:none}
+@media (max-width:1200px){.mapcanvas{height:460px}#map2 .mapcanvas{height:552px}}
+@media (max-width:900px){.mapcanvas{height:380px}#map2 .mapcanvas{height:456px}}
+@media (max-width:640px){.mapcanvas{height:300px}#map2 .mapcanvas{height:340px}.mapbar{gap:8px}.mapview{padding:5px 7px}}
 .mapsel{appearance:none;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line,#dde3e8);border-radius:8px;
  padding:6px 26px 6px 10px;font:inherit;font-size:12.5px;cursor:pointer;
  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .mapsel:focus-visible{outline:2px solid #0073AB;outline-offset:2px}
-.mapbar{background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:9px;padding:4px 6px;box-shadow:0 2px 10px rgba(11,26,38,.08);z-index:6}
 .card{position:relative}
 .cmodal{position:absolute;inset:0;display:none;z-index:30;border-radius:var(--radius,14px);overflow:hidden}
 .cmodal.open{display:block}
@@ -168,19 +173,15 @@ h1{
 .cmodal-body .crow b{color:var(--ink);font-variant-numeric:tabular-nums}
 .cmodal-f{margin-top:12px;font-size:12px;color:var(--muted)}
 .cmodal-x{position:absolute;top:8px;right:10px;border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
-/* 16:9 map canvases flow inside the card */
-#map2 .mapcanvas{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:calc(100% - 48px);aspect-ratio:16/9;height:auto;margin:58px auto 30px}
 .mapviews{display:inline-flex;background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:8px;overflow:hidden}
 .mapview{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;padding:5px 9px;cursor:pointer}
 .mapview.on{background:#0073AB;color:#fff}
 .mapview:not(.on):hover{background:rgba(0,115,171,.09)}
-.mapfoot{position:absolute;left:34px;bottom:34px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:10px;color:var(--muted);z-index:4;background:var(--surface,#fff);padding:5px 9px;border-radius:6px;opacity:.95;max-width:70%}
 .mapfoot .bin{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mapfoot .bin i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .mapfoot b{font-weight:600;color:var(--ink)}
 .mapfoot .ramp{width:74px;height:6px;border-radius:3px;background:linear-gradient(90deg,#dfe9f0,#9dc4dc,#4d97c0,#0073AB,#063a52)}
 
-.mapcanvas{position:absolute;left:24px;right:24px;top:54px;bottom:24px;border-radius:10px;overflow:hidden;background:#eef3f7;border:1px solid var(--line,#dde3e8);box-shadow:0 1px 2px rgba(11,26,38,.06),0 12px 28px -22px rgba(11,26,38,.45)}
 .map-load{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px}
 
 #v-data .grid>*{grid-column:1/-1}
