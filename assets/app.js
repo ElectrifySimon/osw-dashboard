@@ -407,6 +407,7 @@
       return { type: 'Feature', geometry: f.geometry,
         properties: { name: nm, value: v, color: v > 0 ? binColor(v, m) : '#e8eef3', height: v * 60 } };
     }) };
+    ST.byName = {}; rows.forEach(r => { ST.byName[r.name] = r; ST.byName[r.raw] = r; });
     return { gj, max, rows };
   }
 
@@ -421,9 +422,51 @@
       elevationScale: 1,
       material: { ambient: 0.55, diffuse: 0.65, shininess: 16, specularColor: [40, 60, 70] },
       pickable: true, autoHighlight: true, highlightColor: [0, 115, 171, 150],
+      onClick: info => { if (info && info.object) openCountry(info.object.properties.name, hostId); },
       updateTriggers: { getFillColor: [ST.metric], getElevation: [extruded] },
     })];
   }
+
+  function openCountry(name, hostId) {
+    const ST = MAPS[hostId] || MAPS.map;
+    const r = (ST.byName || {})[name];
+    if (!r) return;
+    const all = (S.resource_map || []).map(x => {
+      const fx = x[2] || 0, fl = x[3] || 0;
+      return { raw: x[0], total: fx + fl, floating: fl, fixed: fx, cap: (capacityByCountry()[x[0]] || 0) };
+    }).sort((a, b) => b.total - a.total);
+    const rank = all.findIndex(x => x.raw === r.raw) + 1;
+    const share = r.total ? (r.floating / r.total) * 100 : 0;
+    const rowsHtml = [
+      ['Installed capacity, 2025', r.cap ? fmt(r.cap, 1) + ' GW' : 'No offshore wind installed'],
+      ['Technical potential', fmt(r.total) + ' GW'],
+      ['Fixed-bottom potential', fmt(r.fixed) + ' GW'],
+      ['Floating potential', fmt(r.floating) + ' GW'],
+      ['Floating share', fmt(share, 1) + '%'],
+      ['World rank by potential', '#' + rank + ' of ' + all.length],
+    ].map(([k, v]) => `<div class="crow"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    let host = document.getElementById('cmodal');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'cmodal';
+      host.className = 'cmodal';
+      host.innerHTML = '<div class="cmodal-bg" data-close></div><div class="cmodal-card" role="dialog" aria-modal="true">'
+        + '<button class="cmodal-x" aria-label="Close" data-close>&times;</button>'
+        + '<div class="cmodal-h" id="cmodal-h"></div><div class="cmodal-s" id="cmodal-s"></div>'
+        + '<div class="cmodal-body" id="cmodal-body"></div>'
+        + '<div class="cmodal-f" id="cmodal-f"></div></div>';
+      document.body.appendChild(host);
+      host.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) host.classList.remove('open'); });
+    }
+    host.querySelector('#cmodal-h').textContent = r.raw;
+    host.querySelector('#cmodal-s').textContent = MAPVIEW[ST.metric].label + ' · ESMAP (2021)';
+    host.querySelector('#cmodal-body').innerHTML = rowsHtml;
+    host.querySelector('#cmodal-f').textContent = rank <= 10 ? 'A top-ten resource worldwide.' : 'Potential is ' + fmt(r.total) + ' GW against ' + (r.cap ? fmt(r.cap, 1) + ' GW installed.' : 'no installed capacity.');
+    host.classList.add('open');
+    document.addEventListener('keydown', function esc2(ev) { if (ev.key === 'Escape') { host.classList.remove('open'); document.removeEventListener('keydown', esc2); } });
+  }
+
+  window.__openCountry = openCountry;
 
   function applyMode(hostId) {
     const ST = MAPS[hostId], map = ST.map;

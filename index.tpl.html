@@ -155,6 +155,18 @@ h1{
  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .mapsel:focus-visible{outline:2px solid #0073AB;outline-offset:2px}
+.mapbar{background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:9px;padding:4px 6px;box-shadow:0 2px 10px rgba(11,26,38,.08);z-index:6}
+.cmodal{position:fixed;inset:0;display:none;z-index:9999}
+.cmodal.open{display:block}
+.cmodal-bg{position:absolute;inset:0;background:rgba(10,20,30,.45);backdrop-filter:blur(2px)}
+.cmodal-card{position:relative;margin:8vh auto 0;max-width:430px;background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:14px;padding:20px 22px;box-shadow:0 24px 60px rgba(8,20,30,.28)}
+.cmodal-h{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.cmodal-s{font-size:11.5px;color:var(--muted);margin-top:3px}
+.cmodal-body{margin-top:14px;display:grid;gap:1px;background:var(--line,#e6ebef);border-radius:8px;overflow:hidden}
+.cmodal-body .crow{display:flex;justify-content:space-between;gap:14px;background:var(--surface,#fff);padding:8px 11px;font-size:12.5px;color:var(--muted)}
+.cmodal-body .crow b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cmodal-f{margin-top:12px;font-size:12px;color:var(--muted)}
+.cmodal-x{position:absolute;top:8px;right:10px;border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
 .mapviews{display:inline-flex;background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:8px;overflow:hidden}
 .mapview{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;padding:5px 9px;cursor:pointer}
 .mapview.on{background:#0073AB;color:#fff}
