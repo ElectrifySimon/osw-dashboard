@@ -220,15 +220,15 @@
     { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: "Designs and components in commercial use", unit: "Commercial deployment status", src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
 
     /* costs */
-    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity price, 2010 to 2025", unit: "USD/kWh · 2025 prices · global and regional", src: 'IRENA (2026c)', draw: 'lcoe' },
+    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity price, 2010 to 2025", unit: "per kWh · real, 2025 US dollars · global and regional", src: 'IRENA (2026c)', draw: 'lcoe' },
     { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: "Capital expenditure split by component", unit: "%", src: 'IRENA (2026c)', draw: 'breakdown' },
-    { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: "Installed capex, 2010 to 2025", unit: "USD/kW · 2025 prices · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'tic' },
+    { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: "Installed capex, 2010 to 2025", unit: "per kW · real, 2025 US dollars · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'tic' },
     { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: "Capacity factor of new projects, 2010 to 2025", unit: "% · newly commissioned", src: 'IRENA (2026c)', draw: 'cf' },
-    { tab: 'costs', id: 'omtrend', span: 'third', h: 'h300', title: "Fixed O&M expenditure, 2010 to 2025", unit: "USD/kW/year · 2025 prices", src: 'IRENA (2026c)', draw: 'omtrend' },
-    { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: "Fixed O&M expenditure by country, 2025", unit: "USD/kW/year · 2025 prices", src: 'IRENA (2026c)', draw: 'omcountry' },
-    { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: "Annual offshore wind investment", unit: "USD billion/year · 2025 prices", src: 'IRENA (2026c)', draw: 'invest' },
+    { tab: 'costs', id: 'omtrend', span: 'third', h: 'h300', title: "Fixed O&M expenditure, 2010 to 2025", unit: "per kW/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'omtrend' },
+    { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: "Fixed O&M expenditure by country, 2025", unit: "per kW/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'omcountry' },
+    { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: "Annual offshore wind investment", unit: "USD billion/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'invest' },
     { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: "Financing rate by market, 2025", unit: "% · real · after tax", src: 'IRENA (2026c)', draw: 'wacc' },
-    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "USD/kW · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
+    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
   /* ---------- derived claim helpers ---------- */
