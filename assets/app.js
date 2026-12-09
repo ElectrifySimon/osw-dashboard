@@ -52,6 +52,7 @@
       warn: cssv('--warn'),
     };
   }
+  let t0 = {};
   const PALETTE = () => {
     const t = tokens();
     return [t.accent, '#00A3CA', '#86BC25', '#F4B700', '#EE8700', '#B03218', '#6E368C', '#58585A'];
@@ -78,13 +79,28 @@
       axisLine: { show: false }, axisTick: { show: false },
       axisLabel: { color: t.muted, fontSize: 11, fontFamily: "Instrument Sans", formatter: v => compact(v) },
       splitLine: { show: true, lineStyle: { color: t.line, width: 1 } },
-    }, extra);
+    }, axisName(), extra);
+  }
+  function axisName() {
+    const m = (window.__axisUnit || '').match(/\(([^)]+)\)/);
+    if (!m) return {};
+    const name = m[1].split(',')[0].trim();
+    return {
+      name: name, nameLocation: 'end', nameGap: 12,
+      nameTextStyle: { color: t0.muted, fontSize: 10.5, align: 'left' },
+    };
+  }
+  function xValAxis(t, extra = {}) {
+    const nm = axisName();
+    if (nm.name) { nm.nameLocation = 'start'; nm.nameGap = 10; nm.nameTextStyle.align = 'left'; nm.nameTextStyle.verticalAlign = 'bottom'; }
+    const a = valAxis(t, Object.assign({ splitLine: { show: false } }, extra));
+    return Object.assign(a, nm);
   }
   function base(t, grid = {}) {
     return {
       animationDuration: 480,
       textStyle: { fontFamily: "Instrument Sans", color: t.ink, fontSize: 12 },
-      grid: Object.assign({ left: 6, right: 14, top: 30, bottom: 6, containLabel: true }, grid),
+      grid: Object.assign({ left: 8, right: 26, top: 38, bottom: 6, containLabel: true }, grid),
       tooltip: {
         trigger: 'axis', confine: true,
         backgroundColor: t.surface, borderColor: t.line, borderWidth: 1,
@@ -148,7 +164,7 @@
     { tab: 'overview', id: 'gentop', span: 'half', h: 'h300', title: () => `${topGen().name} carried ${topGen().share} per cent of offshore wind generation in ${X.generation_year}`, unit: 'Generation by country and area (TWh), 2024', src: 'IRENA (2026b)', draw: 'gentop' },
     { tab: 'overview', id: 'gap', span: 'third', h: 'h300', title: () => `The build rate has to rise ${X.build_ratio} times to meet the 2030 pathway`, unit: 'Capacity added per year (GW), 2025 actual against 2026 to 2030 requirement', src: 'IRENA and GRA (2026)', draw: 'gap' },
     { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: () => `${X.pathway_pct} per cent of the 2030 pathway is built`, unit: `Installed capacity against target (GW), ${X.capacity_year}`, src: 'IRENA and GRA (2026)', draw: 'ambition' },
-    { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: () => `Capacity rose ${fmt(X.added_2025, 1)} GW in ${X.capacity_year}, generation ${X.generation_yoy}% the year before`, unit: 'Headline measures and the year they refer to', kind: 'summary' },
+    { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: () => `Capacity rose ${fmt(X.added_2025, 1)} GW in ${X.capacity_year}, generation ${X.generation_yoy}% the year before`, unit: 'Headline measures and the year they refer to (GW, TWh, MW, USD/kWh)', src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
 
     /* resource */
     { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: () => `Floating platforms hold ${fmt(Math.round(100 * floatingShare()))}% of the ${fmt(X.potential_total)} GW potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2' },
@@ -160,20 +176,20 @@
     { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: () => `Annual additions peaked at ${fmt(peakOf(S.additions).v, 1)} GW in ${peakOf(S.additions).y}`, unit: 'Net change in installed capacity (GW per year)', src: 'IRENA (2026b)', draw: 'additions' },
     { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: () => `The average turbine rose from ${X.turbine_first} MW to ${X.turbine_now} MW`, unit: 'Turbine capacity (MW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'turbine' },
     { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: () => `The average project reached ${fmt(lastOf(S.project_size).v)} MW in ${lastOf(S.project_size).y}, against ${fmt(S.project_size[5][1])} MW in ${S.project_size[5][0]}`, unit: 'Average offshore wind farm capacity (MW)', src: 'IRENA (2026c)', draw: 'size' },
-    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: () => `Patent filings peaked at ${fmt(patentPeak().total)} families in ${patentPeak().year} and fell ${Math.round(100 * (1 - patentLast().total / patentPeak().total))}% by ${patentLast().year}`, unit: 'International patent families by technology component', src: 'IRENA (2026a)', draw: 'patents' },
+    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: () => `Patent filings peaked at ${fmt(patentPeak().total)} families in ${patentPeak().year} and fell ${Math.round(100 * (1 - patentLast().total / patentPeak().total))}% by ${patentLast().year}`, unit: 'International patent families by technology component (families)', src: 'IRENA (2026a)', draw: 'patents' },
     { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: () => `${topMarket().name} holds ${fmt(topMarket().share, 1)} per cent of the global offshore wind fleet`, unit: 'Installed capacity (GW) and share of world total, end 2025', src: 'IRENA (2026b)', draw: 'top10' },
     { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: () => `Turbine capacity rose ${X.turbine_growth} times since 2015, while patent filings peaked in 2021`, unit: 'Designs and components in commercial use', src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
 
     /* costs */
     { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: () => `The levelised cost fell ${Math.abs(X.lcoe_change).toFixed(0)} per cent between ${X.lcoe_first_year} and ${lastOf(S.lcoe).y}`, unit: 'Levelised cost of electricity (USD/kWh, 2025 money), global and by region', src: 'IRENA (2026c)', draw: 'lcoe' },
-    { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: () => `The turbine is ${turbineShare()} per cent of installed cost`, unit: 'Share of total installed cost by component, per cent', src: 'IRENA (2026c)', draw: 'breakdown' },
+    { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: () => `The turbine is ${turbineShare()} per cent of installed cost`, unit: 'Share of total installed cost by component (per cent)', src: 'IRENA (2026c)', draw: 'breakdown' },
     { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: () => `Installed cost fell ${Math.abs(X.tic_change).toFixed(0)} per cent since ${S.tic_trend[0][0]}`, unit: 'Total installed cost (2025 USD/kW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'tic' },
     { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: () => `Capacity factors rose from ${cfFirst()} to ${cfLast()} per cent`, unit: 'Capacity factor of newly commissioned projects (per cent)', src: 'IRENA (2026c)', draw: 'cf' },
     { tab: 'costs', id: 'omtrend', span: 'third', h: 'h300', title: () => `Fixed O&M sits at ${fmt(omLast())} USD per kW a year`, unit: 'Fixed operation and maintenance cost (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omtrend' },
     { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: () => `${omMax().c} sits at ${fmt(omMax().v)} USD per kW a year in fixed O&M, ${(omMax().v / omMin().v).toFixed(1)}x ${omMin().c}`, unit: 'Average fixed O&M cost by country (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omcountry' },
     { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: () => `Annual investment needs to reach ${fmt(investNeed())} billion USD`, unit: 'Offshore wind investment (USD billion a year, 2025 money)', src: 'IRENA (2026c)', draw: 'invest' },
     { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: () => `The cost of capital ranges from ${waccRange().min} to ${waccRange().max} per cent`, unit: 'Real after-tax weighted average cost of capital (per cent), 2025', src: 'IRENA (2026c)', draw: 'wacc' },
-    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: () => `Installed cost ranges from ${fmt(Math.min(...T.market_2025.rows.map(r => r[3])))} to ${fmt(Math.max(...T.market_2025.rows.map(r => r[3])))} USD per kW across ${T.market_2025.rows.length} markets`, unit: 'Weighted averages for projects commissioned in 2025', src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
+    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: () => `Installed cost ranges from ${fmt(Math.min(...T.market_2025.rows.map(r => r[3])))} to ${fmt(Math.max(...T.market_2025.rows.map(r => r[3])))} USD per kW across ${T.market_2025.rows.length} markets`, unit: 'Weighted averages for projects commissioned in 2025 (USD/kW)', src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
   /* ---------- derived claim helpers ---------- */
@@ -298,7 +314,7 @@
       legend: { show: false },
       grid: { left: 4, right: 30, top: 10, bottom: 4, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${fmt(x.value, 1)} TWh</b>` },
-      xAxis: valAxis(t, { splitLine: { show: true, lineStyle: { color: t.line } }, axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      xAxis: xValAxis(t, { splitLine: { show: true, lineStyle: { color: t.line } }, axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => shortName(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, width: 108, overflow: 'truncate' } }),
       series: [{ type: 'bar', data: rows.map(r => r[1]), barWidth: '58%', itemStyle: { color: p[1], borderRadius: [0, 3, 3, 0] }, label: { show: true, position: 'right', color: t.muted, fontSize: 10.5, formatter: x => fmt(x.value, 1) } }],
     });
@@ -588,7 +604,7 @@
       grid: { left: 4, right: 20, top: 12, bottom: 28, containLabel: true },
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
-      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => r[0].replace('Europe & Central Asia', 'Europe and Central Asia').replace('Middle East & North Africa', 'Middle East and North Africa').replace('Latin America & Caribbean', 'Latin America and Caribbean')), { axisLabel: { color: t.muted, fontSize: 10.5, width: 130, overflow: 'truncate' } }),
       series: [
         { name: 'Fixed-bottom', type: 'bar', stack: 'p', data: rows.map(r => r[1]), itemStyle: { color: p[0] }, barWidth: '62%' },
@@ -605,7 +621,7 @@
       grid: { left: 4, right: 20, top: 12, bottom: 28, containLabel: true },
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
-      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => r.n), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
       series: [
         { name: 'Fixed-bottom', type: 'bar', stack: 's', data: rows.map(r => r.f), itemStyle: { color: p[0] }, barWidth: '64%' },
@@ -680,7 +696,7 @@
       legend: { show: false },
       grid: { left: 4, right: 22, top: 12, bottom: 6, containLabel: true },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 2) + ' GW' },
-      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => shortName(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
       series: [{ type: 'bar', barWidth: '58%', data: rows.map(r => ({ value: r[2], itemStyle: { color: r[3] > 20 ? p[0] : hexa(p[0], 0.4), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10, color: t.muted, formatter: x => x.value + ' GW' } }],
     });
@@ -697,9 +713,9 @@
     ].filter(s => S.lcoe.some(r => typeof r[s.i] === 'number'));
     return Object.assign(base(t, { top: 18, bottom: 26 }), {
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 14, textStyle: { color: t.muted, fontSize: 11 } },
-      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => v === null ? 'n/a' : Number(v).toFixed(3) + ' USD/kWh' },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => v === null ? 'n/a' : Number(v).toFixed(2) + ' USD/kWh' },
       xAxis: catAxis(t, cats, { boundaryGap: false }),
-      yAxis: valAxis(t, { name: 'USD/kWh', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14, axisLabel: { color: t.muted, fontSize: 11, formatter: v => (v * 1000).toFixed(0) + 'c' } }),
+      yAxis: valAxis(t, { name: 'USD/kWh', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14, axisLabel: { color: t.muted, fontSize: 11, formatter: v => v.toFixed(2) } }),
       series: seriesDef.map(s => ({
         name: s.n, type: 'line', data: S.lcoe.map(r => (typeof r[s.i] === 'number' ? r[s.i] : null)),
         lineStyle: { width: s.w, color: s.c }, itemStyle: { color: s.c },
@@ -714,9 +730,9 @@
     const rows = [...S.cost_breakdown].sort((a, b) => b[1] - a[1]);
     return Object.assign(base(t, { top: 10, bottom: 6 }), {
       legend: { show: false },
-      grid: { left: 4, right: 34, top: 10, bottom: 6, containLabel: true },
+      grid: { left: 10, right: 34, top: 10, bottom: 6, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}%</b>` },
-      xAxis: valAxis(t, { max: 100, axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
+      xAxis: xValAxis(t, { max: 100, axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
       yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, width: 150, overflow: 'break', lineHeight: 12 } }),
       series: [{ type: 'bar', barWidth: '62%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 0 ? p[0] : hexa(p[0], 0.35 + 0.1 * (rows.length - i)), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10.5, color: t.muted, formatter: '{c}%' } }],
     });
@@ -747,9 +763,9 @@
     const rows = [...S.om_country].sort((a, b) => b[1] - a[1]).slice(0, 10).reverse();
     return Object.assign(base(t, { top: 10, bottom: 6 }), {
       legend: { show: false },
-      grid: { left: 4, right: 34, top: 10, bottom: 6, containLabel: true },
+      grid: { left: 10, right: 34, top: 10, bottom: 6, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}</b> USD/kW/yr` },
-      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
+      xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'truncate' } }),
       series: [{ type: 'bar', barWidth: '60%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === rows.length - 1 ? p[0] : hexa(p[0], 0.45), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10, color: t.muted } }],
     });
@@ -773,9 +789,9 @@
     const min = rows[0][1], max = rows[rows.length - 1][1];
     return Object.assign(base(t, { top: 10, bottom: 6 }), {
       legend: { show: false },
-      grid: { left: 4, right: 34, top: 10, bottom: 6, containLabel: true },
+      grid: { left: 10, right: 34, top: 10, bottom: 6, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value}%</b>` },
-      xAxis: valAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
+      xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => v + '%' } }),
       yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10, width: 120, overflow: 'truncate' } }),
       series: [{ type: 'bar', barWidth: '58%', data: rows.map(r => ({ value: r[1], itemStyle: { color: hexa(p[0], 0.25 + 0.65 * ((r[1] - min) / (max - min || 1))), borderRadius: [0, 3, 3, 0] } })), label: { show: true, position: 'right', fontSize: 10, color: t.muted, formatter: '{c}%' } }],
     });
@@ -991,6 +1007,7 @@
     PANELS.filter(p => p.tab === tab).forEach(p => {
       const el = document.getElementById(p.id);
       if (!el) return;
+      window.__axisUnit = p.unit || '';
       if (p.kind === 'summary') {
         if (!el.dataset.done) { renderSummary(el); el.dataset.done = '1'; }
       } else if (p.kind === 'table') {
