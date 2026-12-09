@@ -239,6 +239,12 @@
     { tab: 'new', kind: 'svg', id: 'install', span: 'half', h: 'h400', title: 'Nothing gets installed without a jack-up', unit: 'Self-elevating installation vessel at work', src: 'Structural description. No publisher figures behind this card.', build: 'install' },
     { tab: 'new', kind: 'svg', id: 'moorings', span: 'full', h: 'h400', title: 'Floating asks three things of the seabed', unit: 'Mooring lines, anchors and a cable that moves', src: 'Structural description. Floating pipeline share from Global Wind Power Tracker, February 2026.', build: 'moorings' },
     { tab: 'new', kind: 'svg', id: 'om', span: 'full', h: 'h400', title: 'Distance from shore picks the boat', unit: 'Service vessels against the offshore pipeline', src: 'Vessel types described structurally. Distance split from Global Wind Power Tracker, February 2026, and OpenTopoData coastline distance.', build: 'om' },
+    { tab: 'new', kind: 'svg', id: 'array', span: 'full', h: 'h400', title: 'Inside the farm, a grid of its own', unit: 'Array cables gathering turbines onto a substation', src: 'Structural description. Average phase size from Global Wind Power Tracker, February 2026.', build: 'array' },
+    { tab: 'new', kind: 'svg', id: 'monoyard', span: 'half', h: 'h400', title: 'Monopiles start as rolled plate', unit: 'Fabrication yard', src: 'Structural description.', build: 'monoyard' },
+    { tab: 'new', kind: 'svg', id: 'bladefactory', span: 'half', h: 'h400', title: 'A blade spends a week in the mould', unit: 'Blade fabrication', src: 'Structural description.', build: 'bladefactory' },
+    { tab: 'new', kind: 'svg', id: 'scour', span: 'half', h: 'h400', title: 'The seabed erodes, so it is armoured', unit: 'Scour protection around a monopile', src: 'Structural description.', build: 'scour' },
+    { tab: 'new', kind: 'svg', id: 'landfall', span: 'half', h: 'h400', title: 'The beach is drilled, not dug', unit: 'Horizontal directional drilling at the landfall', src: 'Structural description.', build: 'landfall' },
+    { tab: 'new', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: 'Repair happens at height', unit: 'Blade work in the field', src: 'Structural description.', build: 'repair' },
     { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Direct drive or gearbox, what the build queue says", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
     { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Turbine and foundation types, 2026", unit: "GW · operating fleet against pipeline · water depth at the project site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
 
@@ -1665,7 +1671,7 @@
       <title id="tw-t">The tower is a stack of bolted cans</title>
       <desc id="tw-d">Tower sections on a barge and an assembled turbine, with the four load path components named.</desc>
       <image x="6" y="26" width="250" height="230" href="assets/img/towerbarge.webp" preserveAspectRatio="xMidYMid meet"/>
-      <image x="238" y="60" width="120" height="200" href="assets/img/single.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="236" y="46" width="130" height="216" href="assets/img/towerint.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
         ['Tower cans', 'rolled steel, bolted flanges'],
         ['Transition piece', 'yellow joint, ladder, landing'],
@@ -1732,6 +1738,44 @@
       <text x="612" y="277" font-size="12.5" fill="#0f172a">where a day return stops working.</text>
     </svg>`;
   };
+
+  svgBuild.array = () => {
+    const W = 1180;
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="ar-t ar-d" font-family="Inter, system-ui, sans-serif">
+      <title id="ar-t">Inside the farm, a grid of its own</title>
+      <desc id="ar-d">Turbines daisy chained by array cables into an offshore substation, which sends one export cable to shore.</desc>
+      <image x="10" y="20" width="440" height="280" href="assets/img/array.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts([
+        ['Strings', 'turbines daisy chained, one cable per row'],
+        ['Voltage', '33 or 66 kV inside the farm, not export voltage'],
+        ['Substation', 'gathers the strings onto one busbar'],
+        ['Then one cable', 'everything upstream of here is a single export circuit']
+      ], 500, 72, 64)}
+      <text x="500" y="300" font-size="11.5" fill="#5b666d">The average announced phase is 1.1 GW, so the array is where most of the copper sits.</text>
+    </svg>`;
+  };
+
+  const techHalf = (id, title, desc, img, rows, imgW) => `<svg viewBox="0 0 560 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="${id}-t ${id}-d" font-family="Inter, system-ui, sans-serif">
+      <title id="${id}-t">${title}</title>
+      <desc id="${id}-d">${desc}</desc>
+      <image x="4" y="34" width="${imgW || 250}" height="236" href="assets/img/${img}.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts(rows, 276, 78, 66)}
+    </svg>`;
+
+  svgBuild.monoyard = () => techHalf('my', 'Monopiles start as rolled plate', 'Steel cans on rollers under a gantry crane.',
+    'monoyard', [['Plate to can', 'rolled, welded, then painted'], ['Weight', 'the reason yards sit on deep water'], ['Load-out', 'straight from quay to barge']], 258);
+
+  svgBuild.bladefactory = () => techHalf('bf', 'A blade spends a week in the mould', 'A blade in its half mould under a spreader bar.',
+    'bladefactory', [['Layup', 'glass and carbon in a heated mould'], ['Root ring', 'the bolted interface to the hub'], ['One piece', 'or split for transport']], 258);
+
+  svgBuild.scour = () => techHalf('sc', 'The seabed erodes, so it is armoured', 'Rock armour around a pile, with a survey vessel above.',
+    'scour', [['Scour', 'currents dig the sand from the pile'], ['Rock armour', 'placed after the pile is driven'], ['Survey', 'sonar checks the mound for years']], 258);
+
+  svgBuild.landfall = () => techHalf('lf', 'The beach is drilled, not dug', 'A drilling rig above the entry pit, cable emerging inland.',
+    'landfall', [['Directional drill', 'a duct under beach and dunes'], ['No open trench', 'the shore stays intact'], ['Joint bay', 'where the cable meets the grid']], 258);
+
+  svgBuild.repair = () => techHalf('rp', 'Repair happens at height', 'A technician working on a blade tip from a platform.',
+    'repair', [['Rope access', 'no crane, no tow to port'], ['Leading edge', 'the erosion that drives the visit'], ['Weather', 'the job waits for a calm day']], 258);
 
   function boot() {
     injectIcons();
