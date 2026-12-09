@@ -233,7 +233,7 @@
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
     { tab: 'new', kind: 'divider', id: 'div-tech', label: 'Technology' },
-    { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Foundation class of offshore capacity, 2026", unit: "GW · operating fleet against pipeline · 1,152 phases with a depth reading", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
+    { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Turbine and foundation types, 2026", unit: "GW · operating fleet against pipeline · water depth at the project site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
 
     { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · capacity in MW · 100 MW and above", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026; depths above 200 m not plotted', draw: 'depth' },
     { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · capacity in MW · 100 MW and above", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026; distances above 200 km not plotted', draw: 'dist' },
@@ -1485,88 +1485,58 @@
   const svgBuild = {};
 
   svgBuild.foundations = () => {
-    // chart-system tokens: main, third, accent for the two actors plus context
+    // chart-system tokens for the three foundation classes
     const C = { mono: '#0073a7', jacket: '#0b7c7f', float: '#f3913a' };
     const cls = d => d <= 40 ? 'mono' : (d <= 60 ? 'jacket' : 'float');
     const agg = { op: { mono: 0, jacket: 0, float: 0 }, pipe: { mono: 0, jacket: 0, float: 0 } };
-    let n = 0;
     if (NEWT) NEWT.points.forEach(pt => {
       if (pt.depth == null || pt.depth > 300) return;
-      n++; agg[pt.st === 0 ? 'op' : 'pipe'][cls(pt.depth)] += pt.mw;
+      agg[pt.st === 0 ? 'op' : 'pipe'][cls(pt.depth)] += pt.mw;
     });
     const tot = k => agg[k].mono + agg[k].jacket + agg[k].float;
     const gw = v => (v / 1000) >= 100 ? (v / 1000).toFixed(0) : (v / 1000).toFixed(1);
+    const nPipe = NEWT ? NEWT.points.filter(pt => pt.st !== 0 && pt.depth != null && pt.depth <= 300).length : 0;
 
-    const W = 1180, surf = 120, scale = 1.55;
-    const yOf = d => surf + d * scale;
-    const monoD = 35, jackD = 55, floatD = 92;
+    const W = 1180;
+    const machine = (x, w, file, label, sub, stat) => `
+      <image x="${x - w / 2}" y="44" width="${w}" height="200" href="assets/svg/${file}.svg" preserveAspectRatio="xMidYMax meet"/>
+      <line x1="${x - w / 2}" y1="256" x2="${x + w / 2}" y2="256" stroke="#0f172a" stroke-opacity="0.28"/>
+      <text x="${x}" y="276" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">${label}</text>
+      <text x="${x}" y="293" text-anchor="middle" font-size="11.5" fill="#5b666d">${sub}</text>
+      <text x="${x}" y="309" text-anchor="middle" font-size="11.5" fill="#5b666d">${stat}</text>`;
 
-    const turbine = (x, d, kind) => {
-      const base = yOf(d), hub = 60;
-      const towerBottom = kind === 'float' ? surf + 4 : base;
-      const g = [`<g stroke="#0f172a" stroke-width="2" fill="none">`,
-        `<line x1="${x}" y1="${hub}" x2="${x}" y2="${towerBottom}"/>`,
-        `<circle cx="${x}" cy="${hub}" r="3.5" fill="#0f172a" stroke="none"/>`,
-        `<line x1="${x}" y1="${hub}" x2="${x}" y2="${hub - 52}" stroke-width="2.5"/>`,
-        `<line x1="${x}" y1="${hub}" x2="${x + 34}" y2="${hub + 40}" stroke-width="2.5"/>`,
-        `<line x1="${x}" y1="${hub}" x2="${x + 18}" y2="${hub + 48}" stroke-width="2.5"/>`];
-      if (kind === 'mono') {
-        g.push(`<rect x="${x - 7}" y="${base - 4}" width="14" height="${surf - base + 8}" fill="${C.mono}" stroke="none"/>`);
-        g.push(`<rect x="${x - 11}" y="${surf + 2}" width="22" height="8" fill="${C.mono}" stroke="none"/>`);
-      } else if (kind === 'jacket') {
-        g.push(`<path d="M${x - 9} ${surf} L${x - 20} ${base} M${x + 9} ${surf} L${x + 20} ${base} M${x - 16} ${(surf + base) / 2} L${x + 16} ${(surf + base) / 2}" stroke="${C.jacket}" stroke-width="3"/>`);
-        g.push(`<rect x="${x - 24}" y="${base - 5}" width="48" height="10" fill="${C.jacket}" stroke="none"/>`);
-      } else {
-        g.push(`<rect x="${x - 26}" y="${surf + 2}" width="52" height="16" rx="2" fill="${C.float}" stroke="none"/>`);
-        g.push(`<path d="M${x - 26} ${surf + 18} L${x - 62} ${base} M${x + 26} ${surf + 18} L${x + 62} ${base}" stroke="${C.float}" stroke-width="1.8" stroke-dasharray="4 3"/>`);
-      }
-      g.push('</g>');
-      return g.join('');
-    };
-
-    const ticks = [0, 40, 60, 120].map(d =>
-      `<g><line x1="70" y1="${yOf(d)}" x2="820" y2="${yOf(d)}" stroke="#0f172a" stroke-opacity="0.08"/>` +
-      `<text x="62" y="${yOf(d) + 4}" text-anchor="end" font-size="12" fill="#5b666d">${d}</text></g>`).join('');
-
-    // stacked bars: absolute values only, zero baseline, no percentages inside segments
-    const BH = 30, X0 = 860, BW = 292;
+    // stacked bars: absolute GW, zero baseline, no percentages
+    const BH = 30, X0 = 690, BW = 430;
     const bar = (y, k) => {
       const total = tot(k);
       let x = X0;
-      const out = [`<text x="${X0}" y="${y - 9}" font-size="10.5" font-weight="600" fill="#0f172a">${{ op: 'Operating', pipe: 'Pipeline' }[k]} · ${gw(total)} GW</text>`];
+      const out = [`<text x="${X0}" y="${y - 10}" font-size="11" font-weight="600" fill="#0f172a">${{ op: 'Operating fleet', pipe: 'Pipeline' }[k]} · ${gw(total)} GW</text>`];
       ['mono', 'jacket', 'float'].forEach(c => {
         const w = BW * agg[k][c] / total;
         if (w < 0.6) return;
         out.push(`<rect x="${x}" y="${y}" width="${w}" height="${BH}" fill="${C[c]}"/>`);
-        if (w >= 52) out.push(`<text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="12" font-weight="600" fill="${c === 'float' ? '#0f172a' : '#ffffff'}">${gw(agg[k][c])} GW</text>`);
+        if (w >= 58) out.push(`<text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="12" font-weight="600" fill="${c === 'float' ? '#0f172a' : '#ffffff'}">${gw(agg[k][c])} GW</text>`);
         x += w;
       });
-      if (k === 'op') out.push(`<text x="${X0 + BW}" y="${y + BH + 14}" text-anchor="end" font-size="11.5" fill="#5b666d">monopile ${gw(agg.op.mono)} · jacket ${gw(agg.op.jacket)} · floating ${gw(agg.op.float)} GW</text>`);
       return out.join('');
     };
 
-    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="foundations-title foundations-desc" font-family="Inter, system-ui, sans-serif">
-      <title id="foundations-title">Foundation class of offshore capacity, 2026</title>
-      <desc id="foundations-desc">Depth cross-section to 120 metres showing a monopile, a jacket and a floating foundation, with the operating fleet and the pipeline split by foundation class in gigawatts.</desc>
-      <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#e7f0f5"/><stop offset="1" stop-color="#a9c4d2"/></linearGradient></defs>
-      <rect x="70" y="${surf}" width="750" height="${yOf(120) - surf}" fill="url(#sea)" opacity="0.75"/>
-      <line x1="70" y1="${surf}" x2="820" y2="${surf}" stroke="#0f172a" stroke-opacity="0.45"/>
-      ${ticks}
-      <path d="M70 ${yOf(monoD)} H300 L360 ${yOf(jackD)} H560 L620 ${yOf(floatD)} H820 L820 340 L70 340 Z" fill="#0f172a" fill-opacity="0.08" stroke="none"/>
-      <path d="M70 ${yOf(monoD)} H300 L360 ${yOf(jackD)} H560 L620 ${yOf(floatD)} H820" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.5"/>
-      ${turbine(180, monoD, 'mono')}
-      ${turbine(470, jackD, 'jacket')}
-      ${turbine(700, floatD, 'float')}
-      <text x="180" y="${yOf(monoD) + 26}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Monopile</text>
-      <text x="180" y="${yOf(monoD) + 42}" text-anchor="middle" font-size="11.5" fill="#5b666d">to 40 m</text>
-      <text x="470" y="${yOf(jackD) + 26}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Jacket</text>
-      <text x="470" y="${yOf(jackD) + 42}" text-anchor="middle" font-size="11.5" fill="#5b666d">40 to 60 m</text>
-      <text x="710" y="${yOf(floatD) + 26}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Floating</text>
-      <text x="710" y="${yOf(floatD) + 42}" text-anchor="middle" font-size="11.5" fill="#5b666d">beyond 60 m</text>
-      <text x="62" y="104" text-anchor="end" font-size="10.5" font-weight="600" fill="#5b666d">m</text>
-      ${bar(158, 'op')}
-      ${bar(236, 'pipe')}
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="found-title found-desc" font-family="Inter, system-ui, sans-serif">
+      <title id="found-title">Turbine and foundation types, 2026</title>
+      <desc id="found-desc">A monopile and a floating turbine drawn side by side, with the water depth each foundation works in, and the operating fleet and pipeline split by foundation class in gigawatts.</desc>
+      ${machine(220, 170, 'monopile', 'Monopile', 'fixed to the seabed, to 40 m', `${gw(agg.pipe.mono)} GW of the pipeline`)}
+      ${machine(470, 232, 'floating', 'Floating', 'moored, 60 m and deeper', `${gw(agg.pipe.float)} GW of the pipeline`)}
+      <g transform="translate(0,0)">
+        ${bar(74, 'op')}
+        ${bar(164, 'pipe')}
+      </g>
+      <g font-size="10.5" fill="#5b666d">
+        <rect x="${X0}" y="228" width="10" height="10" fill="${C.mono}"/><text x="${X0 + 15}" y="237">Monopile</text>
+        <rect x="${X0 + 84}" y="228" width="10" height="10" fill="${C.jacket}"/><text x="${X0 + 99}" y="237">Jacket</text>
+        <rect x="${X0 + 158}" y="228" width="10" height="10" fill="${C.float}"/><text x="${X0 + 173}" y="237">Floating</text>
+      </g>
+      <text x="${X0}" y="272" font-size="11" fill="#5b666d">Pipeline reads 978 GW across ${nPipe} phases with a depth reading;</text>
+      <text x="${X0}" y="289" font-size="11" fill="#5b666d">211 GW of it needs a floating foundation.</text>
     </svg>`;
   };
 
