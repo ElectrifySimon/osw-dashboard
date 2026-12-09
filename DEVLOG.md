@@ -93,3 +93,20 @@ Title ladder applied to both pages, audited with `title_audit.py` on the built f
 - `<title>` tags use a middot, no em dash.
 
 Long read audit: PASS. Dashboard audit: one finding, `missing rung: section`, which is the accepted shape of a tabbed dashboard.
+
+## v1.4, 9 December 2026
+
+Chart-system pass. `chart_audit.py` returns 0 cards on this markup (cards are `figure.act-figure` and `div.plot`), so the audit ran against the rendered ECharts options instead, queried through `[_echarts_instance_]`.
+
+Long read, all seven ECharts figures rebuilt on the token set:
+
+- Grid clearance: top 40, bottom 22, right 26 minimum, 52 on the band charts. Nothing touches the canvas edge.
+- Unit label at the plot's top-left as `graphic` text, derived from the unit line. Every centred and end-anchored axis name removed.
+- Change over time: 1.8 stroke, no point symbols. The end value stays labelled.
+- Ranked horizontal bars carry no vertical gridlines; bars are neutral except the point that carries the claim.
+- Category labels wrap at 168 px, never ellipsis.
+- Band charts: two-act key row at the bottom-left, anchored ramp, 1.8 average line.
+- Colour moved to `#0073a7` main, `#f3913a` accent, `#0b7c7f` third, `#c3ccd4` neutral.
+- Canvas text is rebuilt after `document.fonts.ready`, so the webfont lands in the labels.
+
+Dashboard: the region donut is gone, replaced by a ranked bar chart sorted largest first with value and share labels. Patents use the six-step blue ramp rather than five neutrals. Single-series charts carry the main hue. Clearance fixed on ten cards (bottom 4 and 6 raised to 22, right 18 raised to 26, top 34 to 40). LCOE lines lose their point symbols. Footer source groups are h3, so they stop reading as document sections.
