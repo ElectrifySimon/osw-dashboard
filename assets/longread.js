@@ -145,6 +145,24 @@
     return o;
   };
 
+  const fig6 = () => {
+    const o = base({ left: 4, right: 46, top: 12 });
+    o.tooltip.trigger = 'item';
+    o.tooltip.formatter = p => `${p.name}<br/><b>${p.value}x</b> the 2025 level`;
+    const rows = [['Solar PV', 1.3], ['Onshore wind', 2.7], ['Offshore wind', 11]];
+    o.xAxis = val({ axisLabel: { color: C.muted, fontSize: 11, formatter: v => v + 'x' } });
+    o.yAxis = cat(rows.map(r => r[0]), { axisLabel: { color: C.ink2, fontSize: 12.5, fontWeight: 600 } });
+    o.series = [{
+      type: 'bar', barWidth: '54%',
+      data: rows.map(r => ({
+        value: r[1],
+        itemStyle: { color: r[0] === 'Offshore wind' ? C.blue : 'rgba(0,115,171,.26)', borderRadius: [0, 5, 5, 0] },
+      })),
+      label: { show: true, position: 'right', color: C.ink, fontSize: 14, fontWeight: 700, formatter: p => p.value + 'x' },
+    }];
+    return o;
+  };
+
   const band = (rows, unit, avgName) => {
     const o = base({ bottom: 30 });
     o.legend = legend({ data: [avgName, '5th to 95th percentile'] });
@@ -233,8 +251,9 @@
     mount('fig2', fig2);
     mount('fig4', fig4);
     mount('fig5', fig5);
-    mount('fig6', () => band(S.cf_trend, '%', 'Weighted average'));
-    mount('fig7', () => band(S.turbine, 'MW', 'Average'));
+    mount('fig6', fig6);
+    mount('fig7', () => band(S.cf_trend, '%', 'Weighted average'));
+    mount('fig8', () => band(S.turbine, 'MW', 'Average'));
     fig3();
     let rt;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => c.resize()), 150); });
