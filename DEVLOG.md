@@ -66,3 +66,16 @@ Vision review drove three rounds on the map. First pass: unlabelled bubble cloud
 - The article is 1,630 words against the 2,000 the section plan assumed, because the merge pass compressed the short sentences rather than adding new material.
 - Only nine of the top 50 bubbles are labelled. A leader-line pass would allow more without crowding Europe.
 - The long read and the dashboard duplicate the figure pipeline. One shared chart module would halve the code.
+
+## v1.2, 9 December 2026
+
+Editing pass on the long read after a review called the text unedited. Six defects, all structural rather than verbal.
+
+- Section 06 had no heading. Added one on turbine and project size; its lead no longer repeats the numbers the chart states.
+- Section 05 carried the turbine-size claim but plotted capacity factor. Heading now matches its figure.
+- Figures ran 1 to 5, then 7, 8, 6. Relabelled in document order; the investment chart is Figure 8.
+- The investment chart sat outside the two-column grid in section 07 and rendered full bleed. Moved inside the column.
+- The "factories, ports and contracts two to five years ahead" argument appeared three times. Kept in the answer block and section 02, replaced in section 07 with the three actors (ministry, port authority, bank).
+- Source labels rendered "SOURCE IRENA" with no colon. Now "Source:" followed by a space, on all eight figures.
+
+Also: the 185-word cost paragraph in section 04 split in two, the regional potential list turned into an argument (two regions hold 61%), the about block de-meta'd, the last eyebrow removed, and every text block set to one measure so nothing in a section column steps in from the others.
