@@ -965,12 +965,10 @@
       sec.id = 'v-' + t.id;
       sec.setAttribute('role', 'tabpanel');
       sec.setAttribute('aria-labelledby', 'tab-' + t.id);
-      const band = `<h2 class="band">${BANDS[t.id] ? BANDS[t.id]() : ''}</h2>`;
-      if (t.id === 'data') { sec.innerHTML = band + notesHTML(); host.appendChild(sec); return; }
+      if (t.id === 'data') { sec.innerHTML = notesHTML(); host.appendChild(sec); return; }
       const grid = document.createElement('div');
       grid.className = 'grid';
       PANELS.filter(p => p.tab === t.id).forEach(p => grid.appendChild(makeCard(p)));
-      sec.insertAdjacentHTML('beforeend', band);
       sec.appendChild(grid);
       host.appendChild(sec);
     });
@@ -1012,7 +1010,7 @@
   function show(tab) {
     if (!TABS.some(t => t.id === tab)) return;
     const ov = document.getElementById('v-overview'), kp = document.getElementById('kpis');
-    if (ov && kp && kp.parentElement !== ov) { const band = ov.querySelector('.band'); ov.insertBefore(kp, band ? band.nextSibling : ov.firstChild); }
+    if (ov && kp && kp.parentElement !== ov) ov.insertBefore(kp, ov.firstChild);
     current = tab;
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.screen === tab)));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
