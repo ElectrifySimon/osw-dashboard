@@ -1,173 +1,447 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>What it takes to build 81 GW a year</title>
-<meta name="description" content="Offshore wind at the end of 2025: the fleet, the build rate, the resource, the cost of capital and the machinery.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230073AB'/></svg>">
-<link rel="stylesheet" href="assets/longread.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eighty-one gigawatts a year · Offshore wind</title>
+<meta name="description" content="Seven arguments on offshore wind built from the 2025 data: the fleet, the build rate, the resource, the cost of capital, the hours, the machine, the decision.">
+<link rel="stylesheet" href="assets/fonts.css">
+<script src="vendor/echarts.min.js"></script>
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--ink:#0f172a;--ink-2:#334155;--muted:#5a6b7b;--line:#e2e8f0;
+  --blue:#0073ab;--blue-deep:#0b5f86;--accent:#f3913a;--dark:#0b1220;--radius:16px;--wrap:1180px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 18px 44px -24px rgba(15,23,42,.32)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink-2);font-family:Figtree,"Helvetica Neue",Arial,sans-serif;
+  font-size:18px;line-height:1.7;-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--ink);margin:0;line-height:1.1;letter-spacing:-.022em}
+p{margin:0 0 1.05em}
+a{color:var(--blue-deep);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+
+.site-header{position:sticky;top:0;z-index:60;background:transparent;border-bottom:1px solid transparent;
+  transition:background .22s,border-color .22s,box-shadow .22s}
+.site-header .brand__name{color:#fff}
+.site-header .brand__year{color:rgba(255,255,255,.70)}
+.site-header nav a{color:rgba(255,255,255,.86)}
+.site-header nav a:hover{color:#fff}
+.site-header.is-stuck .brand__name{color:var(--ink)}
+.site-header.is-stuck .brand__year{color:var(--muted)}
+.site-header.is-stuck nav a{color:var(--ink-2)}
+.site-header.is-stuck nav a:hover{color:var(--blue-deep)}
+.site-header.is-stuck nav a.cta,.site-header.is-stuck nav a.cta:hover{color:#fff}
+.site-header.is-stuck{background:rgba(245,247,250,.92);border-bottom-color:var(--line);
+  backdrop-filter:saturate(180%) blur(16px);box-shadow:0 1px 0 rgba(15,23,42,.03)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand__mark{width:23px;height:32px;flex:none;transform:translateY(1px);
+  background:linear-gradient(#0073ab 0 0) 0 0/100% 46% no-repeat,
+             linear-gradient(#00a3ca 0 0) 0 54%/100% 20% no-repeat,
+             linear-gradient(#f1d64b 0 0) 0 100%/100% 20% no-repeat}
+.brand__text{display:flex;flex-direction:column;line-height:1.06}
+.brand__name{font-weight:700;font-size:15.5px;letter-spacing:-.014em;color:var(--ink)}
+.brand__year{font-size:12.5px;font-weight:500;color:var(--muted)}
+.hd nav{display:flex;align-items:center;gap:22px;font-size:13.5px;font-weight:550;
+  opacity:0;pointer-events:none;transition:opacity .22s ease}
+.site-header.is-stuck .hd nav{opacity:1;pointer-events:auto}
+.hd nav a{color:var(--ink-2)}
+.hd nav a:hover{color:var(--blue-deep);text-decoration:none}
+.hd nav .cta{background:var(--blue);color:#fff;padding:9px 15px;border-radius:9px;border:1px solid var(--blue)}
+.hd nav .cta:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+
+.hero{position:relative;min-height:min(80vh,740px);display:flex;align-items:flex-end;overflow:hidden;
+  background:#08131f;margin-top:-62px;padding-top:62px}
+.hero__scrim{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(8,19,31,.84) 0%,rgba(8,19,31,.34) 24%,rgba(8,19,31,.56) 58%,rgba(8,19,31,.95) 100%),
+  linear-gradient(90deg,rgba(8,19,31,.88) 0%,rgba(8,19,31,.46) 48%,rgba(8,19,31,.06) 100%)}
+.hero__inner{position:relative;z-index:2;width:100%;padding-top:140px;padding-bottom:52px}
+.hero h1{color:#fff;font-size:clamp(46px,6.6vw,96px);letter-spacing:-.045em;line-height:.94;margin:0 0 20px;max-width:14ch}
+.eyebrow{color:#ffd889}
+.hero .eyebrow{color:#ffd889}
+.hero-sub{color:rgba(255,255,255,.92);font-size:clamp(19px,2vw,24px);max-width:24ch;line-height:1.34;margin:0 0 14px}
+.hero-lead{color:rgba(255,255,255,.76);max-width:44ch;font-size:17px;margin:0}
+.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin:26px 0 0}
+.btn{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;padding:12px 18px;
+  border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap;
+  box-shadow:0 1px 2px rgba(15,23,42,.06);transition:transform .12s,box-shadow .16s,background .16s,border-color .16s}
+.btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:0 12px 26px -18px rgba(15,23,42,.65)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 10px 26px -16px rgba(0,115,171,.9)}
+.btn-primary:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+.btn-outline{background:transparent;border-color:rgba(255,255,255,.62);color:#fff}
+.btn-outline:hover{background:#fff;border-color:#fff;color:#0b1220}
+
+.act{padding:58px 0 10px;scroll-margin-top:78px}
+.about{padding:54px 0 40px;border-bottom:1px solid var(--line)}
+.about .act-body p{max-width:68ch}
+.about-kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  font-weight:650;margin:0 0 14px}
+.about .act-body .about-note{font-size:15px;line-height:1.6;color:var(--muted);margin:26px 0 0;max-width:68ch}
+.act+.act{border-top:1px solid var(--line)}
+.act-grid{display:grid;grid-template-columns:132px minmax(0,72ch);gap:54px;justify-content:start}
+.act-rail{position:sticky;top:88px;align-self:start}
+.act-num{font-size:44px;font-weight:750;letter-spacing:-.03em;color:#cbd5e1;line-height:1;margin:0 0 8px}
+.act-kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:650;margin:0}
+.act-body{min-width:0}
+.topicpills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tpill{display:inline-flex;align-items:stretch;border:1px solid #dbe5ee;border-radius:9px;overflow:hidden;
+  background:#fff;color:#2f4657;font-size:12.5px;font-weight:550;white-space:nowrap;
+  box-shadow:0 1px 0 rgba(15,23,42,.03);transition:border-color .16s,box-shadow .16s,transform .12s}
+.tpill:hover{text-decoration:none;border-color:#a8cfe4;transform:translateY(-1px);
+  box-shadow:0 10px 22px -18px rgba(9,73,107,.9)}
+.tpill__k{gap:7px;padding:7px 12px 7px 10px;display:flex;align-items:center;
+  font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:750;
+  border-right:1px solid #e6eef5}
+.tpill__t{padding:7px 13px 7px 11px;display:flex;align-items:center;color:#2b4557;font-weight:550}
+.tpill .cic{width:15px;height:15px;flex:none;stroke-width:1.8}
+.tpill--sess .tpill__k{background:#eef7fc;color:#0a6b95}
+.tpill--dd .tpill__k{background:#edf9f9;color:#0b7c7f}
+.tpill--imp .tpill__k{background:#fdf8e7;color:#8a6d10}
+.tpill--cls .tpill__k{background:#f3f5f8;color:#4c5f70}
+.tpill--wl .tpill__k{background:#eef7fc;color:#0a6b95}
+.tpill--ln .tpill__k{background:#f3f7ee;color:#4d6b1f}
+.tpill:hover .tpill__t{color:#063f5c}
+.topicpills .tpill__k,.topicpills .tpill__t{font-weight:700}
+.act-body h2{font-size:clamp(26px,2.45vw,34px);font-weight:700;line-height:1.12;margin:0 0 14px;max-width:none;text-wrap:balance}
+.act-lead{font-size:19.5px;color:var(--ink);line-height:1.55;margin:0 0 22px;max-width:60ch}
+.act-body p{max-width:68ch}
+.act-body table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin:32px 0 36px;max-width:none;
+  background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 34px -30px rgba(15,23,42,.5)}
+.act-body thead th{background:#f6fafd;border-bottom:1px solid var(--line);color:#5d7284;
+  font-size:10px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;padding:12px 14px;white-space:nowrap}
+.act-body td{padding:12px 14px;border-bottom:1px solid #eef3f8;color:#31485a;vertical-align:top;line-height:1.45}
+.act-body tbody tr:last-child td{border-bottom:0}
+.act-body tbody tr:hover td{background:#f8fcff}
+.act-body td:first-child{color:var(--ink);font-weight:600}
+.act-body td:not(:first-child){font-variant-numeric:tabular-nums}
+.act-body caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--muted);padding-bottom:9px}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);font-size:21px;line-height:1.45;
+  color:var(--ink);max-width:56ch}
+
+.act-figure{margin:32px 0 36px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px 14px;box-shadow:var(--shadow)}
+.fig-no{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-bottom:8px}
+.fig-title{font-size:16.5px;font-weight:700;color:#000;line-height:1.32;letter-spacing:-.012em;margin:0 0 4px;max-width:66ch}
+.fig-unit{font-size:12.5px;color:#475569;margin:0 0 12px;max-width:80ch}
+.plot{width:100%;height:340px}
+.plot.map{height:auto;min-height:360px;position:relative}
+.fig-source{font-size:11px;line-height:1.5;color:var(--muted);margin:10px 0 0;padding-top:10px;
+  border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);max-width:80ch}
+.src-tag{display:inline-block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  color:#7a8b99;margin-right:7px;vertical-align:1px}
+
+.closing{background:var(--dark);color:#c7d3e2;margin-top:66px;padding:66px 0 60px;position:relative;overflow:hidden}
+.closing::after{content:"";position:absolute;right:-8%;bottom:-45%;width:760px;height:520px;
+  background:radial-gradient(closest-side,rgba(0,115,171,.30),transparent 72%);pointer-events:none}
+.closing .wrap{position:relative;z-index:1;max-width:860px}
+.closing .eyebrow{color:#7fb2cd}
+.closing h2{color:#fff;font-size:clamp(28px,3vw,40px);max-width:24ch;margin-bottom:16px}
+.closing p{color:#b9c7d8;max-width:62ch}
+.closing .sig{margin:26px 0 0;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:#6f8299}
+footer.site-foot{background:#0b1220;color:#9fb3c8;padding:40px 0 44px;position:relative;overflow:hidden}
+footer.site-foot::before{content:"";position:absolute;left:-6%;top:-60%;width:620px;height:420px;
+  background:radial-gradient(closest-side,rgba(0,115,171,.22),transparent 72%);pointer-events:none}
+footer.site-foot .foot-in{position:relative;display:flex;align-items:center;justify-content:space-between;
+  gap:20px;flex-wrap:wrap}
+.foot-brand{display:flex;align-items:center;gap:13px;color:#fff}
+.foot-brand:hover{text-decoration:none}
+.foot-brand__text{display:flex;flex-direction:column;line-height:1.15}
+.foot-brand__text b{font-size:17px;font-weight:700;letter-spacing:-.015em;color:#fff}
+.foot-brand__text span{font-size:12.5px;color:#8ea4ba}
+.foot-cta{display:inline-flex;align-items:center;gap:9px;padding:11px 17px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e7eff7;
+  font-size:13.5px;font-weight:600;transition:background .16s,border-color .16s,transform .12s}
+.foot-cta:hover{background:rgba(0,115,171,.24);border-color:rgba(126,196,231,.5);text-decoration:none;transform:translateY(-1px)}
+.foot-cta svg{width:16px;height:16px}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--blue);z-index:70;transition:width .1s linear}
+
+.hero--field{background:
+  radial-gradient(1200px 640px at 18% 12%,rgba(0,115,171,.34),transparent 60%),
+  radial-gradient(900px 520px at 82% 30%,rgba(0,163,202,.20),transparent 64%),
+  linear-gradient(160deg,#08131f 0%,#0a1c2b 46%,#071019 100%)}
+.hero--field::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 68px)}
+.tip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-120%);
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:11.5px;line-height:1.4;
+  box-shadow:0 12px 28px -16px rgba(15,23,42,.5);white-space:nowrap;transition:opacity .12s;z-index:5;
+  display:flex;flex-direction:column;gap:2px;color:var(--ink-2)}
+.tip b{color:var(--ink);font-weight:700}
+.tip span{color:var(--muted)}
+.mapkey{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:6px 0 2px;font-size:10.5px;color:var(--muted)}
+
+@media (max-width:980px){
+  .act-grid{grid-template-columns:1fr;gap:12px}
+  .act-rail{position:static;display:flex;align-items:baseline;gap:12px}
+  .act-num{font-size:22px;margin:0}
+}
+@media (max-width:640px){
+  body{font-size:17.5px}
+  .hero{min-height:76vh;margin-top:-60px;padding-top:60px}
+  .hero__inner{padding-top:96px;padding-bottom:40px}
+  .hero h1{font-size:40px}
+  .hero-lead{font-size:16px;max-width:34ch}
+  .hero-actions .btn{flex:1 1 auto;justify-content:center}
+  .plot{height:300px}
+  .hd nav a:not(.cta){display:none}
+  .act-body h2{font-size:26px}
+}
+</style>
 </head>
 <body>
-<div class="progress" id="progress"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
-<header class="topbar">
-  <a class="back" href="index.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 6l-6 6 6 6"/></svg>
-    Offshore wind dashboard
+<header class="site-header" id="siteHeader"><div class="wrap hd">
+  <a class="brand" href="#top">
+    <span class="brand__mark" aria-hidden="true"></span>
+    <span class="brand__text"><span class="brand__name">Offshore wind</span><span class="brand__year">2025 data · long read</span></span>
   </a>
-  <button class="btn" id="theme" type="button" aria-label="Switch theme">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-    <span id="themeLabel">Dark</span>
-  </button>
-</header>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a class="cta" href="index.html">Figures</a>
+  </nav>
+</div></header>
 
-<main>
-  <article class="lede">
-    <p class="kicker">Offshore wind</p>
-    <h1>What it takes to build 81 GW a year</h1>
-    <p class="deck">The sea holds more resource than the world can use. Ports, vessels, substations and contracts decide how much of it becomes electricity.</p>
-    <p class="byline"><span id="readtime"></span> <span class="dot"></span> Data to 2025</p>
-  </article>
-
-  <section class="sec" id="s1">
-    <p class="num">01</p>
-    <h2>The fleet is young, and one market holds half of it</h2>
-    <p>Offshore wind closed 2025 with 91.1 GW of installed capacity. The fleet stood at 14.4 GW in 2016, so it has multiplied 6.3 times in nine years, while the levelised cost of the electricity it produces fell 62.5%.</p>
-    <p>Almost all of it sits in three places, since Asia holds 52.6 GW and Europe 38.3 GW, which leaves North America with 0.2 GW and every other region with a rounding error. China alone accounts for 47.4 GW, 52% of the world total, followed by the United Kingdom at 16.7 GW and Germany at 9.7 GW.</p>
-    <p>Concentration of that depth does more than describe a scoreboard, because it places the nacelle assembly lines, the blade moulds, the installation vessels and the underwriting experience of the industry in one market. The global cost curve of offshore wind is now set by Chinese auction volumes and European supply contracts, and both can move for reasons that have nothing to do with the wind.</p>
-    <figure class="fig" data-chart="capacity">
-      <figcaption>
-        <p class="claim">Capacity multiplied 6.3 times in nine years, and 91% of it sits in Asia and Europe</p>
-        <p class="unit">Cumulative installed offshore wind capacity (GW), world, 2016 to 2025</p>
-      </figcaption>
-      <div class="plot" id="c-capacity"></div>
-      <p class="src"><b>Source:</b> IRENA (2026b), Renewable energy statistics</p>
-    </figure>
-    <p>Generation has followed capacity with a lag of about a year, reaching 203.5 TWh in 2024, 8.4% above 2023. A fleet that size produced less than a fifth of the electricity that the world's solar panels produced in the same period, which is the measure of how much building remains.</p>
-  </section>
-
-  <section class="sec" id="s2">
-    <p class="num">02</p>
-    <h2>The build rate decides whether the pathway arrives</h2>
-    <p>The 2030 pathway used by IRENA and the COP31 Presidency calls for 494 GW. At the end of 2025 the world had built 18.4% of it, and the remaining 403 GW has to arrive in five years. That sets a requirement of 81 GW a year, every year, starting now.</p>
-    <p>The industry added 8.4 GW in 2025, while its best year delivered 19.9 GW in 2021 and no year since has passed 12 GW. The gap to the pathway is therefore 9.6 times the 2025 figure and four times the best year on record, which puts the requirement outside anything the supply chain has done.</p>
-    <p>A number of that shape is a manufacturing requirement, and it reaches the construction site second. Eighty-one gigawatts a year sets the count of nacelle lines, blade moulds, monopile rolling capacity and heavy installation vessels the market has to carry, and none of those can be ordered at short notice. A wind turbine factory is a five-year decision, an installation vessel a seven-year one, and a port upgrade sits somewhere between the two.</p>
-    <figure class="fig" data-chart="gap">
-      <figcaption>
-        <p class="claim">Closing the 2030 pathway needs 9.6 times the capacity added in 2025, every year for five years</p>
-        <p class="unit">Offshore wind capacity added per year (GW), 2025 actual against the 2026 to 2030 requirement</p>
-      </figcaption>
-      <div class="plot" id="c-gap"></div>
-      <p class="src"><b>Source:</b> IRENA, COP31 Presidency and GRA (2026), Delivering on the UAE Consensus</p>
-    </figure>
-    <p>The arithmetic has a second edge, since capacity built at 8 GW a year keeps the fleet growing for a decade and still misses 2030 by a wide margin. The pathway does not fail at the end of the period; it fails in the ordering decisions taken in the first two years.</p>
-  </section>
-
-  <section class="sec" id="s3">
-    <p class="num">03</p>
-    <h2>Where the resource is abundant, the grid decides</h2>
-    <p>Technical potential, the capacity that could be built with today's machines before any economic or grid constraint, is 71,483 GW, which is 785 times what is installed. Of the total, 20,416 GW sits in water shallower than 50 m and suits fixed foundations, while 51,067 GW needs floating platforms.</p>
-    <p>The distribution is wide, with Europe and Central Asia holding 25,646 GW, North America 18,041 GW and East Asia and the Pacific 15,114 GW. Latin America and the Caribbean hold 7,762 GW, Sub-Saharan Africa 2,835 GW, the Middle East and North Africa 1,799 GW, and South Asia 286 GW. Twenty small island states together hold more potential than the world has installed capacity.</p>
-    <p>Where the resource is abundant and the grid is weak, potential describes what transmission could one day reach. The binding questions are who pays for the offshore substation, who holds the seabed lease, and which market takes the first 500 MW that carries the cost of the connection.</p>
-    <figure class="fig" data-chart="map">
-      <figcaption>
-        <p class="claim">Technical potential is 785 times installed capacity, and four countries hold half of it</p>
-        <p class="unit">Technical potential by country and area (GW), top 50, fixed and floating combined; 71% of the total needs floating platforms</p>
-      </figcaption>
-      <div class="plot map" id="c-map"></div>
-      <p class="src"><b>Source:</b> ESMAP (2021), Offshore wind technical potential</p>
-    </figure>
-  </section>
-
-  <section class="sec" id="s4">
-    <p class="num">04</p>
-    <h2>Cost fell to the price of money</h2>
-    <p>The global average levelised cost of offshore wind fell from 20.8 US cents per kWh in 2010 to 7.8 cents in 2025, a decline of 62.5%. Total installed cost fell 48.2% over the same period, from USD 5,653/kW to USD 2,931/kW, and the average capacity factor of new projects rose from 37.9% to 41.2%.</p>
-    <p>At those numbers the cost of capital sets the price. On today's installed cost, capacity factor and a 25-year life, the German assumption of 3.4% produces a levelised cost of 7.7 cents, and the Vietnamese assumption of 9.2% produces 11.2 cents. The financing spread is therefore worth 3.6 cents on every kilowatt-hour, which is seven times the value of a 10% cut in installed cost.</p>
-    <p>That ratio explains why the sector's cost story has stalled in markets where interest rates rose, and why it continues in markets where the state carries part of the risk. It also sets the scale of the investment requirement, since offshore wind drew USD 19 billion in 2025 against the USD 270 billion a year that the 2030 pathway implies, a multiple of 14.</p>
-    <figure class="fig two" data-chart="costs">
-      <figcaption>
-        <p class="claim">The cost of capital now moves the price of offshore wind further than the cost of the turbine</p>
-        <p class="unit">Left: levelised cost of electricity (USD/kWh, 2025 money), world and by region. Right: real after-tax cost of capital by market, 2025</p>
-      </figcaption>
-      <div class="duo">
-        <div class="plot" id="c-lcoe"></div>
-        <div class="plot" id="c-wacc"></div>
-      </div>
-      <p class="src"><b>Source:</b> IRENA (2026c), Renewable power generation costs in 2025</p>
-    </figure>
-  </section>
-
-  <section class="sec" id="s5">
-    <p class="num">05</p>
-    <h2>The value is in the hours it runs</h2>
-    <p>New offshore projects ran at a 41.2% capacity factor in 2025, with the middle half of the fleet between 34.9% and 48.6%. That is roughly double the output of a good onshore site for the same megawatt of capacity, and several times the yield of solar in a temperate market.</p>
-    <p>The shape matters as much as the level, because sea wind strengthens in winter and holds through the night, which is when solar output is absent and demand in heating markets is highest. A system that adds offshore wind is buying capacity that runs in the hours its solar fleet cannot serve, and that changes the amount of storage and backup the system needs.</p>
-    <p>The corollary is that a comparison of levelised costs between technologies understates the value of the offshore hour. A megawatt-hour delivered at 6 pm in January avoids a peaking plant, while a megawatt-hour delivered at noon in June competes with a solar farm. Offshore wind sells mostly into the first kind of hour.</p>
-    <figure class="fig" data-chart="cf">
-      <figcaption>
-        <p class="claim">Output from new projects rose to 41.2%, with the middle half of the fleet between 34.9% and 48.6%</p>
-        <p class="unit">Capacity factor of newly commissioned offshore wind projects (%), weighted average with 5th and 95th percentile band</p>
-      </figcaption>
-      <div class="plot" id="c-cf"></div>
-      <p class="src"><b>Source:</b> IRENA (2026c)</p>
-    </figure>
-  </section>
-
-  <section class="sec" id="s6">
-    <p class="num">06</p>
-    <h2>A 10 MW turbine is a port problem</h2>
-    <p>The average offshore turbine grew from 3.1 MW in 2010 to 10.3 MW in 2025, and the average project from 136 MW to 312 MW. Each step in that sequence cut the cost per kilowatt and raised the physical demands of the supply chain that has to move the machine.</p>
-    <p>A 10 MW nacelle weighs several hundred tonnes, its blades run past 100 m, and the crane that lifts them needs a vessel with a working height and a deck strength that only a handful of ports can host. Foundations grew with the turbines: monopiles for a 10 MW machine in 40 m of water are beyond the rolling capacity of most European mills.</p>
-    <p>Patent activity shows where the engineering effort has gone. Filings in floating foundations and in installation methods ran ahead of the rest of the component set from 2015 onward, the signature of an industry solving the problems that scale creates.</p>
-    <figure class="fig" data-chart="turbine">
-      <figcaption>
-        <p class="claim">The average turbine tripled in capacity, and the project behind it more than doubled</p>
-        <p class="unit">Average offshore turbine capacity (MW) with 5th and 95th percentile band, 2010 to 2025</p>
-      </figcaption>
-      <div class="plot" id="c-turbine"></div>
-      <p class="src"><b>Source:</b> IRENA (2026c)</p>
-    </figure>
-  </section>
-
-  <section class="sec narrow" id="s7">
-    <p class="num">07</p>
-    <h2>Six objections, and what the record says</h2>
-    <p><b>It is too expensive.</b> The global average is 7.8 cents, China builds at 4.9 cents and the Republic of Korea at 17.9 cents. The spread between the cheapest and most expensive market is wider than the gap between offshore wind and gas, which makes the cost of capital the first question and the turbine price the second.</p>
-    <p><b>The wind does not always blow.</b> No generator runs every hour, so the relevant figures are the capacity factor and the correlation with demand, and offshore wind scores well on both at 41.2% average output, strongest in winter and at night. A portfolio spread across two sea areas rarely falls to zero.</p>
-    <p><b>It harms marine life.</b> Effects are local and cumulative, and consenting regimes assess them project by project, with noise limits, soft-start procedures and seasonal restrictions written into the permit. The record is site-specific, which is why the assessment is completed before the lease is granted.</p>
-    <p><b>It only works on subsidy.</b> Early projects needed support, and the contract for difference that most European markets use now behaves as a hedge: it returns money to consumers when wholesale prices run above the strike price. The instrument has become a way of buying price stability with a fixed cost.</p>
-    <p><b>Governments are retreating.</b> Installed capacity rose every year from 2022 to 2025, from 62.5 GW to 91.1 GW, through a period of rising interest rates and supply chain stress. Order books thinned in some markets; the fleet did not shrink in any of them.</p>
-    <p><b>It creates security risks and interferes with radar.</b> Radar conflict is a siting problem with an established mitigation set, including dual radar and route design. Cybersecurity is a procurement condition, and several markets now restrict remote access to control systems by nationality of the vendor.</p>
-    <p class="endline">None of these objections disappears, and each of them has an owner, a cost and a place in the permit, which is the difference between a contested technology and an unbuildable one.</p>
-  </section>
-
-  <section class="sec close" id="s8">
-    <p class="num">08</p>
-    <h2>Factories, ports and contracts decide the decade</h2>
-    <p>Eighty-one gigawatts a year is a manufacturing number, a port number and a financing number. The manufacturing number is set by factory orders placed two to five years before the steel arrives. The port number is set by dredging, quay strength and crane height, which are public works. The financing number is set by contracts, guarantees and the cost of capital, which are policy.</p>
-    <p>Countries that line the three up buy their capacity at the low end of today's range. Countries that leave them to separate ministries pay the spread between a 3.4% and a 9.2% cost of capital, and that spread is 3.6 cents on every kilowatt-hour for 25 years.</p>
-    <p><a class="cta" href="index.html">Open the figures <span>→</span></a></p>
-  </section>
-
-  <footer class="foot">
-    <div class="footgrid">
-      <div>
-        <h4>Sources</h4>
-        <p>IRENA (2026b), Renewable energy statistics 2026. IRENA (2026c), Renewable power generation costs in 2025. IRENA, COP31 Presidency and GRA (2026), Delivering on the UAE Consensus. ESMAP (2021), Offshore wind technical potential.</p>
-      </div>
-      <div>
-        <h4>Notes</h4>
-        <p>Costs are in 2025 money. Levelised cost uses a 25-year life and the market cost of capital where stated. Technical potential covers water to 50 m for fixed foundations and 50 m to 1,000 m for floating. Country and regional potential totals differ by 2 GW because they are summed from different sheets of the source workbook.</p>
-      </div>
+<main id="top">
+<section class="hero hero--field">
+  <div class="hero__scrim" aria-hidden="true"></div>
+  <div class="wrap hero__inner">
+    <h1>Eighty-one<br>gigawatts a year</h1>
+    <p class="hero-sub">What offshore wind has to build, and what it costs to build it.</p>
+    <p class="hero-lead">The sea holds 785 times the capacity installed today. Between that resource and the 2030 pathway stand four numbers a ministry can move: a manufacturing rate, a port, a substation and a cost of capital.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Read the analysis<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+      <a class="btn btn-outline" href="index.html">Open the dashboard<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
     </div>
-    <p class="colophon">IRENA · Innovation and Technology Centre</p>
-  </footer>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap act-grid">
+    <aside class="act-rail" aria-hidden="true"></aside>
+    <div class="act-body">
+      <p class="about-kicker">About this long read</p>
+      <p>Offshore wind ended 2025 with 91.1 GW installed and a levelised cost of 7.8 US cents per kWh, down 62.5% since 2010. The 2030 pathway it is measured against calls for 494 GW, so the argument has moved from whether the technology works to the rate at which factories, ports, cables and contracts can deliver it.</p>
+      <p>Seven sections follow one number through the system: 81 GW a year, the build rate the pathway needs from 2026. Each section takes a figure from the published data, sets it against the constraint it meets, and says which of them binds first.</p>
+      <p class="about-note">Every chart is drawn from the same data file that runs the dashboard. Sources are named under each figure.</p>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="s1">
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">01</p><p class="act-kicker">The installed base</p></aside>
+    <div class="act-body">
+      <div class="topicpills"><a class="tpill tpill--sess" href="index.html"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6 4 4 6-7"/><path d="M20 8h-4M20 8v4"/></svg>Overview</span><span class="tpill__t">capacity and generation</span></a><a class="tpill tpill--imp" href="index.html#technology"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>Markets</span><span class="tpill__t">top ten by capacity</span></a></div>
+      <h2>A young fleet, half of it in one market</h2>
+      <p class="act-lead">Offshore wind closed 2025 with 91.1 GW of installed capacity, against 14.4 GW in 2016. That is a fleet which multiplied 6.3 times in nine years while the electricity it produces fell by 62.5% in price, and almost none of that growth is spread evenly across the world.</p>
+      <p>Asia holds 52.6 GW and Europe 38.3 GW, which leaves North America with 0.2 GW and every other region with a rounding error. China alone accounts for 47.4 GW, 52% of the world total, followed by the United Kingdom at 16.7 GW and Germany at 9.7 GW. The ten largest markets hold 94% of the fleet between them, and every other country in the dataset shares the rest.</p>
+      <p>Concentration of that depth does more than describe a scoreboard, because it places the nacelle assembly lines, the blade moulds, the installation vessels and the underwriting experience in one market at a time. The global cost curve of offshore wind is now set by Chinese auction volumes and European supply contracts, and both can move for reasons that have nothing to do with the wind.</p>
+
+      <table>
+        <caption>Installed offshore wind capacity and share of the world total, end 2025</caption>
+        <thead><tr><th>Country or area</th><th>Installed (GW)</th><th>Share of world (%)</th></tr></thead>
+        <tbody>
+          <tr><td>China</td><td>47.39</td><td>52.0</td></tr>
+          <tr><td>United Kingdom</td><td>16.65</td><td>18.3</td></tr>
+          <tr><td>Germany</td><td>9.73</td><td>10.7</td></tr>
+          <tr><td>Netherlands</td><td>4.75</td><td>5.2</td></tr>
+          <tr><td>Chinese Taipei</td><td>3.59</td><td>3.9</td></tr>
+          <tr><td>Denmark</td><td>2.95</td><td>3.2</td></tr>
+          <tr><td>Viet Nam</td><td>1.65</td><td>1.8</td></tr>
+          <tr><td>Belgium</td><td>1.60</td><td>1.8</td></tr>
+          <tr><td>Japan</td><td>1.10</td><td>1.2</td></tr>
+          <tr><td>Republic of Korea</td><td>0.95</td><td>1.0</td></tr>
+        </tbody>
+      </table>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 1</div>
+        <p class="fig-title">Capacity multiplied 6.3 times in nine years, and the fleet still fits in three regions and ten countries.</p>
+        <p class="fig-unit">Cumulative installed offshore wind capacity (GW), world, 2016 to 2025.</p>
+        <div id="fig1" class="plot"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026b), Renewable energy statistics 2026, installed capacity by country and technology.</p>
+      </figure>
+
+      <p>Generation has followed capacity with a lag of about a year, reaching 203.5 TWh in 2024, 8.4% above 2023 and the latest year in the series. A fleet that size produced about a fifth of what the world's solar panels produced in the same period, which is the measure of how much building remains.</p>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="s2">
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">02</p><p class="act-kicker">The gap</p></aside>
+    <div class="act-body">
+      <div class="topicpills"><a class="tpill tpill--sess" href="index.html"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6 4 4 6-7"/><path d="M20 8h-4M20 8v4"/></svg>Overview</span><span class="tpill__t">build rate and pathway</span></a></div>
+      <h2>The pathway sets 494 GW, and the build rate decides</h2>
+      <p class="act-lead">At the end of 2025 the world had built 18.4% of the 2030 pathway used by IRENA and the COP31 Presidency. The remaining 403 GW has to arrive in five years, which sets a requirement of 81 GW a year and puts the question where it belongs, on the annual rate.</p>
+      <p>The industry added 8.4 GW in 2025. Its best year delivered 19.9 GW in 2021 and no year since has passed 12 GW, so the gap to the pathway runs at 9.6 times the 2025 figure and four times the best year on record. A requirement of that shape is a manufacturing number before it reaches a construction site, because 81 GW a year sets the count of nacelle lines, blade moulds, monopile rolling capacity and heavy installation vessels the market has to carry.</p>
+      <p>None of those can be ordered at short notice, since a turbine factory is a five-year decision and an installation vessel a seven-year one, with a port upgrade somewhere between the two. Capacity built at 8 GW a year keeps the fleet growing for a decade and still misses 2030 by a wide margin.</p>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 2</div>
+        <p class="fig-title">Closing the 2030 pathway needs 9.6 times the capacity added in 2025, every year for five years running.</p>
+        <p class="fig-unit">Offshore wind capacity added per year (GW), 2025 actual against the 2026 to 2030 requirement, annual basis.</p>
+        <div id="fig2" class="plot"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA, COP31 Presidency and GRA (2026), Delivering on the UAE Consensus. The requirement is the annual average implied by the 494 GW pathway from the 2025 starting point.</p>
+      </figure>
+
+      <p>The pathway does not fail at the end of the period, because a target missed in 2030 was already missed in the orders placed in 2025 and 2026. Steel, vessels and grid capacity are booked years ahead, so the annual rate in the next two years fixes the outcome of the decade.</p>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="s3">
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">03</p><p class="act-kicker">The sea</p></aside>
+    <div class="act-body">
+      <div class="topicpills"><a class="tpill tpill--dd" href="index.html#resource"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Resource</span><span class="tpill__t">potential by country</span></a></div>
+      <h2>Where the resource is abundant, the grid decides</h2>
+      <p class="act-lead">Technical potential, the capacity that could be built with today's machines before any economic or grid constraint, is 71,483 GW. That is 785 times what is installed, and 71% of it needs floating platforms because the water is deeper than 50 m.</p>
+      <p>The distribution is wide, with Europe and Central Asia holding 25,646 GW, North America 18,041 GW and East Asia and the Pacific 15,114 GW. Latin America and the Caribbean hold 7,762 GW, Sub-Saharan Africa 2,835 GW, the Middle East and North Africa 1,799 GW, and South Asia 286 GW. Twenty small island states together hold more potential than the world has installed capacity.</p>
+      <p>Where the resource is abundant and the grid is weak, potential describes what transmission could one day reach. The binding questions become who pays for the offshore substation, who holds the seabed lease and which market takes the first 500 MW that carries the cost of the connection.</p>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 3</div>
+        <p class="fig-title">Four countries hold half the world's technical potential, and most of it sits in water only floating platforms can reach.</p>
+        <p class="fig-unit">Technical potential by country and area (GW), top 50, fixed and floating combined; 71% of the total needs floating platforms.</p>
+        <div id="fig3" class="plot map"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>ESMAP (2021), Offshore wind technical potential, fixed resource to 50 m water depth and floating resource from 50 m to 1,000 m.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="s4">
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">04</p><p class="act-kicker">The money</p></aside>
+    <div class="act-body">
+      <div class="topicpills"><a class="tpill tpill--imp" href="index.html#costs"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>Costs</span><span class="tpill__t">LCOE, capital and O&amp;M</span></a></div>
+      <h2>Cost fell to the price of money</h2>
+      <p class="act-lead">The global average levelised cost of offshore wind fell from 20.8 US cents per kWh in 2010 to 7.8 cents in 2025, a decline of 62.5%. Total installed cost fell 48.2% over the same period and the average capacity factor of new projects rose from 37.9% to 41.2%, which together leave the machine doing what the industry promised.</p>
+      <p>At those numbers the cost of capital sets the price, and the arithmetic shows how far. On today's installed cost and a 25-year life, the German assumption of 3.4% produces a levelised cost of 7.7 cents, and the Vietnamese assumption of 9.2% produces 11.2 cents. The financing spread is therefore worth 3.6 cents on every kilowatt-hour, about seven times the value of a 10% cut in installed cost.</p>
+      <p>That ratio explains why the sector's cost story has stalled in markets where interest rates rose and why it continues where the state carries part of the risk. It also sets the scale of the investment requirement, because offshore wind drew USD 19 billion in 2025 against the USD 270 billion a year that the 2030 pathway implies, a multiple of fourteen.</p>
+
+      <table>
+        <caption>Cost and performance by market, projects commissioned in 2025, 2025 money</caption>
+        <thead><tr><th>Market</th><th>LCOE (USD/kWh)</th><th>Installed cost (USD/kW)</th><th>Capacity factor (%)</th></tr></thead>
+        <tbody>
+          <tr><td>China</td><td>0.049</td><td>1,542</td><td>44.0</td></tr>
+          <tr><td>Asia</td><td>0.065</td><td>2,316</td><td>40.0</td></tr>
+          <tr><td>Netherlands</td><td>0.078</td><td>2,789</td><td>45.0</td></tr>
+          <tr><td>Germany</td><td>0.091</td><td>3,204</td><td>41.0</td></tr>
+          <tr><td>Europe</td><td>0.099</td><td>3,412</td><td>42.0</td></tr>
+          <tr><td>United Kingdom</td><td>0.106</td><td>3,588</td><td>43.0</td></tr>
+          <tr><td>United States</td><td>0.141</td><td>4,121</td><td>38.0</td></tr>
+          <tr><td>Republic of Korea</td><td>0.179</td><td>4,856</td><td>35.0</td></tr>
+        </tbody>
+      </table>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 4</div>
+        <p class="fig-title">The global average fell by two thirds in fifteen years, and the regional lines have since spread apart.</p>
+        <p class="fig-unit">Levelised cost of electricity (USD/kWh, 2025 money), world and by region, 2010 to 2025.</p>
+        <div id="fig4" class="plot"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c), Renewable power generation costs in 2025, project-level dataset weighted by capacity.</p>
+      </figure>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 5</div>
+        <p class="fig-title">The cost of capital moves the price of offshore wind about seven times further than a tenth off the equipment.</p>
+        <p class="fig-unit">Real after-tax weighted average cost of capital for offshore wind (%), 2025 assumptions, 18 markets.</p>
+        <div id="fig5" class="plot"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c). The sensitivity uses USD 2,931/kW installed cost, USD 100/kW-year fixed O&amp;M, 41% capacity factor and 25 years: 3.4% gives 7.7 cents, 9.2% gives 11.2 cents.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="s5">
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">05</p><p class="act-kicker">The hours</p></aside>
+    <div class="act-body">
+      <div class="topicpills"><a class="tpill tpill--cls" href="index.html#costs"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Performance</span><span class="tpill__t">capacity factors</span></a></div>
+      <h2>The value is in the hours it runs</h2>
+      <p class="act-lead">New offshore projects ran at a 41.2% capacity factor in 2025, with the middle half of the fleet between 34.9% and 48.6%. That is roughly double the output of a good onshore site for the same megawatt of capacity, and several times the yield of solar in a temperate market.</p>
+      <p>The shape matters as much as the level, because sea wind strengthens in winter and holds through the night, which is when solar output is absent and demand in heating markets is highest. A system adding offshore wind buys capacity that runs in the hours its solar fleet cannot serve, and that changes the amount of storage and backup the system needs to carry.</p>
+      <p>The corollary is that a comparison of levelised costs between technologies understates the value of the offshore hour. A megawatt-hour delivered at 6 pm in January avoids a peaking plant, while a megawatt-hour delivered at noon in June competes with a solar farm, and offshore wind sells mostly into the first kind of hour.</p>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 6</div>
+        <p class="fig-title">Output from new projects reached 41.2% in 2025, and the middle half of the fleet sits between 34.9% and 48.6%.</p>
+        <p class="fig-unit">Capacity factor of newly commissioned offshore wind projects (%), weighted average with 5th and 95th percentile band, 2010 to 2025.</p>
+        <div id="fig6" class="plot"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c), Renewable power generation costs in 2025, project-level dataset weighted by capacity.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="s6">
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">06</p><p class="act-kicker">The machine</p></aside>
+    <div class="act-body">
+      <div class="topicpills"><a class="tpill tpill--dd" href="index.html#technology"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21l3-18 3 18"/><path d="M6.5 9h11M7.5 14h9"/></svg>Technology</span><span class="tpill__t">turbines, patents, farms</span></a></div>
+      <h2>A 10 MW turbine is a port problem</h2>
+      <p class="act-lead">The average offshore turbine grew from 3.1 MW in 2010 to 10.3 MW in 2025, and the average project from 136 MW to 312 MW. Each step in that sequence cut the cost per kilowatt and raised the physical demands on the supply chain that has to move the machine.</p>
+      <p>A 10 MW nacelle weighs several hundred tonnes, its blades run past 100 m, and the crane that lifts them needs a vessel with a working height and a deck strength that only a handful of ports can host. Foundations grew with the turbines, because monopiles for a 10 MW machine in 40 m of water sit beyond the rolling capacity of most European mills.</p>
+      <p>Patent activity shows where the engineering effort has gone. Filings in floating foundations and in installation methods ran ahead of the rest of the component set from 2015 onward, the signature of an industry solving the problems that scale creates. The cost breakdown tells the same story from the other side, with the turbine at 37.6% of installed cost and foundations at 17%.</p>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 7</div>
+        <p class="fig-title">The average turbine tripled in capacity in fifteen years, and the project behind it more than doubled.</p>
+        <p class="fig-unit">Average offshore turbine capacity (MW) with 5th and 95th percentile band, 2010 to 2025.</p>
+        <div id="fig7" class="plot"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c), Renewable power generation costs in 2025, commissioned projects weighted by capacity.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="s7">
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">07</p><p class="act-kicker">The decision</p></aside>
+    <div class="act-body">
+      <div class="topicpills"><a class="tpill tpill--ln" href="index.html"><span class="tpill__k"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V9m5 9V6m5 12v-7m5 7V8"/></svg>All figures</span><span class="tpill__t">the dashboard</span></a></div>
+      <h2>Factories, ports and contracts decide the decade</h2>
+      <p class="act-lead">Eighty-one gigawatts a year is a manufacturing number, a port number and a financing number. The manufacturing number is set by factory orders placed two to five years before the steel arrives, the port number by dredging, quay strength and crane height, and the financing number by contracts, guarantees and the cost of capital.</p>
+      <p>Two of the three are public works and the third is policy, which is why countries that line them up buy capacity at the low end of today's range and countries that leave them to separate ministries pay the spread. That spread is 3.6 cents on every kilowatt-hour for 25 years, and it is larger than anything the industry can negotiate off the price of a turbine.</p>
+      <p>The data is consistent across every section of this read, because the resource is abundant, the technology is proven and the cost has already fallen further than most forecasts expected. What remains is the rate, and a rate is a decision taken in a ministry, a port authority and a bank within the same two years.</p>
+      <blockquote>A rate is a decision, and the decision is taken before the first order for steel.</blockquote>
+    </div>
+  </div>
+</section>
+
 </main>
 
+<section class="closing">
+  <div class="wrap">
+    <p class="eyebrow">The figures</p>
+    <h2>Every number here is on the dashboard, with its source and its series.</h2>
+    <p>The dashboard carries 25 panels across capacity, resource, technology and cost, drawn from the same data file as this page. Use it to check a figure, change the period or read the country table behind the map.</p>
+    <p class="sig">IRENA · Innovation and Technology Centre</p>
+  </div>
+</section>
+
+<footer class="site-foot"><div class="wrap foot-in">
+  <a class="foot-brand" href="#top">
+    <span class="brand__mark" aria-hidden="true"></span>
+    <span class="foot-brand__text"><b>Eighty-one gigawatts a year</b><span>Offshore wind, 2025 data</span></span>
+  </a>
+  <a class="foot-cta" href="index.html">Open the dashboard
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>
+  </a>
+</div></footer>
+
 <script>window.__DATA__ = {{DATA}};</script>
-<script src="vendor/echarts.min.js"></script>
 <script src="assets/longread.js"></script>
+<script>(function(){var h=document.getElementById("siteHeader"),p=document.getElementById("progress");
+function f(){h.classList.toggle("is-stuck",window.scrollY>8);
+var m=document.documentElement.scrollHeight-window.innerHeight;
+p.style.width=(m>0?Math.min(100,window.scrollY/m*100):0)+"%";}
+f();window.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f);})();</script>
 </body>
 </html>
