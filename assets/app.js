@@ -233,6 +233,8 @@
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
     { tab: 'new', kind: 'divider', id: 'div-tech', label: 'Technology' },
+    { tab: 'new', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: 'The blade sets the limit', unit: 'Metres, root to tip, offshore machines on sale in 2026', src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade' },
+    { tab: 'new', kind: 'svg', id: 'cable', span: 'full', h: 'h400', title: 'Where the cable changes technology', unit: 'GW of offshore pipeline by distance to shore, kilometres', src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release, and OpenTopoData coastline distance.', build: 'cable' },
     { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Direct drive or gearbox, what the build queue says", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
     { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Turbine and foundation types, 2026", unit: "GW · operating fleet against pipeline · water depth at the project site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
 
@@ -1589,6 +1591,60 @@
         <rect x="${X0 + 172}" y="252" width="10" height="10" fill="${MID}"/><text x="${X0 + 187}" y="261">Medium speed</text>
         <rect x="${X0 + 282}" y="252" width="10" height="10" fill="${OTHER}"/><text x="${X0 + 297}" y="261">Other or unstated</text>
       </g>
+    </svg>`;
+  };
+
+  svgBuild.blade = () => {
+    const W = 1180, BLUE = '#0073a7', GEAR = '#f3913a', MID = '#0b7c7f';
+    const rows = [
+      { m: 'SG 14-222 DD', v: 108.0, c: BLUE },
+      { m: 'V236-15.0 MW', v: 115.5, c: GEAR },
+      { m: 'MySE 18.5-260', v: 127.5, c: MID }
+    ];
+    const X0 = 430, MAXW = 330, SC = MAXW / 127.5;
+    const bars = rows.map((r, i) => {
+      const y = 78 + i * 58, w = r.v * SC;
+      return `<text x="${X0}" y="${y - 8}" font-size="12" font-weight="600" fill="#0f172a">${r.m}</text>
+        <rect x="${X0}" y="${y}" width="${w}" height="18" fill="${r.c}"/>
+        <text x="${X0 + w + 10}" y="${y + 14}" font-size="12.5" font-weight="600" fill="#0f172a" font-variant-numeric="tabular-nums">${r.v.toFixed(1)} m</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="bl-t bl-d" font-family="Inter, system-ui, sans-serif">
+      <title id="bl-t">The blade sets the limit</title>
+      <desc id="bl-d">A three bladed rotor and a blade on a road trailer beside blade lengths of three offshore turbine models.</desc>
+      <image x="10" y="18" width="250" height="230" href="assets/img/blade_rotor.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="135" y="268" text-anchor="middle" font-size="11" fill="#5b666d">Rotor blades carry the swept area</text>
+      ${bars}
+      <image x="880" y="150" width="290" height="150" href="assets/img/blade_truck.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="1025" y="316" text-anchor="middle" font-size="11" fill="#5b666d">A 108 m blade on the road</text>
+      <line x1="880" y1="150" x2="880" y2="300" stroke="#0f172a" stroke-opacity="0.12"/>
+    </svg>`;
+  };
+
+  svgBuild.cable = () => {
+    const W = 1180, BLUE = '#0073a7', ORANGE = '#f3913a';
+    const bands = [
+      { m: 'under 25 km', v: 633.0 }, { m: '25 to 50 km', v: 316.6 },
+      { m: '50 to 100 km', v: 182.6 }, { m: '100 km and beyond', v: 34.7 }
+    ];
+    const X0 = 470, MAXW = 400, SC = MAXW / 640, TH = 52;   // 80 km sits inside the 50 to 100 band
+    const bars = bands.map((b, i) => {
+      const y = 54 + i * 62, w = b.v * SC;
+      const dc = i >= 2;
+      return `<text x="${X0}" y="${y - 7}" font-size="11.5" fill="#5b666d">${b.m}</text>
+        <rect x="${X0}" y="${y}" width="${w}" height="22" fill="${dc ? ORANGE : BLUE}" fill-opacity="${i === 2 ? 0.45 : 1}"/>
+        <text x="${X0 + w + 10}" y="${y + 16}" font-size="12.5" font-weight="600" fill="#0f172a" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cb-t cb-d" font-family="Inter, system-ui, sans-serif">
+      <title id="cb-t">Where the cable changes technology</title>
+      <desc id="cb-d">An AC substation and a DC converter platform beside the offshore pipeline split by distance to shore.</desc>
+      <image x="6" y="16" width="205" height="150" href="assets/img/cable_ac.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="108" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0073a7">AC platform</text>
+      <text x="108" y="197" text-anchor="middle" font-size="10.5" fill="#5b666d">one transformer deck</text>
+      <image x="222" y="16" width="230" height="150" href="assets/img/cable_dc.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="337" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f3913a">DC converter</text>
+      <text x="337" y="197" text-anchor="middle" font-size="10.5" fill="#5b666d">valve halls, conversion both ends</text>
+      ${bars}
+      <text x="${X0}" y="316" font-size="10.5" fill="#5b666d">About 80 km is where conversion starts to pay. Beyond 100 km, 35 GW.</text>
     </svg>`;
   };
 
