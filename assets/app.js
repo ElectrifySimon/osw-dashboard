@@ -569,7 +569,7 @@
 
   const PIPE_ST = [['operating', 'Operating'], ['construction', 'Under construction'], ['pre-construction', 'Pre-construction'], ['announced', 'Announced']];
   const PIPE_COL = [[8, 40, 54], [0, 88, 130], [58, 138, 176], [122, 167, 199]];
-  let PIPE = null, PIPE_MAP = null;
+  let PIPE = null, PIPE_MAP = null, PIPE_VIEW = '2d';
   function pipeAgg() {
     const a = PIPE_ST.map(() => ({ n: 0, gw: 0, ctry: {} }));
     for (const p of (PIPE ? PIPE.projects : [])) {
@@ -593,6 +593,19 @@
     return `<svg width="${w}" height="${w}" viewBox="0 0 64 64" aria-hidden="true" style="display:inline-block;vertical-align:-2px"><g fill="${colour}"><path d="M29.4 30 L34.6 30 L36.4 63 Q32 65 27.6 63 Z"/><rect x="30.2" y="8.5" width="3.6" height="21" rx="1.8"/><rect x="30.2" y="8.5" width="3.6" height="21" rx="1.8" transform="rotate(120 32 30)"/><rect x="30.2" y="8.5" width="3.6" height="21" rx="1.8" transform="rotate(240 32 30)"/><circle cx="32" cy="30" r="5.6"/></g></svg>`;
   }
 
+
+  function pipeGeo(rows) {
+    return { type: 'FeatureCollection', features: rows.map(d => ({
+      type: 'Feature', geometry: { type: 'Point', coordinates: [d[3], d[2]] },
+      properties: { name: d[0], country: d[1], mw: d[4], st: d[5], yr: d[6], owner: d[7], op: d[8], loc: d[9], i: d[10] },
+    })) };
+  }
+  function pipeRows() {
+    const sel = document.getElementById('pipestage');
+    const stage = sel ? parseInt(sel.value, 10) : -1;
+    return PIPE.projects.filter(d => stage < 0 || d[5] === stage).map((d, i) => d);
+  }
+
   function drawPipeline() {
     const host = document.getElementById('map3');
     if (!host) return;
@@ -600,7 +613,9 @@
       host.innerHTML = '<div class="mapbar"><select id="pipestage" class="mapsel" aria-label="Stage">'
         + '<option value="-1">All stages</option>'
         + PIPE_ST.map((x, i) => `<option value="${i}">${x[1]}</option>`).join('')
-        + '</select></div>'
+        + '</select><div class="mapviews" role="group" aria-label="View">'
+        + ['2d', '3d', 'globe'].map(v => `<button class="mapview${PIPE_VIEW === v ? ' on' : ''}" data-view="${v}">${v === '2d' ? '2D' : v === '3d' ? '3D' : 'Globe'}</button>`).join('')
+        + '</div></div>'
         + '<div class="mapcanvas" id="mapcanvas-map3"></div><div class="mapfoot" id="mapfoot3"></div>';
       host.dataset.built = '1';
     }
@@ -637,12 +652,37 @@
         const map = new maplibregl.Map({
           container: document.getElementById('mapcanvas-map3'),
           style: 'https://tiles.openfreemap.org/styles/positron',
-          center: [6, 24], zoom: 1.15, pitch: 0, bearing: 0,
+          center: [2, 20], zoom: 1.5, pitch: PIPE_VIEW === '2d' ? 0 : 52,
+          bearing: PIPE_VIEW === '3d' ? -18 : 0,
           attributionControl: false, preserveDrawingBuffer: true,
         });
         PIPE_MAP = map; window.__pipeMap = map;
         map.on('load', () => {
           try { (map.getStyle().layers || []).forEach(l => { if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none'); }); } catch (e) {}
+          const addGlobe = () => {
+          if (!map.hasImage('turbine')) map.addImage('turbine', window.__TURBINE_IMG, { sdf: true });
+          map.addSource('pipesrc', { type: 'geojson', data: pipeGeo(pipeRows()) });
+          map.addLayer({
+            id: 'pipelayer', type: 'symbol', source: 'pipesrc', layout: {
+              'icon-image': 'turbine', 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.28, 3, 0.42, 5, 0.6],
+              'icon-allow-overlap': true, 'icon-ignore-placement': true, visibility: 'none',
+            },
+            paint: {
+              'icon-color': ['match', ['get', 'st'], 0, 'rgb(8,40,54)', 1, 'rgb(0,88,130)', 2, 'rgb(58,138,176)', 'rgb(122,167,199)'],
+              'icon-halo-color': 'rgba(255,255,255,0.95)', 'icon-halo-width': 1.2, 'icon-halo-blur': 0.2,
+            },
+          });
+          map.on('click', 'pipelayer', e => {
+            const p = e.features && e.features[0];
+            if (!p) return;
+            const q = p.properties;
+            openPipeModal([q.name, q.country, p.geometry.coordinates[1], p.geometry.coordinates[0], q.mw, +q.st, q.yr || null, q.owner, q.op, q.loc]);
+          });
+          map.on('mouseenter', 'pipelayer', () => { map.getCanvas().style.cursor = 'pointer'; });
+          map.on('mouseleave', 'pipelayer', () => { map.getCanvas().style.cursor = ''; });
+          };
+          if (window.__TURBINE_IMG) addGlobe();
+          else { const im = new Image(); im.onload = () => { window.__TURBINE_IMG = im; try { addGlobe(); } catch (e) {} }; im.src = 'assets/turbine.png'; }
           const ov = new deck.MapboxOverlay({
             interleaved: false, layers: scatter,
             getTooltip: ({ object }) => object ? {
@@ -652,8 +692,23 @@
           });
           map.addControl(ov);
           PIPE_MAP.__ov = ov;
+          const setView = v => {
+            PIPE_VIEW = v;
+            if (map.getLayer('pipelayer')) map.setLayoutProperty('pipelayer', 'visibility', v === 'globe' ? 'visible' : 'none');
+            if (PIPE_MAP.__ov) PIPE_MAP.__ov.setProps({ layers: v === 'globe' ? [] : layerFor() });
+            if (v === '2d') { map.setProjection({ type: 'mercator' }); map.easeTo({ pitch: 0, bearing: 0, duration: 600 }); }
+            else if (v === '3d') { map.setProjection({ type: 'mercator' }); map.easeTo({ pitch: 52, bearing: -18, duration: 700 }); }
+            else { map.setProjection({ type: 'globe' }); map.easeTo({ pitch: 22, bearing: 0, duration: 700 }); }
+          };
+          host.querySelectorAll('.mapview').forEach(b => b.addEventListener('click', () => {
+            host.querySelectorAll('.mapview').forEach(x => x.classList.toggle('on', x === b));
+            setView(b.dataset.view);
+          }));
           const sel = document.getElementById('pipestage');
-          if (sel) sel.addEventListener('change', () => { PIPE_MAP.__ov.setProps({ layers: layerFor() }); });
+          if (sel) sel.addEventListener('change', () => {
+            if (PIPE_MAP.__ov) PIPE_MAP.__ov.setProps({ layers: PIPE_VIEW === 'globe' ? [] : layerFor() });
+            if (map.getSource('pipesrc')) map.getSource('pipesrc').setData(pipeGeo(pipeRows()));
+          });
         });
       } else if (PIPE_MAP.__ov) {
         PIPE_MAP.__ov.setProps({ layers: scatter });
