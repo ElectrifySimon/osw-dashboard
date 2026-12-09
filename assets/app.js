@@ -151,9 +151,9 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
 
     /* resource */
+    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
     { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
-    { tab: 'resource', id: 'map2', span: 'full', h: 'h300', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
 
     /* technology */
@@ -445,6 +445,7 @@
       ['Floating share', fmt(share, 1) + '%'],
       ['World rank by potential', '#' + rank + ' of ' + all.length],
     ].map(([k, v]) => `<div class="crow"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    const card = document.getElementById(hostId) && document.getElementById(hostId).closest('.card');
     let host = document.getElementById('cmodal');
     if (!host) {
       host = document.createElement('div');
@@ -455,7 +456,7 @@
         + '<div class="cmodal-h" id="cmodal-h"></div><div class="cmodal-s" id="cmodal-s"></div>'
         + '<div class="cmodal-body" id="cmodal-body"></div>'
         + '<div class="cmodal-f" id="cmodal-f"></div></div>';
-      document.body.appendChild(host);
+      (card || document.body).appendChild(host);
       host.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) host.classList.remove('open'); });
     }
     host.querySelector('#cmodal-h').textContent = r.raw;
