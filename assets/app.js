@@ -1545,7 +1545,9 @@
       return out.join('');
     };
 
-    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" font-family="Inter, system-ui, sans-serif">
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="foundations-title foundations-desc" font-family="Inter, system-ui, sans-serif">
+      <title id="foundations-title">Foundation class of offshore capacity, 2026</title>
+      <desc id="foundations-desc">Depth cross-section to 120 metres showing a monopile, a jacket and a floating foundation, with the operating fleet and the pipeline split by foundation class in gigawatts.</desc>
       <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#e7f0f5"/><stop offset="1" stop-color="#a9c4d2"/></linearGradient></defs>
       <rect x="70" y="${surf}" width="750" height="${yOf(120) - surf}" fill="url(#sea)" opacity="0.75"/>
