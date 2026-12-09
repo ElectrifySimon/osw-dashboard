@@ -1499,7 +1499,7 @@
 
     const W = 1180;
     const machine = (x, w, file, label, sub, stat) => `
-      <image x="${x - w / 2}" y="44" width="${w}" height="200" href="assets/svg/${file}.svg" preserveAspectRatio="xMidYMax meet"/>
+      <image x="${x - w / 2}" y="44" width="${w}" height="200" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
       <line x1="${x - w / 2}" y1="256" x2="${x + w / 2}" y2="256" stroke="#0f172a" stroke-opacity="0.28"/>
       <text x="${x}" y="276" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">${label}</text>
       <text x="${x}" y="293" text-anchor="middle" font-size="11.5" fill="#5b666d">${sub}</text>
