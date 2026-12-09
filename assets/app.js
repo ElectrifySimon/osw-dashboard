@@ -53,6 +53,11 @@
     };
   }
   let t0 = {};
+  function topShare(n) {
+    const rows = (T.potential_table.rows || []).map(r => r[2] + r[3]).sort((a, b) => b - a);
+    const tot = rows.reduce((a, b) => a + b, 0);
+    return tot ? Math.round(100 * rows.slice(0, n).reduce((a, b) => a + b, 0) / tot) : 0;
+  }
   const PALETTE = () => {
     const t = tokens();
     return ['#0073AB', '#00A3CA', '#86BC25', '#F4B700', '#EE8700', '#B03218', '#6E368C', '#58585A'];
@@ -176,7 +181,7 @@
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
-    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, shaded by class', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map' },
+    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Five countries hold ${topShare()}% of the ${fmt(X.potential_total)} GW of technical potential`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, shaded by class', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map' },
     { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed capacity grew ${X.capacity_multiple} times since ${X.capacity_first_year}, reaching ${fmt(X.capacity_now)} GW`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
     { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()}% of the world's offshore wind fleet`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
     { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Offshore wind generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}, ${X.generation_yoy}% more than ${X.generation_year - 1}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
@@ -611,7 +616,9 @@
     if (h) h.textContent = m === 'capacity' ? 'China holds 52% of the fleet; 8 markets hold 97%'
       : m === 'floating' ? 'Floating platforms carry 71% of the untapped potential'
       : m === 'share' ? `Floating platforms hold more than half the potential in ${floatingMajority()} of ${(T.potential_table.rows || []).length} countries`
-      : 'Technical potential is 785 times the capacity installed today';
+      : (hostId === 'map2'
+          ? `The ten largest countries hold ${topShare(10)}% of the ${fmt(X.potential_total)} GW`
+          : `Five countries hold ${topShare(5)}% of the ${fmt(X.potential_total)} GW of technical potential`);
   }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }

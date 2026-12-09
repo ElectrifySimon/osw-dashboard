@@ -330,6 +330,17 @@ th[aria-sort="descending"]::after{content:" ↓"}
   .h280 .plot,.h300 .plot,.h330 .plot{height:240px}
   .chips{flex-wrap:wrap}
 }
+.foot{margin-top:34px;padding:22px 0 8px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.6}
+.footmeta{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12px;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.footmeta b{color:var(--ink);font-weight:600}
+.footgrid{display:grid;grid-template-columns:1.2fr 1fr 1.1fr .9fr;gap:32px}
+.footgrid section{min-width:0}
+.footgrid h2{font-family:var(--sans);font-size:11.5px;font-weight:600;margin:0 0 7px;color:var(--ink);letter-spacing:.01em}
+.foot p{margin:0 0 8px}
+.foot a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line-strong)}
+.foot a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+@media(max-width:980px){.footgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.footgrid{grid-template-columns:1fr;gap:20px}}
 </style>
 </head>
 <body>
@@ -366,6 +377,16 @@ th[aria-sort="descending"]::after{content:" ↓"}
   </div>
 
   <main id="views" class="boot">Loading figures…</main>
+
+  <footer class="foot" id="foot">
+    <p class="footmeta"><span><b>115</b> countries and areas</span><span>capacity to <b>2025</b></span><span>potential from <b>ESMAP 2021</b></span><span>CC BY 4.0</span></p>
+    <div class="footgrid">
+      <section><h2>Capacity and generation</h2><p><a href="https://www.irena.org/Publications/2026/Jul/Renewable-energy-statistics-2026" target="_blank" rel="noopener">IRENA, Renewable energy statistics 2026</a>. Offshore wind capacity by country and region, 2016 to 2025, and electricity generation to 2024.</p></section>
+      <section><h2>Costs and technology</h2><p><a href="https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025" target="_blank" rel="noopener">IRENA, Renewable power generation costs in 2025</a>. LCOE, installed cost, capacity factor and O&amp;M, 2010 to 2025.</p></section>
+      <section><h2>Technical potential</h2><p><a href="https://datacatalog.worldbank.org/search/dataset/0037787/global-offshore-wind-technical-potential" target="_blank" rel="noopener">ESMAP, Global offshore wind technical potential</a>, 2021. 115 countries and areas, 179 maritime zones. Sea depth bands from Natural Earth 10m bathymetry, public domain.</p></section>
+      <section><h2>Machine-readable</h2><p><a href="data/osw.json">data/osw.json</a> carries every series, table and source on this page. Boundaries: Natural Earth 110m, public domain.</p></section>
+    </div>
+  </footer>
 
   <footer class="foot">
     <span>IRENA · Innovation and Technology Centre</span>
