@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Offshore wind — IRENA</title>
+<title>Offshore Wind Dashboard — IRENA</title>
 <meta name="description" content="Installed capacity, technical potential, technology and cost of offshore wind worldwide.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230073AB'/></svg>">
 <style>
@@ -105,6 +105,7 @@ h1{
 
 /* ---------- KPI strip ---------- */
 #v-overview{padding-top:12px}
+  .band{font-family:var(--display);font-size:clamp(17px,1.6vw,21px);font-weight:600;letter-spacing:-.015em;line-height:1.25;color:var(--ink);margin:14px 0 14px;max-width:78ch}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:0 0 12px}
 .kpi{background:var(--surface);border:0;border-radius:14px;padding:16px;box-shadow:var(--shadow);text-align:left;transition:transform 220ms cubic-bezier(.16,1,.3,1),box-shadow 220ms cubic-bezier(.16,1,.3,1)}
 .kpi::after{
@@ -185,7 +186,7 @@ h1{
 #v-data .grid>*{grid-column:1/-1}
 
 .card{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);border:0;border-radius:var(--r);
   box-shadow:var(--shadow);padding:var(--pad);min-width:0;
   display:flex;flex-direction:column;
 }
@@ -322,8 +323,8 @@ th[aria-sort="descending"]::after{content:" ↓"}
     <div class="lockup"><span>IRENA</span><span class="sep"></span><span class="prod">Offshore wind</span></div>
     <div class="mast-row">
       <div>
-        <h1>Offshore wind: what is built, what is possible, what it costs</h1>
-        <p class="stand">Capacity, technical potential, technology and cost of offshore wind worldwide, to the end of 2025.</p>
+        <h1>Offshore Wind Dashboard</h1>
+        <p class="stand">Technical potential is 785 times the capacity installed, and 18.4% of the 2030 pathway is built.</p>
       </div>
       <div class="tools">
         <a class="btn" href="longread.html">

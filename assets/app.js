@@ -142,38 +142,38 @@
   const PANELS = [
     /* overview */
     { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map' },
-    { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed offshore wind has grown ${X.capacity_multiple} times since ${X.capacity_first_year}`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
-    { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()} per cent of installed capacity`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
-    { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
-    { tab: 'overview', id: 'gentop', span: 'half', h: 'h300', title: () => `${topGen().name} produces ${topGen().share} per cent of offshore wind electricity`, unit: 'Generation by country and area (TWh), 2024', src: 'IRENA (2026b)', draw: 'gentop' },
+    { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed capacity grew ${X.capacity_multiple} times since ${X.capacity_first_year}, and reached ${fmt(X.capacity_now)} GW`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
+    { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()} per cent of the world's offshore wind capacity`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
+    { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Offshore wind generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}, ${X.generation_yoy}% more than ${X.generation_year - 1}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
+    { tab: 'overview', id: 'gentop', span: 'half', h: 'h300', title: () => `${topGen().name} carried ${topGen().share} per cent of offshore wind generation in ${X.generation_year}`, unit: 'Generation by country and area (TWh), 2024', src: 'IRENA (2026b)', draw: 'gentop' },
     { tab: 'overview', id: 'gap', span: 'third', h: 'h300', title: () => `The build rate has to rise ${X.build_ratio} times to meet the 2030 pathway`, unit: 'Capacity added per year (GW), 2025 actual against 2026 to 2030 requirement', src: 'IRENA and GRA (2026)', draw: 'gap' },
     { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: () => `${X.pathway_pct} per cent of the 2030 pathway is built`, unit: `Installed capacity against target (GW), ${X.capacity_year}`, src: 'IRENA and GRA (2026)', draw: 'ambition' },
-    { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
+    { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: () => `Capacity rose ${fmt(X.added_2025, 1)} GW in ${X.capacity_year}, generation ${X.generation_yoy}% the year before`, unit: 'Headline measures and the year they refer to', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2' },
-    { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
+    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: () => `Floating platforms hold ${fmt(Math.round(100 * floatingShare()))}% of the ${fmt(X.potential_total)} GW potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2' },
+    { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: () => `Europe needs floating platforms for ${regionFloat('Europe & Central Asia')}% of its potential, North America ${regionFloat('North America')}%`, unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
     { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
-    { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
+    { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: () => `Russia holds ${fmt(topPotential().v)} GW, ${Math.round(100 * topPotential().v / X.potential_total)}% of the world's technical potential`, unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
 
     /* technology */
     { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: () => `Annual additions peaked at ${fmt(peakOf(S.additions).v, 1)} GW in ${peakOf(S.additions).y}`, unit: 'Net change in installed capacity (GW per year)', src: 'IRENA (2026b)', draw: 'additions' },
-    { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: () => `The average turbine went from ${X.turbine_first} MW to ${X.turbine_now} MW`, unit: 'Turbine capacity (MW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'turbine' },
-    { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: () => `The average project reached ${fmt(lastOf(S.project_size).v)} MW`, unit: 'Average offshore wind farm capacity (MW)', src: 'IRENA (2026c)', draw: 'size' },
-    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: () => `Patent activity peaked at ${fmt(patentPeak().total)} families a year in ${patentPeak().year}`, unit: 'International patent families by technology component', src: 'IRENA (2026a)', draw: 'patents' },
-    { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: () => `${topMarket().name} holds ${fmt(topMarket().share, 1)} per cent of installed capacity`, unit: 'Installed capacity (GW) and share of world total, end 2025', src: 'IRENA (2026b)', draw: 'top10' },
-    { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: 'What is moving on the technology side', unit: 'Designs and components in commercial use', src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
+    { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: () => `The average turbine rose from ${X.turbine_first} MW to ${X.turbine_now} MW`, unit: 'Turbine capacity (MW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'turbine' },
+    { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: () => `The average project reached ${fmt(lastOf(S.project_size).v)} MW in ${lastOf(S.project_size).y}, against ${fmt(S.project_size[5][1])} MW in ${S.project_size[5][0]}`, unit: 'Average offshore wind farm capacity (MW)', src: 'IRENA (2026c)', draw: 'size' },
+    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: () => `Patent filings peaked at ${fmt(patentPeak().total)} families in ${patentPeak().year} and fell ${Math.round(100 * (1 - patentLast().total / patentPeak().total))}% by ${patentLast().year}`, unit: 'International patent families by technology component', src: 'IRENA (2026a)', draw: 'patents' },
+    { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: () => `${topMarket().name} holds ${fmt(topMarket().share, 1)} per cent of the global offshore wind fleet`, unit: 'Installed capacity (GW) and share of world total, end 2025', src: 'IRENA (2026b)', draw: 'top10' },
+    { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: () => `Turbine capacity rose ${X.turbine_growth} times since 2015, while patent filings peaked in 2021`, unit: 'Designs and components in commercial use', src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
 
     /* costs */
-    { tab: 'costs', id: 'lcoe', span: 'two', h: 'h330', title: () => `The levelised cost fell ${Math.abs(X.lcoe_change).toFixed(0)} per cent between ${X.lcoe_first_year} and ${lastOf(S.lcoe).y}`, unit: 'Levelised cost of electricity (USD/kWh, 2025 money), global and by region', src: 'IRENA (2026c)', draw: 'lcoe' },
+    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: () => `The levelised cost fell ${Math.abs(X.lcoe_change).toFixed(0)} per cent between ${X.lcoe_first_year} and ${lastOf(S.lcoe).y}`, unit: 'Levelised cost of electricity (USD/kWh, 2025 money), global and by region', src: 'IRENA (2026c)', draw: 'lcoe' },
     { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: () => `The turbine is ${turbineShare()} per cent of installed cost`, unit: 'Share of total installed cost by component, per cent', src: 'IRENA (2026c)', draw: 'breakdown' },
-    { tab: 'costs', id: 'tic', span: 'half', h: 'h300', title: () => `Installed cost fell ${Math.abs(X.tic_change).toFixed(0)} per cent since ${S.tic_trend[0][0]}`, unit: 'Total installed cost (2025 USD/kW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'tic' },
-    { tab: 'costs', id: 'cf', span: 'half', h: 'h300', title: () => `Capacity factors rose from ${cfFirst()} to ${cfLast()} per cent`, unit: 'Capacity factor of newly commissioned projects (per cent)', src: 'IRENA (2026c)', draw: 'cf' },
-    { tab: 'costs', id: 'omtrend', span: 'half', h: 'h300', title: () => `Fixed O&M sits at ${fmt(omLast())} USD per kW a year`, unit: 'Fixed operation and maintenance cost (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omtrend' },
-    { tab: 'costs', id: 'omcountry', span: 'half', h: 'h300', title: () => `${omMax().c} carries the highest fixed O&M cost`, unit: 'Average fixed O&M cost by country (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omcountry' },
+    { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: () => `Installed cost fell ${Math.abs(X.tic_change).toFixed(0)} per cent since ${S.tic_trend[0][0]}`, unit: 'Total installed cost (2025 USD/kW), weighted average with 5th and 95th percentile band', src: 'IRENA (2026c)', draw: 'tic' },
+    { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: () => `Capacity factors rose from ${cfFirst()} to ${cfLast()} per cent`, unit: 'Capacity factor of newly commissioned projects (per cent)', src: 'IRENA (2026c)', draw: 'cf' },
+    { tab: 'costs', id: 'omtrend', span: 'third', h: 'h300', title: () => `Fixed O&M sits at ${fmt(omLast())} USD per kW a year`, unit: 'Fixed operation and maintenance cost (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omtrend' },
+    { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: () => `${omMax().c} sits at ${fmt(omMax().v)} USD per kW a year in fixed O&M, ${(omMax().v / omMin().v).toFixed(1)}x ${omMin().c}`, unit: 'Average fixed O&M cost by country (2025 USD/kW/year)', src: 'IRENA (2026c)', draw: 'omcountry' },
     { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: () => `Annual investment needs to reach ${fmt(investNeed())} billion USD`, unit: 'Offshore wind investment (USD billion a year, 2025 money)', src: 'IRENA (2026c)', draw: 'invest' },
     { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: () => `The cost of capital ranges from ${waccRange().min} to ${waccRange().max} per cent`, unit: 'Real after-tax weighted average cost of capital (per cent), 2025', src: 'IRENA (2026c)', draw: 'wacc' },
-    { tab: 'costs', id: 't-market', span: 'third', h: 'hauto', title: 'Costs and performance by market', unit: 'Weighted averages for projects commissioned in 2025', src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
+    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: () => `Installed cost ranges from ${fmt(Math.min(...T.market_2025.rows.map(r => r[3])))} to ${fmt(Math.max(...T.market_2025.rows.map(r => r[3])))} USD per kW across ${T.market_2025.rows.length} markets`, unit: 'Weighted averages for projects commissioned in 2025', src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
   /* ---------- derived claim helpers ---------- */
@@ -204,6 +204,26 @@
   function cfFirst() { return fmt(S.cf_trend[0][2], 1); }
   function cfLast() { const l = S.cf_trend[S.cf_trend.length - 1]; return fmt(l[2], 0); }
   function omLast() { const l = S.om_trend[S.om_trend.length - 1]; return l[2]; }
+
+  function patentLast() { const r = S.patents[S.patents.length - 1]; return { year: r[0], total: r.slice(1).reduce((a, b) => a + (b || 0), 0) }; }
+  function omMin() { const r = [...S.om_country].sort((a, b) => a[1] - b[1])[0]; return { c: r[0], v: r[1] }; }
+  function regionFloat(name) {
+    const row = (X.potential_region_series || []).find(r => r[0] === name);
+    if (!row) return 0;
+    return Math.round(100 * (row[2] - row[1]) / row[2]);
+  }
+  function floatingMajority() {
+    return (T.potential_table.rows || []).filter(r => {
+      const f = r[2] || 0, fl = r[3] || 0, tot = f + fl;
+      return tot > 0 && fl / tot > 0.5;
+    }).length;
+  }
+  function topPotential() {
+    const rows = (T.potential_table && T.potential_table.rows) || [];
+    let best = { c: '', v: 0 };
+    rows.forEach(r => { const v = (r[2] || 0) + (r[3] || 0); if (v > best.v) best = { c: r[0], v }; });
+    return best;
+  }
   function omMax() { const r = [...S.om_country].sort((a, b) => b[1] - a[1])[0]; return { c: r[0], v: r[1] }; }
   function investNeed() { const l = S.invest_gap[S.invest_gap.length - 1]; return l[1]; }
   function waccRange() {
@@ -554,7 +574,7 @@
     const h = card && card.querySelector('h3');
     if (h) h.textContent = m === 'capacity' ? 'China holds 52% of the fleet; 8 markets hold 97%'
       : m === 'floating' ? 'Floating platforms carry 71% of the untapped potential'
-      : m === 'share' ? 'Most of the potential in the Atlantic and Pacific needs floating platforms'
+      : m === 'share' ? `Floating platforms hold more than half the potential in ${floatingMajority()} of ${(T.potential_table.rows || []).length} countries`
       : 'Technical potential is 785 times the capacity installed today';
   }
 
@@ -902,8 +922,8 @@
     { id: 'overview', n: '01', label: 'Overview', icon: 'i-pulse' },
     { id: 'resource', n: '02', label: 'Resource', icon: 'i-globe' },
     { id: 'technology', n: '03', label: 'Technology', icon: 'i-fan' },
-    { id: 'costs', n: '04', label: 'Costs', icon: 'i-coin' },
-    { id: 'data', n: '05', label: 'Data and notes', icon: 'i-doc' },
+    { id: 'costs', n: '04', label: 'Economics', icon: 'i-coin' },
+    { id: 'data', n: '05', label: 'Data', icon: 'i-doc' },
   ];
   let current = 'overview';
   if (typeof ensureWorld === 'function') ensureWorld(); // preload the world map
@@ -927,6 +947,14 @@
     });
   }
 
+  const BANDS = {
+    overview: () => `The fleet is ${fmt(X.capacity_now)} GW against ${fmt(X.potential_total)} GW of technical potential`,
+    resource: () => `Floating platforms hold ${Math.round(100 * X.potential_floating / X.potential_total)}% of the ${fmt(X.potential_total)} GW potential`,
+    technology: () => `Turbines grew ${X.turbine_growth} times since 2015, while patent filings peaked in 2021`,
+    costs: () => `Cost fell ${Math.abs(X.lcoe_change).toFixed(0)}% since 2010, and the build rate must rise ${X.build_ratio} times`,
+    data: () => `${X.potential_countries} countries and areas, ${D.sources.length} sources, and every figure traceable`,
+  };
+
   function buildViews() {
     const host = document.getElementById('views');
     host.className = '';
@@ -937,10 +965,12 @@
       sec.id = 'v-' + t.id;
       sec.setAttribute('role', 'tabpanel');
       sec.setAttribute('aria-labelledby', 'tab-' + t.id);
-      if (t.id === 'data') { sec.innerHTML = notesHTML(); host.appendChild(sec); return; }
+      const band = `<h2 class="band">${BANDS[t.id] ? BANDS[t.id]() : ''}</h2>`;
+      if (t.id === 'data') { sec.innerHTML = band + notesHTML(); host.appendChild(sec); return; }
       const grid = document.createElement('div');
       grid.className = 'grid';
       PANELS.filter(p => p.tab === t.id).forEach(p => grid.appendChild(makeCard(p)));
+      sec.insertAdjacentHTML('beforeend', band);
       sec.appendChild(grid);
       host.appendChild(sec);
     });
@@ -982,7 +1012,7 @@
   function show(tab) {
     if (!TABS.some(t => t.id === tab)) return;
     const ov = document.getElementById('v-overview'), kp = document.getElementById('kpis');
-    if (ov && kp && kp.parentElement !== ov) ov.insertBefore(kp, ov.firstChild);
+    if (ov && kp && kp.parentElement !== ov) { const band = ov.querySelector('.band'); ov.insertBefore(kp, band ? band.nextSibling : ov.firstChild); }
     current = tab;
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.screen === tab)));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
