@@ -137,21 +137,34 @@
 
   function unitAtTop(opt) {
     const t = tokens();
-    const g = Object.assign({ left: 10, right: 26, top: 40, bottom: 18 }, opt.grid || {});
     const val = a => a && (Array.isArray(a) ? a[0] : a);
     const xa = val(opt.xAxis), ya = val(opt.yAxis);
-    if (xa && xa.type === 'value' && xa.name) {
-      const name = xa.name;
-      delete xa.name;
-      opt.graphic = (opt.graphic || []).concat([{
-        type: 'text', left: (g.left || 10) + 2, top: 8, silent: true,
-        style: { text: name, fill: t.muted, fontSize: 10.5, fontFamily: 'Instrument Sans' },
-      }]);
+    let name = null;
+    if (xa && xa.type === 'value' && xa.name) { name = xa.name; delete xa.name; }
+    if (ya && ya.type === 'value' && ya.name) { name = name || ya.name; delete ya.name; }
+    if (!name) {
+      const m = (window.__axisUnit || '').match(/\(([^)]+)\)/);
+      if (m) name = m[1].split(',')[0].trim();
     }
-    if (xa && xa.type === 'value' && opt.graphic && opt.graphic.some(el => el.type === 'text')) {
-      opt.grid = Object.assign({}, g, { top: Math.max(g.top || 0, 40) });
+    if (name) {
+      opt.graphic = (opt.graphic || []).filter(el => el.id !== 'unit').concat([{
+        id: 'unit', type: 'text', left: 0, top: 0, silent: true,
+        style: { text: name, fill: t.muted, fontSize: 10.5, fontWeight: 600, fontFamily: 'Instrument Sans' },
+      }]);
+      opt.grid = Object.assign({ left: 10, right: 26, top: 40, bottom: 18 }, opt.grid || {}, { top: Math.max((opt.grid || {}).top || 0, 40) });
     }
     return opt;
+  }
+  /* the unit sits on the value axis start, not on the card edge */
+  function placeUnit(c) {
+    const grid = c.getModel() && c.getModel().getComponent('grid');
+    const rect = grid && grid.coordinateSystem && grid.coordinateSystem.getRect();
+    if (!rect) return;
+    const o = c.getOption();
+    const cur = (o.graphic && o.graphic[0] && o.graphic[0].elements || []).find(el => el.id === 'unit');
+    if (!cur) return;
+    c.setOption({ graphic: [{ id: 'unit', type: 'text', left: Math.round(rect.x),
+      top: Math.max(4, Math.round(rect.y) - 20), silent: true, style: cur.style }] }, { silent: true, lazyUpdate: false });
   }
   function mount(id, build) {
     const el = document.getElementById(id);
@@ -159,6 +172,7 @@
     if (charts.has(id)) { charts.get(id).resize(); return; }
     const c = echarts.init(el, null, { renderer: 'canvas' });
     c.setOption(unitAtTop(build()));
+    placeUnit(c);
     charts.set(id, c);
   }
   function remountAll() {
@@ -166,6 +180,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       c.setOption(unitAtTop(buildById[id]()), true);
+      placeUnit(c);
     });
   }
   const buildById = {};
@@ -175,13 +190,13 @@
   let rt;
   window.addEventListener('resize', () => {
     clearTimeout(rt);
-    rt = setTimeout(() => charts.forEach(c => c.resize()), 160);
+    rt = setTimeout(() => charts.forEach(c => { c.resize(); placeUnit(c); }), 160);
   });
 
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
-        { tab: 'overview', id: 'map3', span: 'full', h: 'hauto', title: () => pipelineTitle(), unit: 'Offshore wind phases of 100 MW and above by status, shelved and cancelled excluded', src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release', draw: 'pipeline' },
+        { tab: 'overview', id: 'map3', span: 'full', h: 'hauto', title: () => pipelineTitle(), unit: 'Capacity by stage (GW), phases of 100 MW and above, February 2026', src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release. Shelved and cancelled projects excluded', draw: 'pipeline' },
     { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed capacity grew ${X.capacity_multiple} times since ${X.capacity_first_year}, reaching ${fmt(X.capacity_now)} GW`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
     { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()}% of the world's offshore wind fleet`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
     { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Offshore wind generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}, ${X.generation_yoy}% more than ${X.generation_year - 1}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
@@ -553,7 +568,7 @@
 
 
   const PIPE_ST = [['operating', 'Operating'], ['construction', 'Under construction'], ['pre-construction', 'Pre-construction'], ['announced', 'Announced']];
-  const PIPE_COL = [[8, 40, 54], [0, 92, 136], [46, 132, 170], [148, 186, 212]];
+  const PIPE_COL = [[8, 40, 54], [0, 88, 130], [58, 138, 176], [122, 167, 199]];
   let PIPE = null, PIPE_MAP = null;
   function pipeAgg() {
     const a = PIPE_ST.map(() => ({ n: 0, gw: 0, ctry: {} }));
@@ -567,12 +582,17 @@
   function pipelineTitle() {
     if (!PIPE) return 'Offshore wind projects by stage';
     const a = pipeAgg();
-    let best = ['', 0];
-    for (const c in a[3].ctry) if (a[3].ctry[c] > best[1]) best = [c, a[3].ctry[c]];
     const op = a[0].gw;
-    if (!best[1] || !op) return `${a[3].n + a[2].n} announced and pre-construction projects sit behind ${fmt(op)} GW operating`;
-    return `${best[0]} holds ${fmt(best[1] / 1000)} GW of announced projects, nearly ${(best[1] / 1000 / op).toFixed(1)} times the ${fmt(op)} GW operating`;
+    const pipe = a[2].gw + a[3].gw;
+    if (!op || !pipe) return 'Offshore wind projects by stage';
+    return `The project pipeline holds ${fmt(pipe)} GW, ${(pipe / op).toFixed(0)} times the fleet operating today`;
   }
+
+  function turbineSVG(colour, size) {
+    const w = size || 13;
+    return `<svg width="${w}" height="${w}" viewBox="0 0 64 64" aria-hidden="true" style="display:inline-block;vertical-align:-2px"><g fill="${colour}"><path d="M29.4 30 L34.6 30 L36.4 63 Q32 65 27.6 63 Z"/><rect x="30.2" y="8.5" width="3.6" height="21" rx="1.8"/><rect x="30.2" y="8.5" width="3.6" height="21" rx="1.8" transform="rotate(120 32 30)"/><rect x="30.2" y="8.5" width="3.6" height="21" rx="1.8" transform="rotate(240 32 30)"/><circle cx="32" cy="30" r="5.6"/></g></svg>`;
+  }
+
   function drawPipeline() {
     const host = document.getElementById('map3');
     if (!host) return;
@@ -586,7 +606,7 @@
     }
     const render = () => {
       const a = pipeAgg();
-      const tot = a.map((x, i) => `<span class="bin"><i class="pdot" style="background:rgb(${PIPE_COL[i].join(',')})"></i>${PIPE_ST[i][1]} ${fmt(x.n, 0)} projects, ${fmt(x.gw)} GW</span>`).join('')
+      const tot = a.map((x, i) => `<span class="bin">${turbineSVG('rgb(' + PIPE_COL[i].join(',') + ')')}${PIPE_ST[i][1]} ${fmt(x.n, 0)} projects, ${fmt(x.gw)} GW</span>`).join('')
         + '<span class="bin" style="margin-left:auto;color:var(--muted)">Click a marker for the project</span>';
       document.getElementById('mapfoot3').innerHTML = tot;
       const card = host.closest('.panel, .card, figure, article');
@@ -595,18 +615,22 @@
       const layerFor = () => {
         const sel = document.getElementById('pipestage');
         const stage = sel ? parseInt(sel.value, 10) : -1;
-        const rows = PIPE.projects.filter(d => stage < 0 || d[5] === stage);
-        return new deck.ScatterplotLayer({
-          id: 'pipeline-dots', data: rows.slice().sort((a, b) => b[5] - a[5]), pickable: true,
-          radiusUnits: 'pixels', stroked: true, filled: true,
-          getPosition: d => [d[3], d[2]],
-          getRadius: () => 6.4,
-          getFillColor: d => PIPE_COL[d[5]].concat([232]),
-          getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 2,
-          autoHighlight: true, highlightColor: [21, 21, 21, 90],
-          onClick: info => { if (info && info.object) openPipeModal(info.object); },
-          updateTriggers: { getFillColor: [stage], getRadius: [stage] },
+        const rows = PIPE.projects.filter(d => stage < 0 || d[5] === stage).sort((a, b) => b[5] - a[5]);
+        const ATLAS = { turbine: { x: 0, y: 0, width: 256, height: 256, mask: true } };
+        const halo = new deck.IconLayer({
+          id: 'pipeline-halo', data: rows, iconAtlas: 'assets/turbine.png', iconMapping: ATLAS,
+          getIcon: () => 'turbine', sizeUnits: 'pixels', getSize: 26,
+          getColor: [255, 255, 255, 240], pickable: false,
         });
+        const glyph = new deck.IconLayer({
+          id: 'pipeline-turbines', data: rows, iconAtlas: 'assets/turbine.png', iconMapping: ATLAS,
+          getIcon: () => 'turbine', sizeUnits: 'pixels', getSize: 21,
+          getPosition: d => [d[3], d[2]],
+          getColor: d => PIPE_COL[d[5]].concat([255]),
+          pickable: true, autoHighlight: true, highlightColor: [21, 21, 21, 70],
+          onClick: info => { if (info && info.object) openPipeModal(info.object); },
+        });
+        return [halo, glyph];
       };
       const scatter = layerFor();
       if (!PIPE_MAP) {
@@ -620,7 +644,7 @@
         map.on('load', () => {
           try { (map.getStyle().layers || []).forEach(l => { if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none'); }); } catch (e) {}
           const ov = new deck.MapboxOverlay({
-            interleaved: false, layers: [scatter],
+            interleaved: false, layers: scatter,
             getTooltip: ({ object }) => object ? {
               html: `<b>${esc(object[0])}</b><br>${fmt(object[4], 0)} MW &middot; ${PIPE_ST[object[5]][1]}`,
               style: { background: '#fff', color: '#151515', font: '11px Instrument Sans, sans-serif', padding: '6px 8px', borderRadius: '6px' },
@@ -629,10 +653,10 @@
           map.addControl(ov);
           PIPE_MAP.__ov = ov;
           const sel = document.getElementById('pipestage');
-          if (sel) sel.addEventListener('change', () => { PIPE_MAP.__ov.setProps({ layers: [layerFor()] }); });
+          if (sel) sel.addEventListener('change', () => { PIPE_MAP.__ov.setProps({ layers: layerFor() }); });
         });
       } else if (PIPE_MAP.__ov) {
-        PIPE_MAP.__ov.setProps({ layers: [scatter] });
+        PIPE_MAP.__ov.setProps({ layers: scatter });
       }
     };
     if (PIPE) { render(); return; }

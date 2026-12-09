@@ -32,10 +32,22 @@
   }
   /* unit at the plot's top-left, above the data, never a centred axis name */
   function unit(o, text) {
-    o.graphic = [{ type: 'text', left: 0, top: 10, silent: true, style: {
+    o.__unit = text;
+    o.graphic = [{ id: 'unit', type: 'text', left: 0, top: 10, silent: true, style: {
       text, fill: C.muted, fontFamily: FONT, fontSize: AXIS_NAME, fontWeight: 600,
     } }];
     return o;
+  }
+  /* the unit starts where the value axis starts, not at the canvas edge */
+  function placeUnit(c, text) {
+    if (text !== undefined) c.__unitText = text;
+    const grid = c.getModel() && c.getModel().getComponent('grid');
+    const rect = grid && grid.coordinateSystem && grid.coordinateSystem.getRect();
+    if (!rect) return;
+    c.setOption({ graphic: [{ id: 'unit', type: 'text', left: Math.round(rect.x),
+      top: Math.max(4, Math.round(rect.y) - 20), silent: true, style: {
+        text: c.__unitText || '', fill: C.muted, fontFamily: FONT, fontSize: AXIS_NAME, fontWeight: 600,
+      } }] }, { silent: true, lazyUpdate: false });
   }
   const cat = (data, extra = {}) => Object.assign({
     type: 'category', data,
@@ -62,6 +74,7 @@
       opt.animationDuration = 700;
       opt.animationEasing = 'cubicOut';
       c.setOption(opt, true);
+      placeUnit(c, opt.__unit);
     });
   }, { threshold: 0.25 }) : null;
 
@@ -72,6 +85,7 @@
     const quiet = fn();
     quiet.animation = false;
     c.setOption(quiet);
+    placeUnit(c, quiet.__unit);
     charts.push(c);
     el.__chart = c; el.__fn = fn;
     if (io) io.observe(el);
@@ -284,7 +298,7 @@
     mount('fig8', () => band(S.turbine, 'MW', 'Average'));
     fig3();
     let rt;
-    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => c.resize()), 150); });
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => { c.resize(); placeUnit(c); }), 150); });
     setTimeout(() => charts.forEach(c => c.resize()), 350);
     /* canvas text painted before the webfont lands keeps the fallback: rebuild once ready */
     if (document.fonts && document.fonts.ready) {
@@ -294,6 +308,7 @@
           if (!fn) return;
           const o = fn(); o.animation = false;
           c.setOption(o, true);
+          placeUnit(c, o.__unit);
         });
       });
     }
