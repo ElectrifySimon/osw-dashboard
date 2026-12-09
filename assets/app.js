@@ -233,6 +233,7 @@
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
     { tab: 'new', kind: 'divider', id: 'div-tech', label: 'Technology' },
+    { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Direct drive or gearbox, what the build queue says", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
     { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Turbine and foundation types, 2026", unit: "GW · operating fleet against pipeline · water depth at the project site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
 
     { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · capacity in MW · 100 MW and above", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026; depths above 200 m not plotted', draw: 'depth' },
@@ -1538,6 +1539,58 @@
       </g>
       <text x="${X0}" y="272" font-size="11" fill="#5b666d">Pipeline reads 978 GW across ${nPipe} phases with a depth reading;</text>
       <text x="${X0}" y="289" font-size="11" fill="#5b666d">211 GW of it needs a floating foundation.</text>
+    </svg>`;
+  };
+
+  svgBuild.drive = () => {
+    const W = 1180;
+    const DD = '#0073a7', GEAR = '#f3913a', MID = '#0b7c7f', OTHER = '#c9d2da';
+    const queue = [
+      { label: 'Siemens Gamesa', note: 'direct drive', gw: 10.8, c: DD },
+      { label: 'Vestas', note: 'geared', gw: 6.0, c: GEAR },
+      { label: 'Other suppliers', note: 'mixed and unstated', gw: 16.5, c: OTHER }
+    ];
+    const orders = [
+      { label: 'Siemens Gamesa', gw: 1.9, c: DD },
+      { label: 'Vestas', gw: 2.6, c: GEAR },
+      { label: 'Ming Yang', gw: 1.3, c: MID },
+      { label: 'Others', gw: 7.8, c: OTHER }
+    ];
+    const TOP = 33.3;
+    const X0 = 640, BW = 470, BH = 44;
+    const bar = (y, rows, title) => {
+      const total = rows.reduce((a, r) => a + r.gw, 0);
+      let x = X0;
+      const out = [`<text x="${X0}" y="${y - 12}" font-size="11.5" font-weight="600" fill="#0f172a">${title} · ${total.toFixed(1)} GW</text>`];
+      rows.forEach(r => {
+        const w = BW * r.gw / TOP;   // one absolute scale, zero at the left edge
+        out.push(`<rect x="${x}" y="${y}" width="${w}" height="${BH}" fill="${r.c}"/>`);
+        if (w >= 16) out.push(`<text x="${x + w / 2}" y="${y + 27}" text-anchor="middle" font-size="${w >= 44 ? 12.5 : 9.5}" font-weight="600" fill="${(r.c === OTHER || r.c === GEAR) ? '#0f172a' : '#ffffff'}">${r.gw.toFixed(1)}</text>`);
+        x += w;
+      });
+      return out.join('');
+    };
+    const machine = (cx, w, file, label, sub) => `
+      <image x="${cx - w / 2}" y="30" width="${w}" height="196" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
+      <line x1="${cx - w / 2}" y1="248" x2="${cx + w / 2}" y2="248" stroke="#0f172a" stroke-opacity="0.28"/>
+      <text x="${cx}" y="268" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">${label}</text>
+      <text x="${cx}" y="285" text-anchor="middle" font-size="11.5" fill="#5b666d">${sub}</text>`;
+
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="drive-title drive-desc" font-family="Inter, system-ui, sans-serif">
+      <title id="drive-title">Direct drive or gearbox, what the build queue says</title>
+      <desc id="drive-desc">A direct drive nacelle and a geared nacelle shown open, beside the offshore build queue split by supplier and drivetrain, and the turbine contracts awarded in 2025.</desc>
+      ${machine(150, 260, 'dd_cut', 'Direct drive', 'no gearbox, generator at rotor speed')}
+      ${machine(410, 260, 'gb_cut', 'Geared', 'gearbox, faster and smaller generator')}
+      ${bar(62, queue, 'Under construction')}
+      ${bar(178, orders, 'Awarded in 2025')}
+      <g font-size="10.5" fill="#5b666d">
+        <rect x="${X0}" y="252" width="10" height="10" fill="${DD}"/><text x="${X0 + 15}" y="261">Direct drive</text>
+        <rect x="${X0 + 96}" y="252" width="10" height="10" fill="${GEAR}"/><text x="${X0 + 111}" y="261">Geared</text>
+        <rect x="${X0 + 172}" y="252" width="10" height="10" fill="${MID}"/><text x="${X0 + 187}" y="261">Medium speed</text>
+        <rect x="${X0 + 282}" y="252" width="10" height="10" fill="${OTHER}"/><text x="${X0 + 297}" y="261">Other or unstated</text>
+      </g>
+      <text x="${X0}" y="292" font-size="11" fill="#5b666d">Siemens Gamesa and Vestas hold 51% of the 33.3 GW build queue,</text>
+      <text x="${X0}" y="309" font-size="11" fill="#5b666d">one with a direct drive, one with a gearbox.</text>
     </svg>`;
   };
 
