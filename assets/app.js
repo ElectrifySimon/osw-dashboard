@@ -196,39 +196,39 @@
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
-        { tab: 'overview', id: 'map3', span: 'full', h: 'hauto', title: "Offshore wind phases by stage, February 2026", unit: "GW; phases of 100 MW and above", src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release. Shelved and cancelled projects excluded', draw: 'pipeline' },
-    { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: "Installed offshore wind capacity, 2016 to 2025", unit: "GW, cumulative, world", src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
-    { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: "Installed capacity share by region, 2025", unit: "% of installed GW", src: 'IRENA (2026b)', draw: 'regions' },
-    { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: "Offshore wind generation, 2010 to 2024", unit: "TWh, world", src: 'IRENA (2026b)', draw: 'generation' },
-    { tab: 'overview', id: 'gentop', span: 'half', h: 'h300', title: "Generation by country and area, 2024", unit: "TWh", src: 'IRENA (2026b)', draw: 'gentop' },
-    { tab: 'overview', id: 'gap', span: 'third', h: 'h300', title: "Annual capacity additions against the 2030 pathway", unit: "GW a year", src: 'IRENA and GRA (2026)', draw: 'gap' },
-    { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: "Installed capacity against the 2030 pathway, 2025", unit: "GW", src: 'IRENA and GRA (2026)', draw: 'ambition' },
-    { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: "Headline measures and reference years", unit: "GW, TWh, MW, USD/kWh", src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
+        { tab: 'overview', id: 'map3', span: 'full', h: 'hauto', title: "Offshore wind phases by stage, February 2026", unit: "Capacity by phase (GW), phases of 100 MW and above", src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release. Shelved and cancelled projects excluded', draw: 'pipeline' },
+    { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: "Installed offshore wind capacity, 2016 to 2025", unit: "Cumulative installed capacity (GW), world", src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
+    { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: "Installed capacity share by region, 2025", unit: "Share of installed capacity (%), world", src: 'IRENA (2026b)', draw: 'regions' },
+    { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: "Offshore wind generation, 2010 to 2024", unit: "Electricity generation (TWh), world", src: 'IRENA (2026b)', draw: 'generation' },
+    { tab: 'overview', id: 'gentop', span: 'half', h: 'h300', title: "Generation by country and area, 2024", unit: "Electricity generation (TWh)", src: 'IRENA (2026b)', draw: 'gentop' },
+    { tab: 'overview', id: 'gap', span: 'third', h: 'h300', title: "Annual capacity additions against the 2030 pathway", unit: "Required and actual additions (GW/year)", src: 'IRENA and GRA (2026)', draw: 'gap' },
+    { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: "Installed capacity against the 2030 pathway, 2025", unit: "Installed capacity (GW)", src: 'IRENA and GRA (2026)', draw: 'ambition' },
+    { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: "Headline measures and reference years", unit: "Measures in GW, TWh, MW and USD/kWh", src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% of the resource, 2021", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2' },
-    { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW; World Bank regions", src: 'ESMAP (2021)', draw: 'potregion' },
-    { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: "Technical potential of small island states", unit: "GW; countries above 1 GW", src: 'ESMAP (2021)', draw: 'sids' },
-    { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: "Technical potential by country and area", unit: "GW; every entry in the dataset", src: 'ESMAP (2021)', kind: 'table' },
+    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "Percentage of each country's resource, 2021", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2' },
+    { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW, by World Bank region", src: 'ESMAP (2021)', draw: 'potregion' },
+    { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: "Technical potential of small island states", unit: "GW, countries above 1 GW", src: 'ESMAP (2021)', draw: 'sids' },
+    { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: "Technical potential by country and area", unit: "GW, all entries in the dataset", src: 'ESMAP (2021)', kind: 'table' },
 
     /* technology */
-    { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: "Annual capacity additions, 2010 to 2025", unit: "GW a year", src: 'IRENA (2026b)', draw: 'additions' },
-    { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: "Average turbine capacity, 2010 to 2025", unit: "MW; weighted average, 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'turbine' },
-    { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: "Average offshore wind farm capacity", unit: "MW", src: 'IRENA (2026c)', draw: 'size' },
-    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: "Patent families by technology component", unit: "International filings", src: 'IRENA (2026a)', draw: 'patents' },
-    { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: "Installed capacity and share by country, 2025", unit: "GW and % of world total", src: 'IRENA (2026b)', draw: 'top10' },
-    { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: "Designs and components in commercial use", unit: "Commercial deployment status", src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
+    { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: "Annual capacity additions, 2010 to 2025", unit: "Net change in capacity (GW/year)", src: 'IRENA (2026b)', draw: 'additions' },
+    { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: "Average turbine capacity, 2010 to 2025", unit: "Capacity (MW), weighted average, 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'turbine' },
+    { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: "Average offshore wind farm capacity", unit: "Capacity (MW), mean per project", src: 'IRENA (2026c)', draw: 'size' },
+    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: "Patent families by technology component", unit: "Number of international filings (families)", src: 'IRENA (2026a)', draw: 'patents' },
+    { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: "Installed capacity and share by country, 2025", unit: "GW and % of world capacity", src: 'IRENA (2026b)', draw: 'top10' },
+    { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: "Designs and components in commercial use", unit: "Deployment status, commercial scale", src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
 
     /* costs */
-    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity price, 2010 to 2025", unit: "USD/kWh, 2025 money; global and by region", src: 'IRENA (2026c)', draw: 'lcoe' },
-    { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: "Capital expenditure split by component", unit: "% of installed cost", src: 'IRENA (2026c)', draw: 'breakdown' },
-    { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: "Installed capex, 2010 to 2025", unit: "USD/kW, 2025 money; weighted average, 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'tic' },
-    { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: "Capacity factor of new projects, 2010 to 2025", unit: "% of rated output", src: 'IRENA (2026c)', draw: 'cf' },
-    { tab: 'costs', id: 'omtrend', span: 'third', h: 'h300', title: "Fixed O&M expenditure, 2010 to 2025", unit: "USD/kW a year, 2025 money", src: 'IRENA (2026c)', draw: 'omtrend' },
-    { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: "Fixed O&M expenditure by country, 2025", unit: "USD/kW a year, 2025 money", src: 'IRENA (2026c)', draw: 'omcountry' },
-    { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: "Annual offshore wind investment", unit: "USD billion a year, 2025 money", src: 'IRENA (2026c)', draw: 'invest' },
-    { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: "Financing rate by market, 2025", unit: "%, real and after tax", src: 'IRENA (2026c)', draw: 'wacc' },
-    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "USD/kW, weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
+    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity price, 2010 to 2025", unit: "USD/kWh, 2025 money, global and regional", src: 'IRENA (2026c)', draw: 'lcoe' },
+    { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: "Capital expenditure split by component", unit: "% of total installed cost", src: 'IRENA (2026c)', draw: 'breakdown' },
+    { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: "Installed capex, 2010 to 2025", unit: "Capital expenditure (USD/kW, 2025 money), weighted average, 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'tic' },
+    { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: "Capacity factor of new projects, 2010 to 2025", unit: "% of rated capacity, newly commissioned", src: 'IRENA (2026c)', draw: 'cf' },
+    { tab: 'costs', id: 'omtrend', span: 'third', h: 'h300', title: "Fixed O&M expenditure, 2010 to 2025", unit: "Operating expenditure (USD/kW/year, 2025 money)", src: 'IRENA (2026c)', draw: 'omtrend' },
+    { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: "Fixed O&M expenditure by country, 2025", unit: "Operating expenditure (USD/kW/year, 2025 money)", src: 'IRENA (2026c)', draw: 'omcountry' },
+    { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: "Annual offshore wind investment", unit: "Capital investment (USD billion/year, 2025 money)", src: 'IRENA (2026c)', draw: 'invest' },
+    { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: "Financing rate by market, 2025", unit: "Weighted average cost of capital (%), real, after tax", src: 'IRENA (2026c)', draw: 'wacc' },
+    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "Capital expenditure (USD/kW), weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
   /* ---------- derived claim helpers ---------- */
