@@ -141,7 +141,7 @@
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
-    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map' },
+    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map' },
     { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed offshore wind has grown ${X.capacity_multiple} times since ${X.capacity_first_year}`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
     { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()} per cent of installed capacity`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
     { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
@@ -151,7 +151,7 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
+    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
     { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
@@ -411,9 +411,29 @@
     return { gj, max, rows };
   }
 
+  const SEA_RAMP = { 0: [216, 235, 241], 1: [190, 220, 230], 2: [163, 203, 217], 3: [137, 185, 203] };
+  const SEA_LEGEND = [[0, '0 to 200 m'], [1, '200 to 1,000 m'], [2, '1,000 to 3,000 m'], [3, '3,000 m and deeper']];
+  let SEA = null, seaLoad = null;
+  function ensureSea() {
+    if (SEA) return Promise.resolve(SEA);
+    if (!seaLoad) seaLoad = fetch('data/sea.json').then(r => r.json()).then(j => { SEA = j; return j; }).catch(() => null);
+    return seaLoad;
+  }
+
+  function seaLayer() {
+    if (!SEA) return null;
+    return new deck.PolygonLayer({
+      id: 'sea', data: SEA.features, pickable: false, stroked: false, filled: true,
+      getPolygon: f => f.geometry.coordinates,
+      getFillColor: f => SEA_RAMP[f.properties.b] || SEA_RAMP[0],
+    });
+  }
+
   function deckLayersFor(hostId) {
     const ST = MAPS[hostId], extruded = ST.view !== '2d', t = tokens();
-    return [new deck.GeoJsonLayer({
+    const ls = [];
+    if (hostId === 'map2') { const sl = seaLayer(); if (sl) ls.push(sl); }
+    ls.push(new deck.GeoJsonLayer({
       id: 'countries', data: ST.gj,
       filled: true, stroked: true, extruded, wireframe: false,
       getFillColor: f => { const c = hexRGB(f.properties.color); c.push(235); return c; },
@@ -424,7 +444,8 @@
       pickable: true, autoHighlight: true, highlightColor: [0, 115, 171, 150],
       onClick: info => { if (info && info.object) openCountry(info.object.properties.name, hostId); },
       updateTriggers: { getFillColor: [ST.metric], getElevation: [extruded] },
-    })];
+    }));
+    return ls;
   }
 
   function openCountry(name, hostId) {
@@ -492,12 +513,14 @@
     const m = ST.metric;
 
     if (!ST.map) {
+    const legend = binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')
+      + (hostId === 'map2' ? `<span class="bin-sep">Sea depth</span>` + SEA_LEGEND.map(([bb, lab]) => `<span class="bin"><i style="background:rgb(${SEA_RAMP[bb].join(',')})"></i>${lab}</span>`).join('') : '');
       host.innerHTML = `<div class="mapbar">
         <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
         ${hostId === 'map' ? `<div class="mapviews" role="group" aria-label="View">${['2d','3d','globe'].map(v => `<button class="mapview${ST.view === v ? ' on' : ''}" data-view="${v}">${v === '2d' ? '2D' : v === '3d' ? '3D' : 'Globe'}</button>`).join('')}</div>` : ''}
       </div>
       <div id="mapcanvas-${hostId}" class="mapcanvas"></div>
-      <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>`;
+      <div class="mapfoot">${legend}</div>`;
       const map = new maplibregl.Map({
         container: document.getElementById('mapcanvas-' + hostId),
         style: 'https://tiles.openfreemap.org/styles/positron',
@@ -511,7 +534,8 @@
         try {
           (map.getStyle().layers || []).forEach(l => { if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none'); });
         } catch (e) {}
-        ST.overlay = new deck.MapboxOverlay({ interleaved: false, layers: deckLayersFor(hostId) });
+        if (hostId === 'map2') ensureSea().then(j => { if (j && ST.overlay) ST.overlay.setProps({ layers: deckLayersFor(hostId) }); });
+    ST.overlay = new deck.MapboxOverlay({ interleaved: false, layers: deckLayersFor(hostId) });
         map.addControl(ST.overlay);
         applyMode(hostId);
       });
