@@ -508,6 +508,7 @@
         attributionControl: false, preserveDrawingBuffer: true,
       });
       ST.map = map;
+      window.__MAPS = window.__MAPS || {}; window.__MAPS[hostId] = map;
       map.on('load', () => {
         try {
           (map.getStyle().layers || []).forEach(l => { if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none'); });
