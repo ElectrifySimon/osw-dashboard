@@ -453,16 +453,13 @@
       host.className = 'cmodal';
       host.innerHTML = '<div class="cmodal-bg" data-close></div><div class="cmodal-card" role="dialog" aria-modal="true">'
         + '<button class="cmodal-x" aria-label="Close" data-close>&times;</button>'
-        + '<div class="cmodal-h" id="cmodal-h"></div><div class="cmodal-s" id="cmodal-s"></div>'
-        + '<div class="cmodal-body" id="cmodal-body"></div>'
-        + '<div class="cmodal-f" id="cmodal-f"></div></div>';
+        + '<div class="cmodal-h" id="cmodal-h"></div>'
+        + '<div class="cmodal-body" id="cmodal-body"></div></div>';
       (card || document.body).appendChild(host);
       host.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) host.classList.remove('open'); });
     }
     host.querySelector('#cmodal-h').textContent = r.raw;
-    host.querySelector('#cmodal-s').textContent = MAPVIEW[ST.metric].label + ' · ESMAP (2021)';
     host.querySelector('#cmodal-body').innerHTML = rowsHtml;
-    host.querySelector('#cmodal-f').textContent = rank <= 10 ? 'A top-ten resource worldwide.' : 'Potential is ' + fmt(r.total) + ' GW against ' + (r.cap ? fmt(r.cap, 1) + ' GW installed.' : 'no installed capacity.');
     host.classList.add('open');
     document.addEventListener('keydown', function esc2(ev) { if (ev.key === 'Escape') { host.classList.remove('open'); document.removeEventListener('keydown', esc2); } });
   }
