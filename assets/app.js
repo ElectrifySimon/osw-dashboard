@@ -230,9 +230,9 @@
     { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: "Financing rate by market, 2025", unit: "% · real · after tax", src: 'IRENA (2026c)', draw: 'wacc' },
     /* new */
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
-    { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "Strike price and capacity awarded at each UK CfD round, 2015 to 2026", unit: "GBP/MWh line · GW bars", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
-    { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · phases of 100 MW and above · above 200 m not plotted", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026', draw: 'depth' },
-    { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · phases of 100 MW and above · above 200 km not plotted", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026', draw: 'dist' },
+    { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "Strike price and capacity awarded at each UK CfD round, 2015 to 2026", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
+    { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · capacity in MW · 100 MW and above", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026; depths above 200 m not plotted', draw: 'depth' },
+    { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · capacity in MW · 100 MW and above", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026; distances above 200 km not plotted', draw: 'dist' },
     { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
@@ -1361,13 +1361,13 @@
     const prices = Object.entries(NEWT.prices).slice(0, 4);
     const series = prices.map(([name, rows], i) => ({
       name, type: 'line', smooth: 0.25, symbol: 'none',
-      lineStyle: { width: 1.6, color: NPAL[i] },
+      lineStyle: { width: 1.8, color: NPAL[i] },
       itemStyle: { color: NPAL[i] },
       data: years.map(y => { const f = rows.find(r => r.y === y); return f ? f.v : null; }),
     }));
     series.push({
       name: 'Offshore LCOE', type: 'line', smooth: 0.25, symbol: 'none',
-      lineStyle: { width: 2.4, color: t.ink, type: 'solid' },
+      lineStyle: { width: 1.8, color: t.ink, type: 'solid' },
       itemStyle: { color: t.ink },
       data: years.map(y => { const f = NEWT.lcoe.find(r => r.y === y); return f ? f.v : null; }),
     });
@@ -1392,10 +1392,10 @@
       ],
       series: [
         { name: 'Capacity awarded', type: 'bar', yAxisIndex: 1, barWidth: '46%',
-          itemStyle: { color: hexa(t.accent, 0.22), borderRadius: [2, 2, 0, 0] },
+          itemStyle: { color: '#c3ccd4', borderRadius: [2, 2, 0, 0] },
           data: rows.map(r => r.gw) },
         { name: 'Strike price', type: 'line', yAxisIndex: 0, symbol: 'circle', symbolSize: 6,
-          lineStyle: { width: 2, color: t.ink }, itemStyle: { color: t.ink },
+          lineStyle: { width: 1.8, color: t.ink }, itemStyle: { color: t.ink },
           connectNulls: false, data: rows.map(r => r.price) },
       ],
       legend: Object.assign(o.legend, { top: 8, bottom: 'auto' }),
@@ -1406,13 +1406,15 @@
     const t = tokens(), o = base(t, { top: 52 });
     if (!NEWT) return o;
     const ST = ['Operating', 'Under construction', 'Pre-construction', 'Announced'];
+    // four separable hues, literal, so a dense cloud can be told apart; the map keeps its own ramp
+    const STC = ['#12181c', '#0073ab', '#86bc25', '#f3913a'];
     const series = ST.map((label, i) => ({
       name: label, type: 'scatter', symbolSize: 5,
-      itemStyle: { color: hexa(PIPE_COL ? '#' + PIPE_COL[i].map(v => v.toString(16).padStart(2, '0')).join('') : NPAL[i], 0.78) },
+      itemStyle: { color: STC[i], opacity: 0.8 },
       data: NEWT.points.filter(p => p.st === i && p[key] != null && p[key] <= cap).map(p => [p.mw, p[key]]),
     })).filter(s2 => s2.data.length);
     return Object.assign(o, {
-      xAxis: Object.assign(axisCommon(t), { type: 'value', name: 'MW', nameLocation: 'middle', nameGap: 30, min: 0 }),
+      xAxis: Object.assign(axisCommon(t), { type: 'value', min: 0 }),
       yAxis: valAxis(t, { name: unit, min: 0, splitLine: { show: true, lineStyle: { color: t.line, opacity: 0.5 } } }),
       series,
       legend: Object.assign(o.legend, { top: 8, bottom: 'auto' }),
@@ -1491,8 +1493,8 @@
   /* ---------- simulator ---------- */
   const SIM_MARKETS = [
     { k: 'uk', n: 'UK', tariff: 271, shape: 2.33, scale: 11.239, capex: 7600000, opex: 210000 },
-    { k: 'fra', n: 'France Atl.', tariff: 240, shape: 1.88, scale: 9.62, capex: 4200000, opex: 82000 },
-    { k: 'frm', n: 'France Med.', tariff: 240, shape: 1.67, scale: 10.37, capex: 4200000, opex: 82000 },
+    { k: 'fra', n: 'France (Atlantic)', tariff: 240, shape: 1.88, scale: 9.62, capex: 4200000, opex: 82000 },
+    { k: 'frm', n: 'France (Mediterranean)', tariff: 240, shape: 1.67, scale: 10.37, capex: 4200000, opex: 82000 },
     { k: 'esp', n: 'Spain', tariff: 220, shape: 2.00, scale: 9.50, capex: 4000000, opex: 128000 },
     { k: 'prt', n: 'Portugal', tariff: 198, shape: 1.80, scale: 9.00, capex: 4000000, opex: 138000 },
     { k: 'nld', n: 'Netherlands', tariff: 220, shape: 2.18, scale: 10.00 },
@@ -1505,7 +1507,7 @@
 
   function simField(id, label, unit, val, fixed) {
     return `<div class="sim-f"><label for="sim-${id}">${label}` +
-      (fixed ? `<button type="button" class="sim-fix" data-fix="${id}" aria-pressed="false"><i></i>fixed</button>` : '') +
+      (fixed ? `<button type="button" class="sim-fix" data-fix="${id}" aria-pressed="false"><i></i>Fixed</button>` : '') +
       `</label><div class="sim-box"><input id="sim-${id}" type="text" inputmode="decimal" value="${val}"><span>${unit}</span></div></div>`;
   }
 
@@ -1513,14 +1515,13 @@
     const chips = SIM_MARKETS.map(m => `<button type="button" class="sim-chip${m.k === 'uk' ? ' on' : ''}" data-mkt="${m.k}">${m.n}</button>`).join('');
     return `<div class="sim-wrap">
     <div class="sim-head">
-      <h1>Price a wind farm</h1>
-      <p class="sim-sub">Ten markets, a thousand runs, and the spread around the answer.</p>
+      <h1>Levelised Cost Simulation</h1>
     </div>
     <div class="sim-layout">
       <aside class="sim-rail">
         <h2>Market</h2>
         <div class="sim-markets">${chips}</div>
-        <div class="sim-grp"><h2>Farm</h2>
+        <div class="sim-grp"><h2>Project</h2>
           ${simField('size', 'Capacity', 'MW', '1,000')}
           ${simField('life', 'Project life', 'years', '20')}
         </div>
@@ -1540,34 +1541,34 @@
           ${simField('k', 'Weibull shape', 'k', '2.33')}
           ${simField('c', 'Weibull scale', 'm/s', '11.24')}
         </div>
-        <button class="sim-run" id="sim-run">Run 1,000 paths</button>
-        <div class="sim-last"><span>Last run</span><b id="sim-stamp">not yet</b></div>
+        <button class="sim-run" id="sim-run">Run simulation</button>
+        <div class="sim-last"><span>Last simulation</span><b id="sim-stamp">Not yet run</b></div>
       </aside>
       <main class="sim-main">
         <section class="sim-hero">
-          <div class="sim-k">Levelised cost, median of 1,000 paths</div>
+          <div class="sim-k">Median levelised cost of electricity, 1,000 simulations</div>
           <div class="sim-big"><b id="sim-lcoe">—</b><u>/MWh</u></div>
           <div class="sim-range"><div class="sim-track"><i id="sim-span"></i><b id="sim-mark"></b></div>
             <div class="sim-ends"><span id="sim-lo">5th</span><span id="sim-hi">95th</span></div></div>
           <div class="sim-tiles">
-            <div class="sim-tile"><div class="sim-k">Simplified LCOE</div><b id="sim-slcoe">—</b><small id="sim-slcoe-r">&nbsp;</small></div>
+            <div class="sim-tile"><div class="sim-k">Simplified levelised cost</div><b id="sim-slcoe">—</b><small id="sim-slcoe-r">&nbsp;</small></div>
             <div class="sim-tile"><div class="sim-k">WACC</div><b id="sim-wacc">—</b><small id="sim-wacc-r">&nbsp;</small></div>
             <div class="sim-tile"><div class="sim-k">Return on equity</div><b id="sim-roe">—</b><small id="sim-roe-r">&nbsp;</small></div>
           </div>
         </section>
         <section class="sim-card">
-          <h3>LCOE distribution, 1,000 paths</h3>
-          <p class="sim-unit">Levelised cost of electricity (USD/MWh), fixed vs simulated inputs as set on the left</p>
+          <h3>Distribution of levelised cost, 1,000 paths</h3>
+          <p class="sim-unit">Levelised cost of electricity (USD/MWh) under the assumptions entered in the panel</p>
           <div id="sim-hist" class="sim-plot"></div>
         </section>
         <section class="sim-card">
-          <h3>Cost of capital through the project life</h3>
-          <p class="sim-unit">Real WACC (%), median path with the 5th to 95th percentile band</p>
+          <h3>Weighted average cost of capital over the project life</h3>
+          <p class="sim-unit">Real weighted average cost of capital (%), median path and 5th to 95th percentile band</p>
           <div id="sim-fan" class="sim-plot"></div>
         </section>
         <section class="sim-card">
-          <h3>LCOE by market preset</h3>
-          <p class="sim-unit">Median levelised cost under each market's own defaults (USD/MWh), 150 paths each</p>
+          <h3>Median levelised cost by market preset</h3>
+          <p class="sim-unit">Median levelised cost of electricity (USD/MWh) under each market preset, 150 paths per market</p>
           <div id="sim-mkt" class="sim-plot"></div>
         </section>
         <p class="sim-foot">Built on the MARINEWIND LCOE tool, University of York, Department of Economics and Related Studies.</p>
@@ -1586,9 +1587,9 @@
   }
   function simParams() {
     const life = simNum('life');
-    if (!(life >= 1 && life <= 50)) return { err: 'Project life must be 1 to 50 years.' };
+    if (!(life >= 1 && life <= 50)) return { err: 'Project life must be between 1 and 50 years.' };
     const tax = simNum('tax');
-    if (!(tax >= 0 && tax < 50)) return { err: 'Corporate tax must be under 50 per cent.' };
+    if (!(tax >= 0 && tax < 50)) return { err: 'Corporate tax must be below 50 per cent.' };
     const eq = simNum('equity');
     if (!(eq > 0 && eq < 100)) return { err: 'Equity share must be between 0 and 100 per cent.' };
     return {
@@ -1703,13 +1704,18 @@
     setTimeout(() => { c.resize(); simUnit(c, 'simm', 'USD/MWh'); }, 60);
   }
 
+  function simQueue() {
+    clearTimeout(SIM.timer);
+    SIM.timer = setTimeout(simRun, 240);
+  }
+
   function simRun() {
-    if (SIM.busy) return;
+    if (SIM.busy) { simQueue(); return; }
     const p = simParams();
     if (p.err) { $('#sim-stamp').textContent = p.err; return; }
     SIM.busy = true;
     const btn = $('#sim-run');
-    btn.textContent = 'Running…';
+    btn.textContent = 'Running simulation…';
     setTimeout(() => {
       try {
         const r = Sim.simulate(p);
@@ -1722,10 +1728,10 @@
           });
           simMarkets();
         }
-        btn.textContent = 'Run 1,000 paths';
+        btn.textContent = 'Run simulation';
       } catch (e) {
-        $('#sim-stamp').textContent = 'Run failed: ' + e.message;
-        btn.textContent = 'Run 1,000 paths';
+        $('#sim-stamp').textContent = 'Simulation failed: ' + e.message;
+        btn.textContent = 'Run simulation';
       }
       SIM.busy = false;
     }, 40);
@@ -1745,11 +1751,13 @@
       if (m.capex) set('capex', m.capex.toLocaleString('en-US'));
       if (m.opex) set('opex', m.opex.toLocaleString('en-US'));
       if (SIM.charts.mkt) simMarkets();
+      simQueue();
     }));
     sec.querySelectorAll('.sim-fix').forEach(b => b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'false';
       b.setAttribute('aria-pressed', String(!on));
       b.classList.toggle('on', !on);
+      simQueue();
     }));
     $('#sim-run').addEventListener('click', simRun);
     SIM.mark = 'uk';
