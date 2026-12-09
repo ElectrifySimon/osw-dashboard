@@ -569,7 +569,7 @@
 
   const PIPE_ST = [['operating', 'Operating'], ['construction', 'Under construction'], ['pre-construction', 'Pre-construction'], ['announced', 'Announced']];
   const PIPE_COL = [[8, 40, 54], [0, 88, 130], [58, 138, 176], [122, 167, 199]];
-  let PIPE = null, PIPE_MAP = null, PIPE_VIEW = '2d';
+  let PIPE = null, PIPE_MAP = null, PIPE_VIEW = '3d';
   function pipeAgg() {
     const a = PIPE_ST.map(() => ({ n: 0, gw: 0, ctry: {} }));
     for (const p of (PIPE ? PIPE.projects : [])) {
@@ -652,7 +652,7 @@
         const map = new maplibregl.Map({
           container: document.getElementById('mapcanvas-map3'),
           style: 'https://tiles.openfreemap.org/styles/positron',
-          center: [2, 20], zoom: 1.5, pitch: PIPE_VIEW === '2d' ? 0 : 52,
+          center: [4, 26], zoom: 1.7, pitch: PIPE_VIEW === '2d' ? 0 : 48,
           bearing: PIPE_VIEW === '3d' ? -18 : 0,
           attributionControl: false, preserveDrawingBuffer: true,
         });
@@ -697,7 +697,7 @@
             if (map.getLayer('pipelayer')) map.setLayoutProperty('pipelayer', 'visibility', v === 'globe' ? 'visible' : 'none');
             if (PIPE_MAP.__ov) PIPE_MAP.__ov.setProps({ layers: v === 'globe' ? [] : layerFor() });
             if (v === '2d') { map.setProjection({ type: 'mercator' }); map.easeTo({ pitch: 0, bearing: 0, duration: 600 }); }
-            else if (v === '3d') { map.setProjection({ type: 'mercator' }); map.easeTo({ pitch: 52, bearing: -18, duration: 700 }); }
+            else if (v === '3d') { map.setProjection({ type: 'mercator' }); map.easeTo({ pitch: 48, bearing: -18, duration: 700 }); }
             else { map.setProjection({ type: 'globe' }); map.easeTo({ pitch: 22, bearing: 0, duration: 700 }); }
           };
           host.querySelectorAll('.mapview').forEach(b => b.addEventListener('click', () => {
