@@ -327,7 +327,7 @@
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${rows[x.dataIndex][0]}<br/><b>${x.value} GW</b> a year` },
       xAxis: catAxis(t, rows.map(r => /needed/i.test(r[0]) ? '2026 to 2030\nrequired each year' : '2025\nadded'), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, lineHeight: 14, width: 110, overflow: 'break' } }),
-      yAxis: valAxis(t, { name: 'GW/yr', nameLocation: 'middle', nameRotate: 90, nameGap: 40, nameTextStyle: { color: t.muted, fontSize: 10.5 } }),
+      yAxis: valAxis(t, { name: 'GW/yr', nameLocation: 'end', nameRotate: 90, nameGap: 40, nameTextStyle: { color: t.muted, fontSize: 10.5 } }),
       series: [{
         type: 'bar', barWidth: '44%',
         data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 0 ? p[7] : p[0], borderRadius: [4, 4, 0, 0] } })),
