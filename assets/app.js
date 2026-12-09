@@ -337,7 +337,7 @@
   let WORLD_GEO = null;
   let DECK = null;
   const hexRGB = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
-  const MAPS = { map: { metric: 'potential', view: '3d' }, map2: { metric: 'share', view: '2d' } };
+  const MAPS = { map: { metric: 'potential', view: '2d' }, map2: { metric: 'share', view: '2d' } };
   const NAME_FIX = {
     'Russian Federation': 'Russia', 'United States': 'United States', 'Republic of Korea': 'Korea',
     'Democratic People\'s Republic of Korea': 'Dem. Rep. Korea', 'Viet Nam': 'Vietnam',
@@ -391,6 +391,49 @@
     return RAMP[0];
   }
 
+  function mapGeo(ST) {
+    const t = tokens(), m = ST.metric, cap = capacityByCountry();
+    const rows = (S.resource_map || []).map(r => {
+      const fixed = r[2] || 0, floating = r[3] || 0;
+      return { name: NAME_FIX[r[0]] || r[0], raw: r[0], fixed, floating, total: fixed + floating, cap: cap[r[0]] || 0 };
+    });
+    const pick = r => m === 'capacity' ? r.cap : m === 'floating' ? r.floating : m === 'share' ? (r.total ? (r.floating / r.total) * 100 : 0) : r.total;
+    const vals = {};
+    rows.forEach(r => { vals[r.name] = pick(r); vals[r.raw] = pick(r); });
+    const max = Math.max(1, ...Object.values(vals));
+    const gj = { type: 'FeatureCollection', features: (WORLD_GEO.features || []).map(f => {
+      const nm = f.properties && f.properties.name;
+      const v = vals[nm] || 0;
+      return { type: 'Feature', geometry: f.geometry,
+        properties: { name: nm, value: v, color: v > 0 ? binColor(v, m) : '#e8eef3', height: v * 60 } };
+    }) };
+    return { gj, max, rows };
+  }
+
+  function deckLayersFor(hostId) {
+    const ST = MAPS[hostId], extruded = ST.view !== '2d', t = tokens();
+    return [new deck.GeoJsonLayer({
+      id: 'countries', data: ST.gj,
+      filled: true, stroked: true, extruded, wireframe: false,
+      getFillColor: f => { const c = hexRGB(f.properties.color); c.push(235); return c; },
+      getLineColor: [255, 255, 255, 90], getLineWidth: 0.8, lineWidthUnits: 'pixels',
+      getElevation: f => extruded ? (f.properties.height || 0) : 0,
+      elevationScale: 1,
+      material: { ambient: 0.55, diffuse: 0.65, shininess: 16, specularColor: [40, 60, 70] },
+      pickable: true, autoHighlight: true, highlightColor: [0, 115, 171, 150],
+      updateTriggers: { getFillColor: [ST.metric], getElevation: [extruded] },
+    })];
+  }
+
+  function applyMode(hostId) {
+    const ST = MAPS[hostId], map = ST.map;
+    if (!map) return;
+    if (ST.view === '2d') { map.setProjection({ type: 'mercator' }); map.easeTo({ pitch: 0, bearing: 0, duration: 600 }); }
+    else if (ST.view === '3d') { map.setProjection({ type: 'mercator' }); map.easeTo({ pitch: 52, bearing: -18, duration: 700 }); }
+    else { map.setProjection({ type: 'globe' }); map.easeTo({ pitch: 22, bearing: 0, duration: 700 }); }
+    if (ST.overlay) ST.overlay.setProps({ layers: deckLayersFor(hostId) });
+  }
+
   function drawMap(hostId) {
     hostId = hostId || 'map';
     const host = document.getElementById(hostId);
@@ -400,113 +443,47 @@
     const t = tokens();
     if (!WORLD_READY) {
       host.innerHTML = '<div class="map-load">Loading map data</div>';
-      ensureWorld().then(ok => { if (ok) drawMap(); else host.innerHTML = '<div class="map-load">Map data unavailable</div>'; });
+      ensureWorld().then(ok => { if (ok) drawMap(hostId); else host.innerHTML = '<div class="map-load">Map data unavailable</div>'; });
       return;
     }
-    const cap = capacityByCountry();
-    const rows = S.resource_map.map(r => {
-      const fixed = r[2] || 0, floating = r[3] || 0;
-      return { name: NAME_FIX[r[0]] || r[0], raw: r[0], fixed, floating, total: fixed + floating, cap: cap[r[0]] || 0 };
-    });
+    const { gj, max } = mapGeo(ST);
+    ST.gj = gj; ST.max = max;
     const m = ST.metric;
-    const pick = r => m === 'capacity' ? r.cap : m === 'floating' ? r.floating : m === 'share' ? (r.total ? (r.floating / r.total) * 100 : 0) : r.total;
-    const data = rows.map(r => {
-      const v = +pick(r).toFixed(1);
-      return { name: r.name, value: v, r, itemStyle: { areaColor: v > 0 ? binColor(v, m) : '#eef2f5' } };
-    });
-    const max = Math.max(1, ...data.map(d => d.value));
 
-    host.innerHTML = `<div class="mapbar">
+    if (!ST.map) {
+      host.innerHTML = `<div class="mapbar">
         <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
-        ${hostId === 'map' ? `<div class="mapviews" role="group" aria-label="View">${['3d','globe','2d'].map(v => `<button class="mapview${ST.view === v ? ' on' : ''}" data-view="${v}">${v === '2d' ? '2D' : v === '3d' ? '3D' : 'Globe'}</button>`).join('')}</div>` : ''}
+        ${hostId === 'map' ? `<div class="mapviews" role="group" aria-label="View">${['2d','3d','globe'].map(v => `<button class="mapview${ST.view === v ? ' on' : ''}" data-view="${v}">${v === '2d' ? '2D' : v === '3d' ? '3D' : 'Globe'}</button>`).join('')}</div>` : ''}
       </div>
       <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>
       <div id="mapcanvas-${hostId}" class="mapcanvas"></div>`;
-    const el = document.getElementById('mapcanvas-' + hostId);
-    const _oldc = echarts.getInstanceByDom(el); if (_oldc) { _oldc.dispose(); }
-    if (DECK) { try { DECK.finalize(); } catch (e) {} DECK = null; }
-    const chart = echarts.init(el, null, { renderer: 'canvas' });
-    if (ST.view !== '2d') {
-      const isGlobe = ST.view === 'globe';
-      const old = echarts.getInstanceByDom(el); if (old) { old.dispose(); }
-      el.innerHTML = '';
-      if (DECK) { try { DECK.remove(); } catch (e) {} DECK = null; }
-      const valOf = nm => {
-        const src = (S.resource_map || []).find(r => (NAME_FIX[r[0]] || r[0]) === nm || r[0] === nm);
-        if (!src) return 0;
-        const fx = src[2] || 0, fl = src[3] || 0, tot = fx + fl;
-        return m === 'capacity' ? (cap[src[0]] || 0) : m === 'floating' ? fl : m === 'share' ? (tot ? (fl / tot) * 100 : 0) : tot;
-      };
-      const gj = { type: 'FeatureCollection', features: (WORLD_GEO.features || []).map(f => {
-        const nm = f.properties && f.properties.name;
-        const v = valOf(nm);
-        return { type: 'Feature', geometry: f.geometry,
-          properties: { name: nm, v, c: v > 0 ? binColor(v, m) : '#e8eef3', h: 20000 + 700000 * Math.min(1, v / max) } };
-      }) };
       const map = new maplibregl.Map({
-        container: el,
-        style: 'https://tiles.openfreemap.org/styles/dark',
-        center: [8, 22], zoom: isGlobe ? 0.9 : 1.25, pitch: isGlobe ? 0 : 55, bearing: isGlobe ? 0 : -18,
-        attributionControl: false, interactive: true, preserveDrawingBuffer: true,
+        container: document.getElementById('mapcanvas-' + hostId),
+        style: 'https://tiles.openfreemap.org/styles/positron',
+        center: [8, 22], zoom: hostId === 'map' ? 1.2 : 1.1, pitch: ST.view === '2d' ? 0 : 52,
+        bearing: ST.view === '3d' ? -18 : 0,
+        attributionControl: false, preserveDrawingBuffer: true,
       });
-      DECK = map;
-      window.__MAPS = window.__MAPS || {}; window.__MAPS[hostId] = map;
+      ST.map = map;
       map.on('load', () => {
-        if (isGlobe && map.setProjection) map.setProjection({ type: 'globe' });
-        const overlay = new deck.MapboxOverlay({
-          interleaved: false,
-          layers: [new deck.GeoJsonLayer({
-            id: 'countries', data: gj,
-            filled: true, stroked: true, extruded: !isGlobe,
-            getFillColor: f => hexRGB(f.properties.c),
-            getLineColor: [255, 255, 255, 70],
-            lineWidthMinPixels: 0.5,
-            getElevation: f => f.properties.h,
-            material: { ambient: 0.55, diffuse: 0.8, shininess: 40, specularColor: [60, 80, 100] },
-            pickable: true, autoHighlight: true, highlightColor: [0, 115, 171, 140],
-          })],
-          getTooltip: ({ object }) => object && {
-            html: `<b>${object.properties.name}</b><br/>${fmt(object.properties.v)} ${MAPVIEW[m].unit}`,
-            style: { backgroundColor: t.surface, color: t.ink, fontSize: '12px', border: '1px solid ' + t.line },
-          },
-        });
-        map.addControl(overlay);
-        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+        try {
+          (map.getStyle().layers || []).forEach(l => { if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none'); });
+        } catch (e) {}
+        ST.overlay = new deck.MapboxOverlay({ interleaved: false, layers: deckLayersFor(hostId) });
+        map.addControl(ST.overlay);
+        applyMode(hostId);
       });
     } else {
-      chart.setOption({
-      backgroundColor: '#f6f9fb',
-      tooltip: {
-        trigger: 'item', confine: true,
-        backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 },
-        formatter: p => {
-          const r = p.data && p.data.r;
-          if (!r) return `<b>${p.name}</b><br/><span style="opacity:.7">No data</span>`;
-          return `<b>${r.raw}</b>`
-            + (r.cap ? `<div class="r"><span>Installed 2025</span><span>${fmt(r.cap, 1)} GW</span></div>` : '')
-            + `<div class="r"><span>Potential</span><span>${fmt(r.total)} GW</span></div>`
-            + `<div class="r"><span>Fixed-bottom</span><span>${fmt(r.fixed)} GW</span></div>`
-            + `<div class="r"><span>Floating</span><span>${fmt(r.floating)} GW</span></div>`;
-        },
-      },
-      visualMap: {
-        type: 'continuous', min: 0, max: Math.round(max), left: 10, bottom: 10, itemWidth: 10, itemHeight: 96,
-        calculable: false, text: [MAPVIEW[m].unit === '%' ? '100%' : fmt(Math.round(max)) + ' GW', '0'],
-        textStyle: { color: t.muted, fontSize: 10.5 }, inRange: { color: ['#dfe9f0', '#9dc4dc', '#4d97c0', '#0073AB', '#063a52'] },
-      },
-      series: [{
-        type: 'map', map: 'osw-world', roam: true, zoom: 1, nameProperty: 'name', boundingCoords: [[-180, 78], [180, -56]],
-        itemStyle: { areaColor: hexa(t.line, .55), borderColor: t.surface, borderWidth: .5 },
-        emphasis: { itemStyle: { areaColor: t.accent, borderColor: t.ink, borderWidth: .8 }, label: { show: false } },
-        select: { disabled: true },
-        data,
-      }],
-      animationDuration: 520,
-    }, true);
+      ST.overlay && ST.overlay.setProps({ layers: deckLayersFor(hostId) });
     }
     const sel = document.getElementById('mapmetric-' + hostId);
     if (sel) sel.addEventListener('change', e => { MAPS[hostId].metric = e.target.value; drawMap(hostId); });
-    host.querySelectorAll('.mapview').forEach(b => b.addEventListener('click', () => { MAPS[hostId].view = b.dataset.view; drawMap(hostId); }));
+    host.querySelectorAll('.mapview').forEach(b => b.addEventListener('click', () => {
+      host.querySelectorAll('.mapview').forEach(x => x.classList.toggle('on', x === b));
+      MAPS[hostId].view = b.dataset.view;
+      applyMode(hostId);
+      drawMap(hostId);
+    }));
     const card = host.closest('.panel, .card, figure, article');
     const h = card && card.querySelector('h3');
     if (h) h.textContent = m === 'capacity' ? 'China holds 52% of the fleet; 8 markets hold 97%'
