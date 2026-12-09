@@ -411,7 +411,7 @@
     return { gj, max, rows };
   }
 
-  const SEA_RAMP = { 0: [216, 235, 241], 1: [190, 220, 230], 2: [163, 203, 217], 3: [137, 185, 203] };
+  const SEA_RAMP = { 0: [246, 243, 236], 1: [233, 226, 212], 2: [214, 203, 184], 3: [188, 174, 152] };
   const SEA_LEGEND = [[0, '0 to 200 m'], [1, '200 to 1,000 m'], [2, '1,000 to 3,000 m'], [3, '3,000 m and deeper']];
   let SEA = null, seaLoad = null;
   function ensureSea() {
