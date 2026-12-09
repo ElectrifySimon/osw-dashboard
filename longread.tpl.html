@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Offshore wind to 2030: ten times the 2025 build rate</title>
+<title>Offshore wind to 2030: 10x the 2025 build rate</title>
 <link rel="icon" href="vendor/brand/favicon-32.png" sizes="32x32">
 <link rel="icon" href="vendor/brand/favicon-16.png" sizes="16x16">
 <link rel="apple-touch-icon" href="vendor/brand/icon-512.png">
@@ -76,7 +76,7 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
 .btn-outline{background:transparent;border-color:rgba(255,255,255,.62);color:#fff}
 .btn-outline:hover{background:#fff;border-color:#fff;color:#0b1220}
 
-.act{padding:58px 0 10px;scroll-margin-top:78px}
+.act{padding:66px 0 30px;scroll-margin-top:78px}
 .about{padding:54px 0 40px;border-bottom:1px solid var(--line)}
 .about .act-body p{max-width:68ch}
 .about-kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
@@ -161,6 +161,16 @@ blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--acce
 .close-note{color:#8ea4ba;font-size:13.5px;max-width:26ch;line-height:1.4}
 @media(max-width:620px){.btn-close{width:100%;justify-content:center}.close-note{max-width:none}}
 .closing .sig{margin:26px 0 0;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:#6f8299}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px;padding-bottom:30px;border-bottom:1px solid rgba(255,255,255,.1)}
+.foot-col h4{color:#fff;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px;font-weight:700}
+.foot-col p,.foot-col li{color:#9fb3c8;font-size:13px;line-height:1.55;margin:0 0 8px}
+.foot-col ul{list-style:none;margin:0;padding:0}
+.foot-col a{color:#cfe0ee;text-decoration:none}
+.foot-col a:hover{color:#fff;text-decoration:underline}
+.foot-note{color:#7d90a4;font-size:12px;margin-top:10px}
+.foot-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:24px;gap:18px;flex-wrap:wrap}
+@media(max-width:820px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot-grid{grid-template-columns:1fr}}
 footer.site-foot{background:#0b1220;color:#9fb3c8;padding:40px 0 44px;position:relative;overflow:hidden}
 footer.site-foot::before{content:"";position:absolute;left:-6%;top:-60%;width:620px;height:420px;
   background:radial-gradient(closest-side,rgba(0,115,171,.22),transparent 72%);pointer-events:none}
@@ -209,6 +219,13 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   .act-body h2{font-size:26px}
 }
 </style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"Offshore wind capacity, cost and build rate, 2025",
+ "description":"Installed offshore wind capacity by country and region, technical potential, levelised cost of electricity, capacity factors, turbine and project size, and the 2030 pathway requirement.",
+ "creator":{"@type":"Organization","name":"IRENA Innovation and Technology Centre"},
+ "temporalCoverage":"2010/2025","license":"https://creativecommons.org/licenses/by/4.0/",
+ "distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"data.json"}]}
+</script>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
@@ -228,9 +245,9 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
 <section class="hero hero--field">
   <div class="hero__scrim" aria-hidden="true"></div>
   <div class="wrap hero__inner">
-    <h1>Offshore wind to 2030:<br>ten times the 2025 build rate</h1>
+    <h1>Offshore wind to 2030:<br>10x the 2025 build rate</h1>
     <p class="hero-sub">The world installed 8.4 GW of offshore wind capacity in 2025. Meeting the 2030 pathway requires 81 GW a year for five consecutive years.</p>
-    <p class="hero-lead">Technical potential is 785 times the capacity installed today. Between that resource and the 2030 pathway stand four variables that governments control: a manufacturing rate, a port, a grid connection and a cost of capital.</p>
+    <p class="hero-lead">Technical potential is 785 times the capacity installed today. Between that resource and the 2030 pathway stand 4 variables that governments control: a manufacturing rate, a port, a grid connection and a cost of capital.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#s1">Read the analysis<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
       <a class="btn btn-outline" href="index.html">Open the dashboard<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
@@ -255,9 +272,9 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
     <div class="act-body">
       <p class="act-lead">Offshore wind cannot reach the 2030 pathway on its current trajectory. Three things have to move together.</p>
       <ol class="answer">
-        <li><b>The build rate rises tenfold.</b> The world added 8.4 GW in 2025 and needs 81 GW a year for five years, against a best year of 19.9 GW.</li>
-        <li><b>The cost of capital falls.</b> A 5.8 percentage point spread between markets is worth 3.55 US cents per kWh, seven times what a tenth off equipment is worth.</li>
-        <li><b>Factories, ports and contracts are fixed before auctions.</b> Investment has to rise elevenfold, against 1.3 for solar, and the 2022 to 2023 auctions showed what happens when contracts are set before the rate.</li>
+        <li><b>The build rate rises 10x.</b> The world added 8.4 GW in 2025 and needs 81 GW a year for five years, against a best year of 19.9 GW.</li>
+        <li><b>The cost of capital falls.</b> A 5.8 percentage point spread between markets is worth 3.55 US cents per kWh, 7x what a tenth off equipment is worth.</li>
+        <li><b>Factories, ports and contracts are fixed 2 to 5 years before auctions.</b> Investment has to rise 11x, against 1.3 for solar, and the 2022 to 2023 auctions showed what happens when contracts are set before the rate.</li>
       </ol>
     </div>
   </div>
@@ -267,8 +284,8 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   <div class="wrap act-grid">
     <aside class="act-rail"><p class="act-num">01</p><p class="act-kicker">Installed capacity</p></aside>
     <div class="act-body">
-      <h2>Half of global offshore wind capacity is in China, and 84% was commissioned after 2015</h2>
-      <p class="act-lead">Offshore wind closed 2025 with 91.1 GW of installed capacity, against 14.4 GW in 2016. That is a fleet which multiplied 6.3 times in nine years while the electricity it produces fell by 62.5% in price, and almost none of that growth is spread evenly across the world. More than four fifths of it was commissioned after 2015, so the fleet is younger than its first repowering cycle.</p>
+      <h2>58% of global offshore wind capacity is in China, and 84% was commissioned after 2015</h2>
+      <p class="act-lead">Offshore wind closed 2025 with 91.1 GW of installed capacity, against 14.4 GW in 2016. That is a fleet which multiplied 6.3 times in nine years while the electricity it produces fell by 62.5% in price, and almost none of that growth is spread evenly across the world. 84% of it was commissioned after 2015, so the fleet is younger than its first repowering cycle.</p>
       <p>In 2025 Asia held 52.6 GW and Europe 38.3 GW, which left North America with 0.2 GW and every other region with a rounding error. China alone accounts for 47.4 GW, 52% of the world total, followed by the United Kingdom at 16.7 GW and Germany at 9.7 GW. The ten largest markets hold 94% of the fleet between them, and every other country in the dataset shares the rest.</p>
       <p>Concentration at that depth does more than describe a scoreboard: it places the nacelle assembly lines, the blade moulds, the installation vessels and the underwriting experience in one market at a time. The global cost curve of offshore wind is now set by Chinese auction volumes and European supply contracts, and both can move for reasons that have nothing to do with the wind.</p>
 
@@ -294,7 +311,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
         <p class="fig-title">Installed capacity increased from 14.4 GW in 2016 to 91.1 GW in 2025, a 6.3-fold increase over nine years.</p>
         <p class="fig-unit">Cumulative installed offshore wind capacity (GW), world, 2016 to 2025.</p>
         <div id="fig1" class="plot"></div>
-        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026b), Renewable energy statistics 2026, installed capacity by country and technology.</p>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA. (2026b). Renewable energy statistics 2026, installed capacity by country and technology.</p>
       </figure>
 
       <p>Generation has followed capacity with a lag of about a year, reaching 203.5 TWh in 2024, 8.4% above 2023 and the latest year in the series. A fleet that size produced about a fifth of what the world's solar panels produced in the same period, which is the measure of how much building remains. China's share of the electricity is smaller than its share of the capacity, at 39%, because its newer farms ran at lower capacity factors than the North Sea fleet.</p>
@@ -306,17 +323,17 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   <div class="wrap act-grid">
     <aside class="act-rail"><p class="act-num">02</p><p class="act-kicker">Build rate</p></aside>
     <div class="act-body">
-      <h2>The 2030 pathway needs 81 GW a year against a record of 19.9 GW, and contracts are fixed two to five years before each auction</h2>
+      <h2>The 2030 pathway needs 81 GW a year against a record of 19.9 GW, and contracts are fixed 2 to 5 years before each auction</h2>
       <p class="act-lead">At the end of 2025 the world had built 18.4% of the 2030 pathway used by IRENA and the COP31 Presidency. The remaining 403 GW has to arrive in five years, which sets a requirement of 81 GW a year and puts the question where it belongs, on the annual rate. Held at the 2025 pace the world reaches about 133 GW by 2030, a quarter of the pathway.</p>
-      <p>The industry added 8.4 GW in 2025. Its best year delivered 19.9 GW in 2021 and no year since has passed 12 GW, so the gap to the pathway runs at 9.6 times the 2025 figure and four times the best year on record. A requirement of that shape is a manufacturing number before it reaches a construction site, because 81 GW a year sets the count of nacelle lines, blade moulds, monopile rolling capacity and heavy installation vessels the market has to carry.</p>
-      <p>None of those can be ordered at short notice, since a turbine factory is a five-year decision and an installation vessel a seven-year one, with a port upgrade somewhere between the two. Capacity built at 8 GW a year keeps the fleet growing for a decade and still misses 2030 by a wide margin.</p>
+      <p>The industry added 8.4 GW in 2025. Its best year delivered 19.9 GW in 2021 and no year since has passed 12 GW, so the gap to the pathway runs at 9.6 times the 2025 figure and 4x the best year on record. A requirement of that shape is a manufacturing number before it reaches a construction site, because 81 GW a year sets the count of nacelle lines, blade moulds, monopile rolling capacity and heavy installation vessels the market has to carry.</p>
+      <p>None of those can be ordered at short notice, since a turbine factory is a 5-year decision and an installation vessel a 7-year one, with a port upgrade somewhere between the two. Capacity built at 8 GW a year keeps the fleet growing for a decade and still misses 2030 by a wide margin.</p>
 
       <figure class="act-figure">
         <div class="fig-no">Figure 2</div>
         <p class="fig-title">Annual additions reached a peak of 19.9 GW in 2021; the 2030 pathway requires 81 GW a year from 2026.</p>
         <p class="fig-unit">Offshore wind capacity added per year (GW), 2025 actual against the 2026 to 2030 requirement, annual basis.</p>
         <div id="fig2" class="plot"></div>
-        <p class="fig-source"><span class="src-tag">Source</span>IRENA, COP31 Presidency and GRA (2026), Delivering on the UAE Consensus. The requirement is the annual average implied by the 494 GW pathway from the 2025 starting point.</p>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA and GRA. (2026). Delivering on the UAE Consensus. The requirement is the annual average implied by the 494 GW pathway from the 2025 starting point.</p>
       </figure>
 
       <p>The pathway does not fail at the end of the period, because a target missed in 2030 was already missed in the orders placed in 2025 and 2026. Steel, vessels and grid capacity are booked years ahead, so the annual rate in the next two years fixes the outcome of the decade.</p>
@@ -328,7 +345,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   <div class="wrap act-grid">
     <aside class="act-rail"><p class="act-num">03</p><p class="act-kicker">Technical potential</p></aside>
     <div class="act-body">
-      <h2>Floating platforms hold 71% of the technical potential, against 29% for fixed-bottom sites, and four countries hold half of it</h2>
+      <h2>Floating platforms hold 71% of the technical potential, against 29% for fixed-bottom sites, and 4 countries hold 51% of it</h2>
       <p class="act-lead">Technical potential, the capacity that could be built with today's machines before any economic or grid constraint, is 71,483 GW. That is 785 times what is installed, and 71% of it needs floating platforms because the water is deeper than 50 m. The figure also moves with the machine, since every gain in turbine size redraws the boundary of what counts as buildable.</p>
       <p>Across regions the spread is wide: Europe and Central Asia hold 25,646 GW, North America 18,041 GW and East Asia and the Pacific 15,114 GW. Latin America and the Caribbean hold 7,762 GW, Sub-Saharan Africa 2,835 GW, the Middle East and North Africa 1,799 GW, and South Asia 286 GW. Small island states alone hold 1,193 GW, which is more than thirteen times the entire installed fleet.</p>
       <p>Where the resource is abundant and the grid is weak, potential describes what transmission could one day reach. A country can hold a tenth of the world's floating resource and still build nothing, because the first 500 MW carries the whole cost of the connection. The binding questions become who pays for the offshore substation, who holds the seabed lease and which market takes the first 500 MW that carries the cost of the connection.</p>
@@ -338,7 +355,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
         <p class="fig-title">Technical potential amounts to 71,483 GW, 785 times installed capacity, of which 71% requires floating platforms.</p>
         <p class="fig-unit">Technical potential by country and area (GW), top 50, fixed and floating combined; 71% of the total needs floating platforms.</p>
         <div id="fig3" class="plot map"></div>
-        <p class="fig-source"><span class="src-tag">Source</span>ESMAP (2021), Offshore wind technical potential, fixed resource to 50 m water depth and floating resource from 50 m to 1,000 m.</p>
+        <p class="fig-source"><span class="src-tag">Source</span>ESMAP. (2021). Offshore wind technical potential, fixed resource to 50 m water depth and floating resource from 50 m to 1,000 m.</p>
       </figure>
     </div>
   </div>
@@ -350,10 +367,10 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   <div class="wrap act-grid">
     <aside class="act-rail"><p class="act-num">04</p><p class="act-kicker">Levelised cost</p></aside>
     <div class="act-body">
-      <h2>Levelised cost fell 62.5% since 2010, and finance now outweighs equipment cost sevenfold</h2>
+      <h2>Levelised cost fell 62.5% since 2010, and finance now outweighs equipment cost 7x</h2>
       <p class="act-lead">The global average levelised cost of offshore wind fell from 20.8 US cents per kWh in 2010 to 7.8 cents in 2025, a decline of 62.5%. Total installed cost fell 48.2% over the same period and the average capacity factor of new projects rose from 37.9% to 41.2%, which together leave the machine doing what the industry promised. Part of that came with scale, because a 10.3 MW machine needs fewer foundations, cables and service visits per megawatt than a 3.1 MW one.</p>
-      <p>At those numbers the cost of capital sets the price, and the arithmetic shows how far. On today's installed cost and a 25-year life, the German assumption of 3.4% produces a levelised cost of 7.7 cents, and the Vietnamese assumption of 9.2% produces 11.2 cents. The financing spread is therefore worth 3.6 cents on every kilowatt-hour, about seven times the value of a 10% cut in installed cost.</p>
-      <p>In 2025 fixed operating cost sat at USD 100 per kW a year; Denmark carried the highest of the markets surveyed, and operating cost is the part of the bill a government cannot refinance. That ratio explains why the sector's cost story has stalled in markets where interest rates rose and why it continues where the state carries part of the risk. It also sets the scale of the investment requirement, because offshore wind drew USD 19 billion in 2025 against the USD 270 billion a year that the 2030 pathway implies, a multiple of fourteen. The longer 2026 to 2035 outlook in the same series puts the annual need at USD 221 billion, so the two vintages disagree by about a fifth and both are far above what the sector raises today. Measured against 2025, offshore wind investment has to rise eleven times over the next decade, while solar needs 1.3 times, which makes offshore the hardest technology in the portfolio to finance at scale.</p>
+      <p>At those numbers the cost of capital sets the price, and the arithmetic shows how far. On today's installed cost and a 25-year life, the German assumption of 3.4% produces a levelised cost of 7.7 cents, and the Vietnamese assumption of 9.2% produces 11.2 cents. The financing spread is therefore worth 3.6 cents on every kilowatt-hour, about 7x the value of a 10% cut in installed cost.</p>
+      <p>In 2025 fixed operating cost sat at USD 100 per kW a year; Denmark carried the highest of the markets surveyed, and operating cost is the part of the bill a government cannot refinance. That ratio explains why the sector's cost story has stalled in markets where interest rates rose and why it continues where the state carries part of the risk. It also sets the scale of the investment requirement, because offshore wind drew USD 19 billion in 2025 against the USD 270 billion a year that the 2030 pathway implies, a multiple of 14. The longer 2026 to 2035 outlook in the same series puts the annual need at USD 221 billion, so the two vintages disagree by about a fifth and both are far above what the sector raises today. Measured against 2025, offshore wind investment has to rise 11x over the next decade, while solar needs 1.3 times, which makes offshore the hardest technology in the portfolio to finance at scale.</p>
       <p>The mechanism showed up in the auctions first. Unallocated capacity reached a record in 2022, with about 85% of the capacity on offer awarded against 90 to 95% in the two years before, and Europe accounted for 14 of the 20 GW left unallocated that year. Twelve gigawatts of offshore wind in the United Kingdom and the United States went into delay or cancellation, Ørsted wrote off USD 4 billion against its American projects, and a British offshore auction in 2023 drew no bids at all. What failed was the contract, since a fixed strike price set before the rate rise left the developer carrying a cost the auction had already fixed.</p>
 
       <div class="tablewrap"><table>
@@ -376,7 +393,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
         <p class="fig-title">The global weighted average levelised cost declined from 20.8 to 7.8 US cents per kWh between 2010 and 2025.</p>
         <p class="fig-unit">Levelised cost of electricity (USD/kWh, 2025 money), global weighted average, 2010 and 2025.</p>
         <div id="fig4" class="plot"></div>
-        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c), Renewable power generation costs in 2025, project-level dataset weighted by capacity.</p>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA. (2026c). Renewable power generation costs in 2025, project-level dataset weighted by capacity.</p>
       </figure>
 
       <figure class="act-figure">
@@ -387,13 +404,6 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
         <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c). The sensitivity uses USD 2,931/kW installed cost, USD 100/kW-year fixed O&amp;M, 41% capacity factor and 25 years: 3.4% gives 7.7 cents, 9.2% gives 11.2 cents. Auction outcomes: IEA (2023), Financial headwinds for renewables investors, 8 December 2023.</p>
       </figure>
 
-      <figure class="act-figure">
-        <div class="fig-no">Figure 6</div>
-        <p class="fig-title">Offshore wind investment must rise elevenfold by 2035; solar needs 1.3.</p>
-        <p class="fig-unit">Multiple of 2025 annual investment required, average over 2026 to 2035, 1.5 °C Scenario.</p>
-        <div id="fig6" class="plot"></div>
-        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026), World Energy Transitions Outlook 2026, 1.5 °C Scenario: offshore wind USD 221 billion a year, onshore wind USD 360 billion, solar PV USD 527 billion.</p>
-      </figure>
     </div>
   </div>
 </section>
@@ -403,7 +413,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
     <aside class="act-rail"><p class="act-num">05</p><p class="act-kicker">Performance</p></aside>
     <div class="act-body">
       <h2>Turbine capacity grew from 3.1 MW to 10.3 MW, and new projects run at a 41.2% capacity factor against 34.9% at the fleet's median</h2>
-      <p class="act-lead">New offshore projects ran at a 41.2% capacity factor in 2025, with the middle half of the fleet between 34.9% and 48.6%. That is roughly double the output of a good onshore site for the same megawatt of capacity, and several times the yield of solar in a temperate market. The band matters as much as the average, since a project at 35% needs a different contract from one at 49%.</p>
+      <p class="act-lead">New offshore projects ran at a 41.2% capacity factor in 2025, with the middle 50% of the fleet between 34.9% and 48.6%. That is roughly double the output of a good onshore site for the same megawatt of capacity, and several times the yield of solar in a temperate market. The band matters as much as the average, since a project at 35% needs a different contract from one at 49%.</p>
       <p>Shape matters as much as level: sea wind strengthens in winter and holds through the night, when solar output is absent and demand in heating markets is highest. A system adding offshore wind buys capacity that runs in the hours its solar fleet cannot serve, and that changes the amount of storage and backup the system needs to carry.</p>
       <p>The corollary is that a comparison of levelised costs between technologies understates the value of the offshore hour. A megawatt-hour delivered at 6 pm in January avoids a peaking plant, while a megawatt-hour delivered at noon in June competes with a solar farm, and offshore wind sells mostly into the first kind of hour.</p>
 
@@ -412,7 +422,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
         <p class="fig-title">New projects reached a 41.2% capacity factor in 2025, compared with 37.9% in 2010.</p>
         <p class="fig-unit">Capacity factor of newly commissioned offshore wind projects (%), weighted average with 5th and 95th percentile band, 2010 to 2025.</p>
         <div id="fig7" class="plot"></div>
-        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c), Renewable power generation costs in 2025, project-level dataset weighted by capacity.</p>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA. (2026c). Renewable power generation costs in 2025, project-level dataset weighted by capacity.</p>
       </figure>
     </div>
   </div>
@@ -434,7 +444,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
         <p class="fig-title">The average turbine capacity increased from 3.1 MW to 10.3 MW between 2010 and 2025.</p>
         <p class="fig-unit">Average offshore turbine capacity (MW) with 5th and 95th percentile band, 2010 to 2025.</p>
         <div id="fig8" class="plot"></div>
-        <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c), Renewable power generation costs in 2025, commissioned projects weighted by capacity.</p>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA. (2026c). Renewable power generation costs in 2025, commissioned projects weighted by capacity.</p>
       </figure>
     </div>
   </div>
@@ -445,12 +455,20 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
     <aside class="act-rail"><p class="act-num">07</p><p class="act-kicker">Delivery</p></aside>
     <div class="act-body">
       
-      <p class="act-lead">Eighty-one gigawatts a year is a manufacturing number, a port number and a financing number. The manufacturing number is set by factory orders placed two to five years before the steel arrives, the port number by dredging and quay strength, and the financing number by contracts, guarantees and the cost of capital. Each of the three is fixed years before the auction that awards the contract.</p>
+      <p class="act-lead">Eighty-one gigawatts a year is a manufacturing number, a port number and a financing number. The manufacturing number is set by factory orders placed 2 to 5 years before the steel arrives, the port number by dredging and quay strength, and the financing number by contracts, guarantees and the cost of capital. Each of the three is fixed years before the auction that awards the contract.</p>
       <p>Two of the three are public works and the third is policy; countries that line them up buy capacity at the low end of today's range, and countries that leave them to separate ministries pay the spread. Auction design carries the same lesson, since the contracts that held through the rate rise shared risk across pre-development, construction and operation. That spread is 3.6 cents on every kilowatt-hour for 25 years, and it is larger than anything the industry can negotiate off the price of a turbine.</p>
-      <p>The resource is abundant, the technology is proven, and the cost has fallen by two thirds since 2010. What remains is the rate, and a rate is a decision taken in a ministry, a port authority and a bank within the same two years.</p>
+      <p>The resource is abundant, the technology is proven, and the cost has fallen by 62.5% since 2010. What remains is the rate, and a rate is a decision taken in a ministry, a port authority and a bank within the same two years.</p>
     </div>
   </div>
-</section>
+
+      <figure class="act-figure">
+        <div class="fig-no">Figure 6</div>
+        <p class="fig-title">Offshore wind investment must rise 11x by 2035; solar needs 1.3x.</p>
+        <p class="fig-unit">Multiple of 2025 annual investment required, average over 2026 to 2035, 1.5 °C Scenario.</p>
+        <div id="fig6" class="plot"></div>
+        <p class="fig-source"><span class="src-tag">Source</span>IRENA. (2026). World Energy Transitions Outlook 2026, 1.5 °C Scenario: offshore wind USD 221 billion a year, onshore wind USD 360 billion, solar PV USD 527 billion.</p>
+      </figure>
+    </section>
 
 </main>
 
@@ -469,15 +487,46 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   </div>
 </section>
 
-<footer class="site-foot"><div class="wrap foot-in">
-  <a class="foot-brand" href="#top">
-    <span class="brand__mark brand__mark--foot" aria-hidden="true"><img src="vendor/brand/mark.svg" alt=""></span>
-    <span class="foot-brand__text"><b>Offshore wind to 2030</b><span>Capacity, cost and the build rate, 2025 data</span></span>
-  </a>
-  <a class="foot-cta" href="index.html">Open the dashboard
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>
-  </a>
-</div></footer>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h4>Reference</h4>
+        <p>Cite this page as:<br>IRENA Innovation and Technology Centre. (2026). <i>Offshore wind to 2030: 10x the 2025 build rate</i>. <a href="https://electrifysimon.github.io/osw-dashboard/longread.html">electrifysimon.github.io/osw-dashboard/longread.html</a></p>
+      </div>
+      <div class="foot-col">
+        <h4>Source</h4>
+        <ul>
+          <li><a href="https://www.irena.org/Publications/2026/Jul/Renewable-energy-statistics-2026">IRENA (2026), Renewable energy statistics</a></li>
+          <li><a href="https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025">IRENA (2026), Renewable power generation costs</a></li>
+          <li><a href="https://datacatalog.worldbank.org/search/dataset/0037787/global-offshore-wind-technical-potential">ESMAP (2021), Global offshore wind technical potential</a></li>
+          <li><a href="https://www.irena.org/Publications/2023/Nov/IRENA-EPO-Offshore-wind-energy-Patent-Insight">IRENA and EPO (2023), Offshore wind patent insight</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Pathways</h4>
+        <ul>
+          <li><a href="https://www.irena.org/Publications/2026/Sep/UAE-Consensus-2030-tripling-renewables-doubling-efficiency">Delivering on the UAE Consensus (2026)</a></li>
+          <li><a href="https://www.irena.org/Publications/2026/Oct/World-Energy-Transitions-Outlook-2026">World Energy Transitions Outlook 2026</a></li>
+          <li><a href="index.html">All 26 dashboard panels</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Machine-readable</h4>
+        <p>Every figure on this page is served from one file.</p>
+        <ul>
+          <li><a href="data.json" download>data.json, all series</a></li>
+          <li><a href="data.json" download>JSON-LD dataset descriptor</a></li>
+        </ul>
+        <p class="foot-note">Values in SI units, years as integers, missing cells null.</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <a class="foot-brand" href="#top"><span class="brand__mark brand__mark--foot" aria-hidden="true"><img src="vendor/brand/mark.svg" alt=""></span><span class="foot-brand__text"><b>Offshore wind to 2030</b><span>Capacity, cost and the build rate, 2025 data</span></span></a>
+      <a class="foot-cta" href="index.html">Open the dashboard <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+    </div>
+  </div>
+</footer>
 
 <script>window.__DATA__ = {{DATA}};</script>
 <script src="assets/longread.js"></script>

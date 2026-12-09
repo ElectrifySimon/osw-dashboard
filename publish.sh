@@ -14,6 +14,7 @@ mkdir -p gated
 cp build/index.html gated/index.html
 cp build/longread.html gated/longread.html
 rsync -a vendor gated/
+cp data/osw.json gated/data.json
 rsync -a assets gated/
 mkdir -p gated/data
 cp data/land.svg gated/data/

@@ -44,12 +44,30 @@
   }, extra);
 
   const charts = [];
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const c = e.target.__chart, fn = e.target.__fn;
+      if (!c || !fn || e.target.__played) return;
+      e.target.__played = true;
+      const opt = fn();
+      opt.animation = true;
+      opt.animationDuration = 700;
+      opt.animationEasing = 'cubicOut';
+      c.setOption(opt, true);
+    });
+  }, { threshold: 0.25 }) : null;
+
   function mount(id, fn) {
     const el = document.getElementById(id);
     if (!el) return null;
     const c = echarts.init(el, null, { renderer: 'canvas' });
-    c.setOption(fn());
+    const quiet = fn();
+    quiet.animation = false;
+    c.setOption(quiet);
     charts.push(c);
+    el.__chart = c; el.__fn = fn;
+    if (io) io.observe(el);
     return c;
   }
 
@@ -57,7 +75,7 @@
     const o = base({ bottom: 6 });
     o.tooltip.valueFormatter = v => v + ' GW';
     o.xAxis = cat(S.capacity.map(r => r[0]), { boundaryGap: false });
-    o.yAxis = val({ name: 'GW', nameTextStyle: { color: C.muted, fontSize: 10 }, nameGap: 16 });
+    o.yAxis = val({ name: 'GW', nameLocation: 'middle', nameRotate: 90, nameGap: 44, nameTextStyle: { color: C.muted, fontSize: 10.5 } });
     o.series = [{
       type: 'line', data: S.capacity.map(r => r[1]), smooth: 0.18,
       lineStyle: { width: 2.6, color: C.blue }, itemStyle: { color: C.blue },
@@ -83,7 +101,7 @@
     o.xAxis = cat(narrow ? ['2025', '2026 to 2030,\neach year'] : ['2025 added', '2026 to 2030,\nrequired each year'], {
       axisLabel: { color: C.muted, fontSize: narrow ? 11 : 12, interval: 0, fontFamily: FONT, lineHeight: 15 },
     });
-    o.yAxis = val({ name: 'GW a year', nameTextStyle: { color: C.muted, fontSize: 10 }, nameGap: 16 });
+    o.yAxis = val({ name: 'GW a year', nameLocation: 'middle', nameRotate: 90, nameGap: 44, nameTextStyle: { color: C.muted, fontSize: 10.5 } });
     o.series = [{
       type: 'bar', barWidth: '40%',
       data: [
