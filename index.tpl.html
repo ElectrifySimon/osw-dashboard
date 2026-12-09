@@ -215,6 +215,9 @@ h1{
 .card .hd{margin:0 0 2px}
 .card h3{font-size:15.5px;line-height:1.32;letter-spacing:-.005em}
 .card .unit{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
+.divider{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin:18px 0 6px}
+.divider::after{content:'';flex:1;height:1px;background:currentColor;opacity:.35}
+.divider span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.8;white-space:nowrap}
 .plot{width:100%;flex:1 1 auto;min-height:0}
 .card .src{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px;line-height:1.45}
 .card .src b{font-weight:600;color:var(--ink);letter-spacing:.02em}

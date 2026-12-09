@@ -214,8 +214,6 @@
     /* technology */
     { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: "Annual capacity additions, 2010 to 2025", unit: "GW/year", src: 'IRENA (2026b)', draw: 'additions' },
     { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: "Average turbine capacity, 2010 to 2025", unit: "MW · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'turbine' },
-    { tab: 'technology', id: 'cf', span: 'half', h: 'h300', title: "Capacity factor of operating offshore wind, 2010 to 2025", unit: "% · capacity-weighted mean · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'cf' },
-    { tab: 'technology', id: 'depthbands', span: 'half', h: 'h300', title: "Water depth of the operating fleet against the 2026 pipeline", unit: "phases · 100 MW and above · 25 m bands", src: 'ETOPO1 relief sampled at each project coordinate; Global Wind Power Tracker, February 2026; 80 phases reading deeper than 300 m excluded as coordinate or bathymetry errors', draw: 'depthbands' },
     { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: "Average offshore wind farm capacity", unit: "MW · mean per project", src: 'IRENA (2026c)', draw: 'size' },
     { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: "Patent families by technology component", unit: "families · international", src: 'IRENA (2026a)', draw: 'patents' },
     { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: "Installed capacity and share by country, 2025", unit: "GW and % of world total", src: 'IRENA (2026b)', draw: 'top10' },
@@ -231,10 +229,14 @@
     { tab: 'costs', id: 'invest', span: 'third', h: 'h300', title: "Annual offshore wind investment", unit: "USD billion/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'invest' },
     { tab: 'costs', id: 'wacc', span: 'third', h: 'h300', title: "Financing rate by market, 2025", unit: "% · real · after tax", src: 'IRENA (2026c)', draw: 'wacc' },
     /* new */
+    { tab: 'new', kind: 'divider', id: 'div-econ', label: 'Economics' },
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "Strike price and capacity awarded at each UK CfD round, 2015 to 2026", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
+    { tab: 'new', kind: 'divider', id: 'div-tech', label: 'Technology' },
     { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · capacity in MW · 100 MW and above", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026; depths above 200 m not plotted', draw: 'depth' },
     { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · capacity in MW · 100 MW and above", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026; distances above 200 km not plotted', draw: 'dist' },
+    { tab: 'new', id: 'cf-fleet', span: 'half', h: 'h300', title: "Capacity factor of operating offshore wind, 2010 to 2025", unit: "% · capacity-weighted mean · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'cf-fleet' },
+        { tab: 'new', id: 'depthbands', span: 'half', h: 'h300', title: "Water depth of the operating fleet against the 2026 pipeline", unit: "phases · 100 MW and above · 25 m bands", src: 'ETOPO1 relief sampled at each project coordinate; Global Wind Power Tracker, February 2026; 80 phases reading deeper than 300 m excluded as coordinate or bathymetry errors', draw: 'depthbands' },
     { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
@@ -882,7 +884,7 @@
   });
 
 
-  reg('cf', () => {
+  reg('cf-fleet', () => {
     const t = tokens(); const p = PALETTE();
     const cats = S.cf_trend.map(r => r[0]);
     return Object.assign(base(t, { top: 46, bottom: 26 }), {
@@ -1264,6 +1266,13 @@
   }
 
   function makeCard(p) {
+    if (p.kind === 'divider') {
+      const d = document.createElement('div');
+      d.className = 'divider';
+      d.id = 'card-' + p.id;
+      d.innerHTML = `<span>${esc(p.label)}</span>`;
+      return d;
+    }
     const el = document.createElement('article');
     el.className = 'card ' + p.span + ' ' + (p.h || 'h300');
     el.id = 'card-' + p.id;
