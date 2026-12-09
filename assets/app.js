@@ -151,6 +151,7 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
 
     /* resource */
+    { tab: 'resource', id: 'map2', span: 'full', h: 'h460', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
     { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
@@ -333,7 +334,7 @@
   /* map: choropleth, four indicators */
   reg('map', () => null);
   let WORLD_READY = false;
-  let MAP_METRIC = 'potential';
+  const MAPS = { map: { metric: 'potential', view: '2d' }, map2: { metric: 'share', view: '2d' } };
   const NAME_FIX = {
     'Russian Federation': 'Russia', 'United States': 'United States', 'Republic of Korea': 'Korea',
     'Democratic People\'s Republic of Korea': 'Dem. Rep. Korea', 'Viet Nam': 'Vietnam',
@@ -361,6 +362,12 @@
     } catch (e) { return false; }
   }
 
+  function floatingShare() {
+    let f = 0, t = 0;
+    (S.potential_table || []).forEach(r => { const fx = r[2] || 0, fl = r[3] || 0; f += fl; t += fx + fl; });
+    return t ? (f / t) * 100 : 71;
+  }
+
   function capacityByCountry() {
     const out = {};
     (S.top10 || []).forEach(r => { if (typeof r[2] === 'number') out[r[0]] = r[2]; });
@@ -379,9 +386,12 @@
     return RAMP[0];
   }
 
-  function drawMap() {
-    const host = document.getElementById('map');
+  function drawMap(hostId) {
+    hostId = hostId || 'map';
+    const host = document.getElementById(hostId);
     if (!host) return;
+    if (!MAPS[hostId]) MAPS[hostId] = { metric: 'potential', view: '2d' };
+    const ST = MAPS[hostId];
     const t = tokens();
     if (!WORLD_READY) {
       host.innerHTML = '<div class="map-load">Loading map data</div>';
@@ -393,7 +403,7 @@
       const fixed = r[2] || 0, floating = r[3] || 0;
       return { name: NAME_FIX[r[0]] || r[0], raw: r[0], fixed, floating, total: fixed + floating, cap: cap[r[0]] || 0 };
     });
-    const m = MAP_METRIC;
+    const m = ST.metric;
     const pick = r => m === 'capacity' ? r.cap : m === 'floating' ? r.floating : m === 'share' ? (r.total ? (r.floating / r.total) * 100 : 0) : r.total;
     const data = rows.map(r => {
       const v = +pick(r).toFixed(1);
@@ -402,14 +412,54 @@
     const max = Math.max(1, ...data.map(d => d.value));
 
     host.innerHTML = `<div class="mapbar">
-        <label class="maplab" for="mapmetric">Metric</label>
-        <select id="mapmetric" class="mapsel">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
-      </div>
+        <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
+              </div>
       <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>
-      <div id="mapcanvas" class="mapcanvas"></div>`;
-    const el = document.getElementById('mapcanvas');
+      <div id="mapcanvas-${hostId}" class="mapcanvas"></div>`;
+    const el = document.getElementById('mapcanvas-' + hostId);
     const chart = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: 'canvas' });
-    chart.setOption({
+    chart.clear();
+    if (ST.view === '3d') {
+      chart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item', confine: true, formatter: q => `<b>${q.name}</b><br/>${fmt(q.value || 0)} ${MAPVIEW[m].unit}` },
+        series: [{
+          type: 'map3D', map: 'osw-world', name: MAPVIEW[m].short,
+          regionHeight: 0.55, boxHeight: 1.4, shading: 'realistic',
+          itemStyle: { color: '#cfdae3', borderWidth: 0.5, borderColor: '#9fb2c1', opacity: 1 },
+          emphasis: { itemStyle: { color: t.accent }, label: { show: false } },
+          light: { main: { intensity: 1.35, shadow: true, alpha: 42, beta: 25 }, ambient: { intensity: 0.75 } },
+          viewControl: { alpha: 38, beta: 4, distance: 108, rotateSensitivity: 2, zoomSensitivity: 1.2 },
+          regions: data.filter(d => d.value > 0).map(d => ({ name: d.name, itemStyle: { color: binColor(d.value, m) }, height: 0.35 + 0.65 * Math.min(1, d.value / max) })),
+        }],
+        animationDuration: 600,
+      }, true);
+    } else if (ST.view === 'globe') {
+      const pts = rows.filter(r => pick(r) > 0).map(r => [r.lon !== undefined ? r.lon : 0, r.lat !== undefined ? r.lat : 0]);
+      const ptsData = (S.resource_map || []).filter(r => typeof r[4] === 'number' && typeof r[5] === 'number').map(r => {
+        const fx = r[2] || 0, fl = r[3] || 0, tot = fx + fl;
+        const capv = cap[r[0]] || 0;
+        const v = m === 'capacity' ? capv : m === 'floating' ? fl : m === 'share' ? (tot ? (fl / tot) * 100 : 0) : tot;
+        return { value: [r[5], r[4], Math.max(0.06, Math.log10(v + 1) / 2)], v, name: r[0] };
+      }).filter(d => d.v > 0);
+      chart.setOption({
+        backgroundColor: 'transparent',
+        globe: {
+          globeRadius: 66, shading: 'color', environment: 'auto',
+          itemStyle: { color: '#dfe7ee', opacity: 1 },
+          light: { main: { intensity: 1.3, shadow: false }, ambient: { intensity: 0.85 } },
+          viewControl: { autoRotate: true, autoRotateSpeed: 4, distance: 210, alpha: 16, beta: 6 },
+        },
+        series: [{
+          type: 'scatter3D', coordinateSystem: 'globe', blendMode: 'lighter',
+          symbolSize: d => 5 + (d[2] || 0) * 9,
+          itemStyle: { color: d => binColor(d.value[2] ? d.value[2] * 100 : 0, 'potential'), opacity: 0.9 },
+          data: ptsData,
+          label: { show: false },
+        }],
+      }, true);
+    } else {
+      chart.setOption({
       backgroundColor: '#f6f9fb',
       tooltip: {
         trigger: 'item', confine: true,
@@ -438,8 +488,10 @@
       }],
       animationDuration: 520,
     }, true);
-    const sel = document.getElementById('mapmetric');
-    if (sel) sel.addEventListener('change', e => { MAP_METRIC = e.target.value; drawMap(); });
+    }
+    const sel = document.getElementById('mapmetric-' + hostId);
+    if (sel) sel.addEventListener('change', e => { MAPS[hostId].metric = e.target.value; drawMap(hostId); });
+    host.querySelectorAll('.mapview').forEach(b => b.addEventListener('click', () => { MAPS[hostId].view = b.dataset.view; drawMap(hostId); }));
     const card = host.closest('.panel, .card, figure, article');
     const h = card && card.querySelector('h3');
     if (h) h.textContent = m === 'capacity' ? 'China holds 52% of the fleet; 8 markets hold 97%'
@@ -860,8 +912,8 @@
         if (card && !card.dataset.done) { renderTable(card, p); card.dataset.done = '1'; }
       } else if (p.kind === 'cards') {
         if (!el.dataset.done) { renderCards(el, p.cards); el.dataset.done = '1'; }
-      } else if (p.id === 'map') {
-        drawMap();
+      } else if (p.id === 'map' || p.id === 'map2') {
+        drawMap(p.id);
       } else if (buildById[p.id]) {
         mount(p.id, buildById[p.id]);
         requestAnimationFrame(() => { const c = charts.get(p.id); if (c) c.resize(); });

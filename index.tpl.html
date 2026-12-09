@@ -155,6 +155,10 @@ h1{
  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .mapsel:focus-visible{outline:2px solid #0073AB;outline-offset:2px}
+.mapviews{display:inline-flex;background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:8px;overflow:hidden}
+.mapview{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;padding:5px 9px;cursor:pointer}
+.mapview.on{background:#0073AB;color:#fff}
+.mapview:not(.on):hover{background:rgba(0,115,171,.09)}
 .mapfoot{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:10px;color:var(--muted);z-index:4;background:var(--surface,#fff);padding:5px 9px;border-radius:6px;opacity:.95;max-width:70%}
 .mapfoot .bin{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mapfoot .bin i{width:9px;height:9px;border-radius:2px;display:inline-block}
@@ -340,6 +344,7 @@ th[aria-sort="descending"]::after{content:" ↓"}
 
 <script>window.__DATA__ = {{DATA}};</script>
 <script src="vendor/echarts.min.js"></script>
+<script src="vendor/echarts-gl.min.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
