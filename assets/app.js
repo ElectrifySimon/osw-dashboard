@@ -367,6 +367,18 @@
     return out;
   }
 
+  const RAMP = ['#b9d3e4', '#83b3d1', '#4d98c0', '#2277a4', '#0073AB', '#063a52'];
+  function binsFor(m) {
+    if (m === 'share') return [[0,25,'0 to 25%'],[25,50,'25 to 50%'],[50,75,'50 to 75%'],[75,100,'75 to 100%'],[100,101,'Above 100%']];
+    if (m === 'capacity') return [[0,1,'Under 1 GW'],[1,5,'1 to 5 GW'],[5,10,'5 to 10 GW'],[10,20,'10 to 20 GW'],[20,1e9,'Over 20 GW']];
+    return [[0,100,'Under 100 GW'],[100,1000,'100 to 1,000 GW'],[1000,5000,'1,000 to 5,000 GW'],[5000,10000,'5,000 to 10,000 GW'],[10000,1e9,'Over 10,000 GW']];
+  }
+  function binColor(v, m) {
+    const b = binsFor(m);
+    for (let i = 0; i < b.length; i++) if (v >= b[i][0] && v < b[i][1]) return RAMP[i];
+    return RAMP[0];
+  }
+
   function drawMap() {
     const host = document.getElementById('map');
     if (!host) return;
@@ -383,19 +395,22 @@
     });
     const m = MAP_METRIC;
     const pick = r => m === 'capacity' ? r.cap : m === 'floating' ? r.floating : m === 'share' ? (r.total ? (r.floating / r.total) * 100 : 0) : r.total;
-    const data = rows.map(r => ({ name: r.name, value: +pick(r).toFixed(1), r }));
+    const data = rows.map(r => {
+      const v = +pick(r).toFixed(1);
+      return { name: r.name, value: v, r, itemStyle: { areaColor: v > 0 ? binColor(v, m) : '#eef2f5' } };
+    });
     const max = Math.max(1, ...data.map(d => d.value));
 
     host.innerHTML = `<div class="mapbar">
         <label class="maplab" for="mapmetric">Metric</label>
         <select id="mapmetric" class="mapsel">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
       </div>
-      <div class="mapfoot"><span>${esc(MAPVIEW[m].short)}</span><i class="ramp"></i><b>0</b><b>${MAPVIEW[m].unit === '%' ? '100%' : fmt(Math.round(max)) + ' GW'}</b></div>
+      <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>
       <div id="mapcanvas" class="mapcanvas"></div>`;
     const el = document.getElementById('mapcanvas');
     const chart = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: 'canvas' });
     chart.setOption({
-      backgroundColor: 'transparent',
+      backgroundColor: '#f6f9fb',
       tooltip: {
         trigger: 'item', confine: true,
         backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 },
@@ -415,8 +430,7 @@
         textStyle: { color: t.muted, fontSize: 10.5 }, inRange: { color: ['#dfe9f0', '#9dc4dc', '#4d97c0', '#0073AB', '#063a52'] },
       },
       series: [{
-        type: 'map', map: 'osw-world', roam: true, zoom: 0.95, center: [0, 0], nameProperty: 'name',
-        layoutCenter: ['50%', '52%'], layoutSize: '96%',
+        type: 'map', map: 'osw-world', roam: true, zoom: 1, nameProperty: 'name', boundingCoords: [[-180, 78], [180, -56]],
         itemStyle: { areaColor: hexa(t.line, .55), borderColor: t.surface, borderWidth: .5 },
         emphasis: { itemStyle: { areaColor: t.accent, borderColor: t.ink, borderWidth: .8 }, label: { show: false } },
         select: { disabled: true },
