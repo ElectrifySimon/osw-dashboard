@@ -40,3 +40,29 @@ Rebuilt on the house shell rather than adapted in place. The workbook stayed the
 - A CSV export beside the JSON one, for readers who want the country table in Excel.
 - The resource map shows the top 50 by potential. A choropleth over all 115 would need geometry; the bubble map avoids a 300 KB basemap for one panel.
 - Regional LCOE series start later than the global one. Worth checking whether the workbook holds the earlier years.
+
+## v1.1, 9 December 2026
+
+Added the long read: `longread.html`, eight sections, six figures, 1,630 words of prose.
+
+**The argument.** The pathway sets 494 GW; the build rate decides whether it arrives. Sections run from the fleet and its concentration, through the 81 GW a year requirement, the resource, the cost of capital, the hours the machines run, the logistics of a 10 MW nacelle, six objections, and the three numbers that set the decade.
+
+**What it adds to the build**
+
+- `data/land.svg`, a single projected path from a 177-feature country outline, 48 KB, drawn at 7.5% ink so the bubbles carry the colour.
+- A second Staticrypt pass in `publish.sh`, so the two pages share one passphrase and one template.
+- A `Long read` link in the dashboard masthead, and a back link on the article.
+
+**Prose gate**
+
+Measured with the pipeline scripts on the prose only, figures and headings stripped: 1,637 words, 73 sentences, mean 22.4, p90 34, longest 39, fragments 8.2%, colons and semicolons 2.4 per 1,000. Overlap check 0 runs of six shared words. Two rewrite rounds were needed to reach the band: the first draft ran at a mean of 19.2 with a 42-word maximum, fixed by merging fourteen pairs and splitting three long sentences.
+
+**Figure QA**
+
+Vision review drove three rounds on the map. First pass: unlabelled bubble cloud, no scale key, no landmass, 3/10. Second: land plus labels plus key, but the key collided with the source line and the colour ramp was invisible at that size, 5/10. Third: single hue, area and shade both scale with potential, nine labels with a collision filter, key separated, 7/10. The claim moved to what the map actually shows: four countries hold half the potential.
+
+**Open**
+
+- The article is 1,630 words against the 2,000 the section plan assumed, because the merge pass compressed the short sentences rather than adding new material.
+- Only nine of the top 50 bubbles are labelled. A leader-line pass would allow more without crowding Europe.
+- The long read and the dashboard duplicate the figure pipeline. One shared chart module would halve the code.

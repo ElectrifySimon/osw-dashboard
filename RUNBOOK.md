@@ -11,6 +11,8 @@ Passphrase: `osw` (Staticrypt, no remember-me).
 2. `bash publish.sh`
 3. `git add -A && git commit -m "data: <what changed>" && git push origin main`
 
+`publish.sh` now gates two pages, `index.html` and `longread.html`, and ships `data/land.svg` beside them. Figures quoted in the long read are typed into the prose, so a data change that moves one of them needs a matching edit in `longread.tpl.html`. The derived block prints every value the prose uses.
+
 `publish.sh` runs `scripts/build_data.py`, then `build.py`, then Staticrypt. Publishing before staging matters: the script rewrites `index.html`, so `git add -A` first would commit the old ciphertext.
 
 ## What the generator expects
@@ -45,6 +47,8 @@ Pass conditions from the last run: canon audit first card 338px (limit 340), tab
 | Ten region chips overflowed a narrow card | The overview table was wired to the potential table | Give the overview its own summary renderer |
 | Charts blank after a theme switch | Instances hold their own colour constants | Rebuild every instance on the `osw-theme` event |
 | Passphrase page opened in dark mode | The gate template shipped `data-theme="dark"` | Default the template to light, dark as an override |
+| Long read map lost its landmass and its key | The local server served `build/`, so `data/land.svg` resolved to a path that did not exist | Stage `data/` into `build/` and into `gated/`, and confirm the fetch in a probe |
+| Map key sat on top of the source line | The map div had a fixed height, so the key overflowed into the caption | Set the map container to `height:auto` and check key bottom against source top |
 
 ## Known limits
 
