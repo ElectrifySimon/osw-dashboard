@@ -83,6 +83,14 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
   font-weight:650;margin:0 0 14px}
 .about .act-body .about-note{font-size:15px;line-height:1.6;color:var(--muted);margin:26px 0 0;max-width:68ch}
 .act+.act{border-top:1px solid var(--line)}
+.part{max-width:var(--wrap);margin:0 auto;padding:0 0 4px}
+.part-in{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--line);padding:30px 0 0}
+.part-no{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-deep);font-weight:700}
+.part-name{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.part-line{flex:1;height:1px;background:var(--line);margin-left:6px}
+.answer{margin:0;padding-left:20px;display:grid;gap:12px}
+.answer li{color:var(--ink-2);font-size:17.5px;line-height:1.55}
+.answer b{color:var(--ink);font-weight:650}
 .act-grid{display:grid;grid-template-columns:132px minmax(0,72ch);gap:54px;justify-content:start}
 .act-rail{position:sticky;top:88px;align-self:start}
 .act-num{font-size:44px;font-weight:750;letter-spacing:-.03em;color:#cbd5e1;line-height:1;margin:0 0 8px}
@@ -242,6 +250,19 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   </div>
 </section>
 
+  <div class="wrap act-grid">
+    <aside class="act-rail"><p class="act-num">00</p><p class="act-kicker">The answer</p></aside>
+    <div class="act-body">
+      <p class="act-lead">Offshore wind cannot reach the 2030 pathway on its current trajectory. Three things have to move together.</p>
+      <ol class="answer">
+        <li><b>The build rate rises tenfold.</b> The world added 8.4 GW in 2025 and needs 81 GW a year for five years, against a best year of 19.9 GW.</li>
+        <li><b>The cost of capital falls.</b> A 5.8 percentage point spread between markets is worth 3.55 US cents per kWh, seven times what a tenth off equipment is worth.</li>
+        <li><b>Factories, ports and contracts are fixed before auctions.</b> Investment has to rise elevenfold, against 1.3 for solar, and the 2022 to 2023 auctions showed what happens when contracts are set before the rate.</li>
+      </ol>
+    </div>
+  </div>
+<div class="part"><div class="wrap"><div class="part-in"><span class="part-no">Part one</span><span class="part-name">What is built</span><span class="part-line"></span></div></div></div>
+
 <section class="act" id="s1">
   <div class="wrap act-grid">
     <aside class="act-rail"><p class="act-num">01</p><p class="act-kicker">Installed capacity</p></aside>
@@ -323,6 +344,8 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
   </div>
 </section>
 
+<div class="part"><div class="wrap"><div class="part-in"><span class="part-no">Part two</span><span class="part-name">What it costs</span><span class="part-line"></span></div></div></div>
+
 <section class="act" id="s4">
   <div class="wrap act-grid">
     <aside class="act-rail"><p class="act-num">04</p><p class="act-kicker">Levelised cost</p></aside>
@@ -394,6 +417,8 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
     </div>
   </div>
 </section>
+
+<div class="part"><div class="wrap"><div class="part-in"><span class="part-no">Part three</span><span class="part-name">What decides delivery</span><span class="part-line"></span></div></div></div>
 
 <section class="act" id="s6">
   <div class="wrap act-grid">
