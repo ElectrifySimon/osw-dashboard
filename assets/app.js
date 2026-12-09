@@ -60,7 +60,7 @@
   function axisCommon(t) {
     return {
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: t.muted, fontSize: 11, fontFamily: 'Inter' },
+      axisLabel: { color: t.muted, fontSize: 11, fontFamily: "Instrument Sans" },
       splitLine: { show: false },
     };
   }
@@ -68,7 +68,7 @@
     return Object.assign({
       type: 'category', data, boundaryGap: true,
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: t.muted, fontSize: 11, fontFamily: 'Inter', hideOverlap: true },
+      axisLabel: { color: t.muted, fontSize: 11, fontFamily: "Instrument Sans", hideOverlap: true },
       splitLine: { show: false },
     }, extra);
   }
@@ -76,25 +76,25 @@
     return Object.assign({
       type: 'value',
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: t.muted, fontSize: 11, fontFamily: 'Inter', formatter: v => compact(v) },
+      axisLabel: { color: t.muted, fontSize: 11, fontFamily: "Instrument Sans", formatter: v => compact(v) },
       splitLine: { show: true, lineStyle: { color: t.line, width: 1 } },
     }, extra);
   }
   function base(t, grid = {}) {
     return {
       animationDuration: 480,
-      textStyle: { fontFamily: 'Inter', color: t.ink, fontSize: 12 },
+      textStyle: { fontFamily: "Instrument Sans", color: t.ink, fontSize: 12 },
       grid: Object.assign({ left: 6, right: 14, top: 30, bottom: 6, containLabel: true }, grid),
       tooltip: {
         trigger: 'axis', confine: true,
         backgroundColor: t.surface, borderColor: t.line, borderWidth: 1,
-        textStyle: { color: t.ink, fontSize: 12, fontFamily: 'Inter' },
+        textStyle: { color: t.ink, fontSize: 12, fontFamily: "Instrument Sans" },
         padding: [8, 10], extraCssText: 'box-shadow:0 8px 24px -12px rgba(0,0,0,.35);border-radius:8px;',
         axisPointer: { type: 'line', lineStyle: { color: t.line, width: 1 } },
       },
       legend: {
         bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 14,
-        textStyle: { color: t.muted, fontSize: 11, fontFamily: 'Inter' },
+        textStyle: { color: t.muted, fontSize: 11, fontFamily: "Instrument Sans" },
         type: 'scroll', pageIconSize: 9, pageTextStyle: { color: t.muted, fontSize: 10 },
       },
     };
@@ -262,15 +262,15 @@
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 }, type: 'scroll' },
       graphic: [{
         type: 'text', left: 'center', top: '38%',
-        style: { text: fmt(rows.reduce((a, r) => a + (r[1] || 0), 0), 1) + ' GW', fill: t.ink, fontSize: 17, fontWeight: 600, fontFamily: 'Inter', align: 'center' },
+        style: { text: fmt(rows.reduce((a, r) => a + (r[1] || 0), 0), 1) + ' GW', fill: t.ink, fontSize: 17, fontWeight: 600, fontFamily: "Instrument Sans", align: 'center' },
       }, {
         type: 'text', left: 'center', top: '46%',
-        style: { text: 'installed', fill: t.muted, fontSize: 10.5, fontFamily: 'Inter', align: 'center' },
+        style: { text: 'installed', fill: t.muted, fontSize: 10.5, fontFamily: "Instrument Sans", align: 'center' },
       }],
       series: [{
         type: 'pie', radius: ['58%', '80%'], center: ['50%', '44%'], avoidLabelOverlap: true,
         itemStyle: { borderColor: cssv('--surface'), borderWidth: 2 },
-        label: { show: true, formatter: '{d}%', color: t.muted, fontSize: 11, fontFamily: 'Inter', fontWeight: 600 },
+        label: { show: true, formatter: '{d}%', color: t.muted, fontSize: 11, fontFamily: "Instrument Sans", fontWeight: 600 },
         labelLine: { length: 8, length2: 8, lineStyle: { color: t.line } },
         data: rows.map((r, i) => ({ name: r[0], value: r[1], itemStyle: { color: p[i % p.length] } })),
       }],
@@ -1094,6 +1094,7 @@
     injectIcons();
     kpiStrip();
     buildTabs();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { show(current); } catch (e) {} });
     buildViews();
     initDownload();
     $('#theme').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
