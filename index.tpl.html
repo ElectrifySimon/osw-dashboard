@@ -146,6 +146,20 @@ h1{
 .view{display:none;padding-top:22px}
 .view.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.mapwrap{position:relative}
+.mapbar{position:absolute;top:10px;right:12px;display:flex;align-items:center;gap:8px;z-index:4}
+.maplab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mapsel{appearance:none;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line,#dde3e8);border-radius:8px;
+ padding:6px 26px 6px 10px;font:inherit;font-size:12.5px;cursor:pointer;
+ background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+ background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.mapsel:focus-visible{outline:2px solid #0073AB;outline-offset:2px}
+.maplegend{position:absolute;left:14px;bottom:8px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.maplegend .ramp{width:86px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(0,115,171,.18),#0073AB)}
+.oswmap{width:100%;height:auto;display:block}
+.oswmap .land path{vector-effect:non-scaling-stroke}
+#v-data .grid>*{grid-column:1/-1}
+
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
   box-shadow:var(--shadow);padding:var(--pad);min-width:0;
@@ -226,7 +240,9 @@ th[aria-sort="descending"]::after{content:" ↓"}
 .mini p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.45}
 .mini .tag{display:inline-block;margin-top:8px;font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-weight:600;letter-spacing:.02em}
 
-.notes{max-width:76ch}
+.notes{max-width:none;width:100%}
+.notes .block{max-width:none}
+.notes-inner{column-count:1}
 .notes h3{font-size:15px;margin:0 0 6px}
 .notes p,.notes li{color:var(--muted);font-size:12.5px;line-height:1.65}
 .notes ul{padding-left:18px;margin:8px 0 0}

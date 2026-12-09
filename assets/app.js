@@ -141,16 +141,16 @@
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
+    { tab: 'overview', id: 'map', span: 'full', h: 'h460', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map' },
     { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed offshore wind has grown ${X.capacity_multiple} times since ${X.capacity_first_year}`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
     { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()} per cent of installed capacity`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
     { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
     { tab: 'overview', id: 'gentop', span: 'half', h: 'h300', title: () => `${topGen().name} produces ${topGen().share} per cent of offshore wind electricity`, unit: 'Generation by country and area (TWh), 2024', src: 'IRENA (2026b)', draw: 'gentop' },
-    { tab: 'overview', id: 'gap', span: 'third', h: 'h300', title: () => `The build rate has to rise ${X.build_ratio} times to meet the 2030 pathway`, unit: 'Capacity added per year (GW), 2025 actual against 2026 to 2030 requirement', src: 'IRENA, COP31 Presidency and GRA (2026)', draw: 'gap' },
-    { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: () => `${X.pathway_pct} per cent of the 2030 pathway is built`, unit: `Installed capacity against target (GW), ${X.capacity_year}`, src: 'IRENA, COP31 Presidency and GRA (2026)', draw: 'ambition' },
+    { tab: 'overview', id: 'gap', span: 'third', h: 'h300', title: () => `The build rate has to rise ${X.build_ratio} times to meet the 2030 pathway`, unit: 'Capacity added per year (GW), 2025 actual against 2026 to 2030 requirement', src: 'IRENA and GRA (2026)', draw: 'gap' },
+    { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: () => `${X.pathway_pct} per cent of the 2030 pathway is built`, unit: `Installed capacity against target (GW), ${X.capacity_year}`, src: 'IRENA and GRA (2026)', draw: 'ambition' },
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map', span: 'full', h: 'h460', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
     { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
@@ -290,7 +290,7 @@
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${rows[x.dataIndex][0]}<br/><b>${x.value} GW</b> a year` },
       xAxis: catAxis(t, rows.map(r => /needed/i.test(r[0]) ? '2026 to 2030\nrequired each year' : '2025\nadded'), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, lineHeight: 14, width: 110, overflow: 'break' } }),
-      yAxis: valAxis(t, { name: 'GW/yr', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
+      yAxis: valAxis(t, { name: 'GW/yr', nameLocation: 'middle', nameRotate: 90, nameGap: 40, nameTextStyle: { color: t.muted, fontSize: 10.5 } }),
       series: [{
         type: 'bar', barWidth: '44%',
         data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 0 ? p[7] : p[0], borderRadius: [4, 4, 0, 0] } })),
@@ -330,62 +330,120 @@
     });
   });
 
-  /* map: equirectangular bubbles */
+  /* map: land layer plus a metric switch */
   reg('map', () => null); // drawn as SVG, registered for theme redraw
+  let LAND_SVG = null;
+  let MAP_METRIC = 'potential';
+  const COORD_FIX = { Netherlands: [52.13, 4.29], Belgium: [50.5, 4.47] };
+  const MAPVIEW = {
+    potential: { label: 'Technical potential (GW)', short: 'Technical potential' },
+    floating: { label: 'Floating potential (GW)', short: 'Floating potential' },
+    share: { label: 'Floating share of potential (%)', short: 'Floating share' },
+    capacity: { label: 'Installed capacity, 2025 (GW)', short: 'Installed capacity' },
+  };
+
+  async function landLayer() {
+    if (LAND_SVG !== null) return LAND_SVG;
+    try {
+      const r = await fetch('data/land.svg');
+      LAND_SVG = r.ok ? await r.text() : '';
+    } catch (e) { LAND_SVG = ''; }
+    return LAND_SVG;
+  }
+
+  function capacityByCountry() {
+    const out = {};
+    (S.top10 || []).forEach(r => { if (typeof r[2] === 'number') out[r[0]] = r[2]; });
+    return out;
+  }
+
   function drawMap() {
     const host = document.getElementById('map');
     if (!host) return;
     host.classList.add('mapwrap');
     const t = tokens();
-    const rows = S.resource_map.filter(r => typeof r[4] === 'number' && typeof r[5] === 'number');
-    const W = 1000, H = 480, PAD = 12;
+    const cap = capacityByCountry();
+    const rows = S.resource_map
+      .filter(r => typeof r[4] === 'number' && typeof r[5] === 'number')
+      .map(r => {
+        const name = r[0], fixed = r[2] || 0, floating = r[3] || 0;
+        const co = COORD_FIX[name];
+        const lat = co ? co[0] : r[4], lon = co ? co[1] : r[5];
+        return { name, fixed, floating, total: fixed + floating, lat, lon, cap: cap[name] || 0 };
+      });
+    const m = MAP_METRIC;
+    const top = m === 'capacity' ? Math.max(...rows.map(r => r.cap)) || 1
+      : m === 'floating' ? Math.max(...rows.map(r => r.floating)) || 1
+      : Math.max(...rows.map(r => r.total)) || 1;
+    const value = r => m === 'capacity' ? r.cap : m === 'floating' ? r.floating
+      : m === 'share' ? (r.total ? (r.floating / r.total) * 100 : 0) : r.total;
+    const list = m === 'capacity' ? rows.filter(r => r.cap > 0) : rows;
+
+    const W = 1000, H = 430, PAD = 6;
     const x = lon => PAD + ((lon + 180) / 360) * (W - PAD * 2);
-    const y = lat => PAD + ((84 - clamp(lat, -58, 84)) / (84 + 58)) * (H - PAD * 2);
-    const max = Math.max(...rows.map(r => (r[2] || 0) + (r[3] || 0)));
-    const rOf = v => 3 + Math.sqrt(v / max) * 26;
-    const parts = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Technical potential by country and area">`];
-    // graticule
-    for (let i = 1; i < 6; i++) {
-      const gx = PAD + (i * (W - PAD * 2)) / 6;
-      parts.push(`<line x1="${gx}" y1="${PAD}" x2="${gx}" y2="${H - PAD}" stroke="${hexa(t.line, .55)}" stroke-width="1"/>`);
-    }
-    for (let i = 1; i < 4; i++) {
-      const gy = PAD + (i * (H - PAD * 2)) / 4;
-      parts.push(`<line x1="${PAD}" y1="${gy}" x2="${W - PAD}" y2="${gy}" stroke="${hexa(t.line, .55)}" stroke-width="1"/>`);
-    }
-    rows.sort((a, b) => ((b[2] || 0) + (b[3] || 0)) - ((a[2] || 0) + (a[3] || 0)));
-    rows.forEach(r => {
-      const [name, , fixed, floating, lat, lon] = r;
-      const tot = (fixed || 0) + (floating || 0);
-      const rad = rOf(tot);
-      const share = tot ? (floating || 0) / tot : 0;
-      const fill = hexa(t.accent, 0.18 + 0.42 * (tot / max));
-      parts.push(`<g class="bub" data-name="${esc(name)}" data-tot="${tot}" data-fixed="${fixed || 0}" data-float="${floating || 0}" data-lat="${lat}" data-lon="${lon}">`);
-      parts.push(`<circle cx="${x(lon).toFixed(1)}" cy="${y(lat).toFixed(1)}" r="${rad.toFixed(1)}" fill="${fill}" stroke="${t.accent}" stroke-width="${rad > 8 ? 1.2 : 0.8}" stroke-opacity="${0.35 + 0.4 * share}"/>`);
-      if (tot > max * 0.12) parts.push(`<text x="${(x(lon)).toFixed(1)}" y="${(y(lat) + 3.2).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="9.5" font-weight="600" fill="${t.ink}" opacity=".85" pointer-events="none">${esc(String(name).split(' ')[0])}</text>`);
+    const y = lat => PAD + ((90 - clamp(lat, -85, 85)) / 180) * (H - PAD * 2);
+    const rOf = v => (m === 'share' ? 5.2 : 3.6 + Math.sqrt(v / top) * 24);
+
+    const parts = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(MAPVIEW[m].label)} by country and area" class="oswmap">`];
+    parts.push(`<g class="land" fill="${hexa(t.ink, .13)}" stroke="${hexa(t.ink, .22)}" stroke-width=".6"><g id="landlayer"></g></g>`);
+    list.slice().sort((a, b) => value(b) - value(a)).forEach(r => {
+      const v = value(r), rad = rOf(v), share = r.total ? r.floating / r.total : 0;
+      const fill = m === 'share'
+        ? hexa(t.accent, 0.15 + 0.75 * (v / 100))
+        : m === 'capacity'
+          ? hexa(t.accent, 0.25 + 0.6 * (v / top))
+          : hexa(t.accent, 0.18 + 0.42 * (v / top));
+      parts.push(`<g class="bub" data-name="${esc(r.name)}" data-tot="${r.total}" data-fixed="${r.fixed}" data-float="${r.floating}" data-cap="${r.cap}" data-v="${v}">`);
+      parts.push(`<circle cx="${x(r.lon).toFixed(1)}" cy="${y(r.lat).toFixed(1)}" r="${rad.toFixed(1)}" fill="${fill}" stroke="${t.accent}" stroke-width="${rad > 8 ? 1.2 : 0.8}" stroke-opacity="${0.35 + 0.4 * share}"/>`);
+      if (rad > 11) parts.push(`<text x="${x(r.lon).toFixed(1)}" y="${(y(r.lat) + 3.2).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="9.5" font-weight="600" fill="${t.ink}" opacity=".85" pointer-events="none">${esc(String(r.name).split(' ')[0])}</text>`);
       parts.push('</g>');
     });
-    parts.push('</svg>');
-    const box = host;
-    if (box) {
-      box.innerHTML = parts.join('') + `<div class="tip" id="maptip"></div>`;
-      const tip = document.getElementById('maptip');
-      box.querySelectorAll('g.bub').forEach(g => {
-        g.style.cursor = 'pointer';
-        g.addEventListener('mousemove', ev => {
-          const b = box.getBoundingClientRect();
-          tip.style.left = (ev.clientX - b.left) + 'px';
-          tip.style.top = (ev.clientY - b.top) + 'px';
-          tip.style.opacity = '1';
-          tip.innerHTML = `<b>${esc(g.dataset.name)}</b>
-            <div class="r"><span>Total</span><span>${fmt(+g.dataset.tot)} GW</span></div>
-            <div class="r"><span>Fixed</span><span>${fmt(+g.dataset.fixed)} GW</span></div>
-            <div class="r"><span>Floating</span><span>${fmt(+g.dataset.float)} GW</span></div>`;
-        });
-        g.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+    parts.push(`</svg>`);
+    host.innerHTML = `
+      <div class="mapbar">
+        <label class="maplab" for="mapmetric">Metric</label>
+        <select id="mapmetric" class="mapsel">
+          ${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="maplegend"><span>${esc(MAPVIEW[m].short)}</span><i class="ramp"></i><span>${m === 'share' ? '0 to 100%' : m === 'capacity' ? '0 to ' + fmt(Math.round(top)) + ' GW' : 'low to ' + fmt(Math.round(top)) + ' GW'}</span></div>
+      ${parts.join('')}
+      <div class="tip" id="maptip"></div>`;
+
+    const tip = document.getElementById('maptip');
+    host.querySelectorAll('g.bub').forEach(g => {
+      g.style.cursor = 'pointer';
+      g.addEventListener('mousemove', ev => {
+        const b = host.getBoundingClientRect();
+        tip.style.left = (ev.clientX - b.left) + 'px';
+        tip.style.top = (ev.clientY - b.top) + 'px';
+        tip.style.opacity = '1';
+        const tot = +g.dataset.tot, fl = +g.dataset.float, fx = +g.dataset.fixed, cp = +g.dataset.cap;
+        tip.innerHTML = `<b>${esc(g.dataset.name)}</b>
+          ${cp ? `<div class="r"><span>Installed 2025</span><span>${fmt(cp, 1)} GW</span></div>` : ''}
+          <div class="r"><span>Technical potential</span><span>${fmt(tot)} GW</span></div>
+          <div class="r"><span>Fixed-bottom</span><span>${fmt(fx)} GW</span></div>
+          <div class="r"><span>Floating</span><span>${fmt(fl)} GW</span></div>`;
       });
-    }
+      g.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+    });
+    const sel = document.getElementById('mapmetric');
+    if (sel) sel.addEventListener('change', e => { MAP_METRIC = e.target.value; drawMap(); });
+    const card = host.closest('.panel, .card, figure, article');
+    const h = card && card.querySelector('h3');
+    if (h) h.textContent = m === 'capacity' ? 'China holds 52% of the fleet; eight markets hold 97%'
+      : m === 'floating' ? 'Floating platforms carry 71% of the untapped potential'
+      : m === 'share' ? 'Above 70% of the potential in most markets needs floating platforms'
+      : 'Technical potential is 785 times the capacity installed today';
+    landLayer().then(svg => {
+      const g = document.getElementById('landlayer');
+      if (g && svg) {
+        const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+        g.innerHTML = inner;
+      }
+    });
   }
+
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function shortName(s) { return String(s).replace('United Kingdom', 'UK').replace('United States', 'US').replace('Chinese Taipei', 'Taiwan').replace('Republic of Korea', 'Korea').replace('Russian Federation', 'Russia'); }
 
