@@ -330,25 +330,35 @@
     });
   });
 
-  /* map: land layer plus a metric switch */
-  reg('map', () => null); // drawn as SVG, registered for theme redraw
-  let LAND_SVG = null;
+  /* map: choropleth, four indicators */
+  reg('map', () => null);
+  let WORLD_READY = false;
   let MAP_METRIC = 'potential';
-  const COORD_FIX = { Netherlands: [52.13, 4.29], Belgium: [50.5, 4.47] };
+  const NAME_FIX = {
+    'Russian Federation': 'Russia', 'United States': 'United States', 'Republic of Korea': 'Korea',
+    'Democratic People\'s Republic of Korea': 'Dem. Rep. Korea', 'Viet Nam': 'Vietnam',
+    'Islamic Republic of Iran': 'Iran', 'Syrian Arab Republic': 'Syria', 'Türkiye': 'Turkey',
+    'Bolivarian Republic of Venezuela': 'Venezuela', 'Cabo Verde': 'Cape Verde',
+    'Kingdom of the Netherlands': 'Netherlands', 'Dominican Republic': 'Dominican Rep.',
+    'Solomon Islands': 'Solomon Is.', 'Western Sahara': 'W. Sahara',
+    'Antigua and Barbuda': 'Antigua and Barb.', 'Chinese Taipei': 'Taiwan',
+  };
   const MAPVIEW = {
-    potential: { label: 'Technical potential (GW)', short: 'Technical potential' },
-    floating: { label: 'Floating potential (GW)', short: 'Floating potential' },
-    share: { label: 'Floating share of potential (%)', short: 'Floating share' },
-    capacity: { label: 'Installed capacity, 2025 (GW)', short: 'Installed capacity' },
+    potential: { label: 'Technical potential (GW)', unit: 'GW', short: 'Technical potential' },
+    floating: { label: 'Floating potential (GW)', unit: 'GW', short: 'Floating potential' },
+    share: { label: 'Floating share of potential', unit: '%', short: 'Floating share' },
+    capacity: { label: 'Installed capacity, 2025 (GW)', unit: 'GW', short: 'Installed capacity' },
   };
 
-  async function landLayer() {
-    if (LAND_SVG !== null) return LAND_SVG;
+  async function ensureWorld() {
+    if (WORLD_READY) return true;
     try {
-      const r = await fetch('data/land.svg');
-      LAND_SVG = r.ok ? await r.text() : '';
-    } catch (e) { LAND_SVG = ''; }
-    return LAND_SVG;
+      const r = await fetch('data/world.json');
+      if (!r.ok) return false;
+      echarts.registerMap('osw-world', await r.json());
+      WORLD_READY = true;
+      return true;
+    } catch (e) { return false; }
   }
 
   function capacityByCountry() {
@@ -360,88 +370,68 @@
   function drawMap() {
     const host = document.getElementById('map');
     if (!host) return;
-    host.classList.add('mapwrap');
     const t = tokens();
+    if (!WORLD_READY) {
+      host.innerHTML = '<div class="map-load">Loading map data</div>';
+      ensureWorld().then(ok => { if (ok) drawMap(); else host.innerHTML = '<div class="map-load">Map data unavailable</div>'; });
+      return;
+    }
     const cap = capacityByCountry();
-    const rows = S.resource_map
-      .filter(r => typeof r[4] === 'number' && typeof r[5] === 'number')
-      .map(r => {
-        const name = r[0], fixed = r[2] || 0, floating = r[3] || 0;
-        const co = COORD_FIX[name];
-        const lat = co ? co[0] : r[4], lon = co ? co[1] : r[5];
-        return { name, fixed, floating, total: fixed + floating, lat, lon, cap: cap[name] || 0 };
-      });
+    const rows = S.resource_map.map(r => {
+      const fixed = r[2] || 0, floating = r[3] || 0;
+      return { name: NAME_FIX[r[0]] || r[0], raw: r[0], fixed, floating, total: fixed + floating, cap: cap[r[0]] || 0 };
+    });
     const m = MAP_METRIC;
-    const top = m === 'capacity' ? Math.max(...rows.map(r => r.cap)) || 1
-      : m === 'floating' ? Math.max(...rows.map(r => r.floating)) || 1
-      : Math.max(...rows.map(r => r.total)) || 1;
-    const value = r => m === 'capacity' ? r.cap : m === 'floating' ? r.floating
-      : m === 'share' ? (r.total ? (r.floating / r.total) * 100 : 0) : r.total;
-    const list = m === 'capacity' ? rows.filter(r => r.cap > 0) : rows;
+    const pick = r => m === 'capacity' ? r.cap : m === 'floating' ? r.floating : m === 'share' ? (r.total ? (r.floating / r.total) * 100 : 0) : r.total;
+    const data = rows.map(r => ({ name: r.name, value: +pick(r).toFixed(1), r }));
+    const max = Math.max(1, ...data.map(d => d.value));
 
-    const W = 1000, H = 430, PAD = 6;
-    const x = lon => PAD + ((lon + 180) / 360) * (W - PAD * 2);
-    const y = lat => PAD + ((90 - clamp(lat, -85, 85)) / 180) * (H - PAD * 2);
-    const rOf = v => (m === 'share' ? 5.2 : 3.6 + Math.sqrt(v / top) * 24);
-
-    const parts = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(MAPVIEW[m].label)} by country and area" class="oswmap">`];
-    parts.push(`<g class="land" fill="${hexa(t.ink, .13)}" stroke="${hexa(t.ink, .22)}" stroke-width=".6"><g id="landlayer"></g></g>`);
-    list.slice().sort((a, b) => value(b) - value(a)).forEach(r => {
-      const v = value(r), rad = rOf(v), share = r.total ? r.floating / r.total : 0;
-      const fill = m === 'share'
-        ? hexa(t.accent, 0.15 + 0.75 * (v / 100))
-        : m === 'capacity'
-          ? hexa(t.accent, 0.25 + 0.6 * (v / top))
-          : hexa(t.accent, 0.18 + 0.42 * (v / top));
-      parts.push(`<g class="bub" data-name="${esc(r.name)}" data-tot="${r.total}" data-fixed="${r.fixed}" data-float="${r.floating}" data-cap="${r.cap}" data-v="${v}">`);
-      parts.push(`<circle cx="${x(r.lon).toFixed(1)}" cy="${y(r.lat).toFixed(1)}" r="${rad.toFixed(1)}" fill="${fill}" stroke="${t.accent}" stroke-width="${rad > 8 ? 1.2 : 0.8}" stroke-opacity="${0.35 + 0.4 * share}"/>`);
-      if (rad > 11 && x(r.lon) > 34 && x(r.lon) < W - 34) parts.push(`<text x="${x(r.lon).toFixed(1)}" y="${(y(r.lat) + 3.2).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="9.5" font-weight="600" fill="${t.ink}" opacity=".85" pointer-events="none">${esc(String(r.name).split(' ')[0])}</text>`);
-      parts.push('</g>');
-    });
-    parts.push(`</svg>`);
-    host.innerHTML = `
-      <div class="mapbar">
+    host.innerHTML = `<div class="mapbar">
         <label class="maplab" for="mapmetric">Metric</label>
-        <select id="mapmetric" class="mapsel">
-          ${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}
-        </select>
+        <select id="mapmetric" class="mapsel">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
       </div>
-      <div class="maplegend"><span>${esc(MAPVIEW[m].short)}</span><i class="ramp"></i><span>${m === 'share' ? '0 to 100%' : m === 'capacity' ? '0 to ' + fmt(Math.round(top)) + ' GW' : 'low to ' + fmt(Math.round(top)) + ' GW'}</span></div>
-      ${parts.join('')}
-      <div class="tip" id="maptip"></div>`;
-
-    const tip = document.getElementById('maptip');
-    host.querySelectorAll('g.bub').forEach(g => {
-      g.style.cursor = 'pointer';
-      g.addEventListener('mousemove', ev => {
-        const b = host.getBoundingClientRect();
-        tip.style.left = (ev.clientX - b.left) + 'px';
-        tip.style.top = (ev.clientY - b.top) + 'px';
-        tip.style.opacity = '1';
-        const tot = +g.dataset.tot, fl = +g.dataset.float, fx = +g.dataset.fixed, cp = +g.dataset.cap;
-        tip.innerHTML = `<b>${esc(g.dataset.name)}</b>
-          ${cp ? `<div class="r"><span>Installed 2025</span><span>${fmt(cp, 1)} GW</span></div>` : ''}
-          <div class="r"><span>Technical potential</span><span>${fmt(tot)} GW</span></div>
-          <div class="r"><span>Fixed-bottom</span><span>${fmt(fx)} GW</span></div>
-          <div class="r"><span>Floating</span><span>${fmt(fl)} GW</span></div>`;
-      });
-      g.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
-    });
+      <div class="mapfoot"><span>${esc(MAPVIEW[m].short)}</span><i class="ramp"></i><b>0</b><b>${MAPVIEW[m].unit === '%' ? '100%' : fmt(Math.round(max)) + ' GW'}</b></div>
+      <div id="mapcanvas" class="mapcanvas"></div>`;
+    const el = document.getElementById('mapcanvas');
+    const chart = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: 'canvas' });
+    chart.setOption({
+      backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'item', confine: true,
+        backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 },
+        formatter: p => {
+          const r = p.data && p.data.r;
+          if (!r) return `<b>${p.name}</b><br/><span style="opacity:.7">No data</span>`;
+          return `<b>${r.raw}</b>`
+            + (r.cap ? `<div class="r"><span>Installed 2025</span><span>${fmt(r.cap, 1)} GW</span></div>` : '')
+            + `<div class="r"><span>Potential</span><span>${fmt(r.total)} GW</span></div>`
+            + `<div class="r"><span>Fixed-bottom</span><span>${fmt(r.fixed)} GW</span></div>`
+            + `<div class="r"><span>Floating</span><span>${fmt(r.floating)} GW</span></div>`;
+        },
+      },
+      visualMap: {
+        type: 'continuous', min: 0, max: Math.round(max), left: 10, bottom: 10, itemWidth: 10, itemHeight: 96,
+        calculable: false, text: [MAPVIEW[m].unit === '%' ? '100%' : fmt(Math.round(max)) + ' GW', '0'],
+        textStyle: { color: t.muted, fontSize: 10.5 }, inRange: { color: ['#dfe9f0', '#9dc4dc', '#4d97c0', '#0073AB', '#063a52'] },
+      },
+      series: [{
+        type: 'map', map: 'osw-world', roam: true, zoom: 0.95, center: [0, 0], nameProperty: 'name',
+        layoutCenter: ['50%', '52%'], layoutSize: '96%',
+        itemStyle: { areaColor: hexa(t.line, .55), borderColor: t.surface, borderWidth: .5 },
+        emphasis: { itemStyle: { areaColor: t.accent, borderColor: t.ink, borderWidth: .8 }, label: { show: false } },
+        select: { disabled: true },
+        data,
+      }],
+      animationDuration: 520,
+    }, true);
     const sel = document.getElementById('mapmetric');
     if (sel) sel.addEventListener('change', e => { MAP_METRIC = e.target.value; drawMap(); });
     const card = host.closest('.panel, .card, figure, article');
     const h = card && card.querySelector('h3');
-    if (h) h.textContent = m === 'capacity' ? 'China holds 52% of the fleet; eight markets hold 97%'
+    if (h) h.textContent = m === 'capacity' ? 'China holds 52% of the fleet; 8 markets hold 97%'
       : m === 'floating' ? 'Floating platforms carry 71% of the untapped potential'
-      : m === 'share' ? 'Above 70% of the potential in most markets needs floating platforms'
+      : m === 'share' ? 'Most of the potential in the Atlantic and Pacific needs floating platforms'
       : 'Technical potential is 785 times the capacity installed today';
-    landLayer().then(svg => {
-      const g = document.getElementById('landlayer');
-      if (g && svg) {
-        const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-        g.innerHTML = inner;
-      }
-    });
   }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -792,6 +782,7 @@
     { id: 'data', n: '05', label: 'Data and notes', icon: 'i-doc' },
   ];
   let current = 'overview';
+  if (typeof ensureWorld === 'function') ensureWorld(); // preload the world map
 
   function buildTabs() {
     const host = document.getElementById('tabs');
