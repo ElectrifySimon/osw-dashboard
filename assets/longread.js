@@ -30,7 +30,7 @@
   const cat = (data, extra = {}) => Object.assign({
     type: 'category', data,
     axisLine: { show: false }, axisTick: { show: false },
-    axisLabel: { color: C.muted, fontSize: 11, fontFamily: FONT, hideOverlap: true },
+    axisLabel: { color: C.muted, fontSize: 11, fontFamily: FONT, hideOverlap: true, showMinLabel: true, showMaxLabel: true },
     splitLine: { show: false },
   }, extra);
   const val = (extra = {}) => Object.assign({
@@ -76,11 +76,12 @@
   };
 
   const fig2 = () => {
-    const o = base({ bottom: 6 });
+    const o = base({ bottom: 6, right: 10 });
     o.tooltip.trigger = 'item';
-    o.tooltip.formatter = p => `${p.name}<br/><b>${p.value} GW</b> a year`;
-    o.xAxis = cat(['2025 added', '2026 to 2030 required each year'], {
-      axisLabel: { color: C.muted, fontSize: 12, interval: 0, fontFamily: FONT },
+    o.tooltip.formatter = p => `${p.name.replace('<br>', ' ')}<br/><b>${p.value} GW</b> a year`;
+    const narrow = window.innerWidth < 620;
+    o.xAxis = cat(narrow ? ['2025', '2026 to 2030,<br>each year'] : ['2025 added', '2026 to 2030,<br>required each year'], {
+      axisLabel: { color: C.muted, fontSize: narrow ? 11 : 12, interval: 0, fontFamily: FONT, lineHeight: 15 },
     });
     o.yAxis = val({ name: 'GW a year', nameTextStyle: { color: C.muted, fontSize: 10 }, nameGap: 16 });
     o.series = [{
@@ -123,13 +124,13 @@
 
   const fig5 = () => {
     const o = base();
-    o.grid = { left: 4, right: 42, top: 14, bottom: 6, containLabel: true };
+    o.grid = { left: 4, right: window.innerWidth < 620 ? 40 : 42, top: 14, bottom: 6, containLabel: true };
     o.tooltip.trigger = 'item';
     o.tooltip.formatter = p => `${p.name}<br/><b>${p.value}%</b> real after-tax`;
     const rows = S.wacc_offshore.filter(r => typeof r[1] === 'number').sort((a, b) => a[1] - b[1]);
     const min = rows[0][1], max = rows[rows.length - 1][1];
     o.xAxis = val({ axisLabel: { color: C.muted, fontSize: 10.5, formatter: v => v + '%' } });
-    o.yAxis = cat(rows.map(r => r[0]), { axisLabel: { color: C.muted, fontSize: 10.5, width: 128, overflow: 'truncate' } });
+    o.yAxis = cat(rows.map(r => r[0]), { axisLabel: { color: C.muted, fontSize: window.innerWidth < 620 ? 9.5 : 10.5, width: window.innerWidth < 620 ? 96 : 128, overflow: 'truncate' } });
     o.series = [{
       type: 'bar', barWidth: '62%',
       data: rows.map(r => ({

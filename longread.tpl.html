@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Offshore wind: capacity, cost and the build rate to 2030</title>
+<title>Offshore wind to 2030: 9.6 times the 2025 build rate</title>
+<link rel="icon" href="vendor/brand/favicon-32.png" sizes="32x32">
+<link rel="icon" href="vendor/brand/favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="vendor/brand/icon-512.png">
 <meta name="description" content="Seven arguments on offshore wind built from the 2025 data: the fleet, the build rate, the resource, the cost of capital, the hours, the machine, the decision.">
 <link rel="stylesheet" href="assets/fonts.css">
 <script src="vendor/echarts.min.js"></script>
@@ -37,10 +40,9 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
 .hd{display:flex;align-items:center;justify-content:space-between;height:62px}
 .brand{display:flex;align-items:center;gap:12px;color:var(--ink)}
 .brand:hover{text-decoration:none}
-.brand__mark{width:23px;height:32px;flex:none;transform:translateY(1px);
-  background:linear-gradient(#0073ab 0 0) 0 0/100% 46% no-repeat,
-             linear-gradient(#00a3ca 0 0) 0 54%/100% 20% no-repeat,
-             linear-gradient(#f1d64b 0 0) 0 100%/100% 20% no-repeat}
+.brand__mark{width:34px;height:34px;border-radius:9px;background:#0E1116;display:inline-flex;align-items:center;justify-content:center;padding:7px;flex:0 0 auto}
+.brand__mark img{width:100%;height:100%;display:block}
+.brand__mark--foot{background:transparent;padding:0;width:28px;height:28px}
 .brand__text{display:flex;flex-direction:column;line-height:1.06}
 .brand__name{font-weight:700;font-size:17px;letter-spacing:-.014em;color:var(--ink)}
 .brand__year{font-size:12.5px;font-weight:500;color:var(--muted)}
@@ -143,6 +145,13 @@ blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--acce
 .closing .eyebrow{color:#7fb2cd}
 .closing h2{color:#fff;font-size:clamp(28px,3vw,40px);max-width:24ch;margin-bottom:16px}
 .closing p{color:#b9c7d8;max-width:62ch}
+.closing-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:26px}
+.btn-close{display:inline-flex;align-items:center;gap:10px;background:var(--blue);color:#fff;font-weight:650;
+  font-size:16px;padding:14px 22px;border-radius:11px;border:1px solid var(--blue);text-decoration:none;transition:.18s}
+.btn-close:hover{background:#0b8ac9;border-color:#0b8ac9;text-decoration:none;transform:translateY(-1px)}
+.btn-close svg{width:18px;height:18px}
+.close-note{color:#8ea4ba;font-size:13.5px;max-width:26ch;line-height:1.4}
+@media(max-width:620px){.btn-close{width:100%;justify-content:center}.close-note{max-width:none}}
 .closing .sig{margin:26px 0 0;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:#6f8299}
 footer.site-foot{background:#0b1220;color:#9fb3c8;padding:40px 0 44px;position:relative;overflow:hidden}
 footer.site-foot::before{content:"";position:absolute;left:-6%;top:-60%;width:620px;height:420px;
@@ -198,12 +207,12 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
 
 <header class="site-header" id="siteHeader"><div class="wrap hd">
   <a class="brand" href="#top">
-    <span class="brand__mark" aria-hidden="true"></span>
+    <span class="brand__mark" aria-hidden="true"><img src="vendor/brand/mark.svg" alt=""></span>
     <span class="brand__text"><span class="brand__name">Offshore wind</span><span class="brand__year">2025 data · long read</span></span>
   </a>
   <nav>
     <a href="index.html">Dashboard</a>
-    <a class="cta" href="index.html">Figures</a>
+    <a class="cta" href="index.html">Open dashboard</a>
   </nav>
 </div></header>
 
@@ -211,7 +220,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
 <section class="hero hero--field">
   <div class="hero__scrim" aria-hidden="true"></div>
   <div class="wrap hero__inner">
-    <h1>Offshore wind: capacity,<br>cost and the build rate to 2030</h1>
+    <h1>Offshore wind to 2030:<br>9.6 times the 2025 build rate</h1>
     <p class="hero-sub">The world installed 8.4 GW of offshore wind capacity in 2025. Meeting the 2030 pathway requires 81 GW a year for five consecutive years.</p>
     <p class="hero-lead">Technical potential is 785 times the capacity installed today. Between that resource and the 2030 pathway stand four variables that governments control: a manufacturing rate, a port, a grid connection and a cost of capital.</p>
     <div class="hero-actions">
@@ -389,7 +398,7 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
 
       <figure class="act-figure">
         <div class="fig-no">Figure 7</div>
-        <p class="fig-title">The average turbine capacity increased from 3.1 MW to 10.3 MW between 2010 and 2025, and the average project size reached 312 MW.</p>
+        <p class="fig-title">The average turbine capacity increased from 3.1 MW to 10.3 MW between 2010 and 2025.</p>
         <p class="fig-unit">Average offshore turbine capacity (MW) with 5th and 95th percentile band, 2010 to 2025.</p>
         <div id="fig7" class="plot"></div>
         <p class="fig-source"><span class="src-tag">Source</span>IRENA (2026c), Renewable power generation costs in 2025, commissioned projects weighted by capacity.</p>
@@ -414,16 +423,22 @@ footer.site-foot .foot-in{position:relative;display:flex;align-items:center;just
 
 <section class="closing">
   <div class="wrap">
-    <p class="eyebrow">The figures</p>
-    <h2>All figures in this long read are reproduced on the dashboard, with sources and series.</h2>
-    <p>The dashboard carries 25 panels across capacity, resource, technology and cost, drawn from the same data file as this page. Use it to check a figure, change the period or read the country table behind the map.</p>
-    <p class="sig">IRENA · Innovation and Technology Centre</p>
+    <p class="eyebrow">The data</p>
+      <h2>Every figure in this read is on the dashboard</h2>
+      <p>Twenty-six panels on installed capacity, technical potential, technology and cost. Each one carries its source, its full series and a CSV download. The country table behind the map is the place to start.</p>
+      <div class="closing-actions">
+        <a class="btn-close" href="index.html">Open the dashboard
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="close-note">No login beyond the passphrase. Works on a phone.</span>
+      </div>
+      <p class="sig">IRENA · Innovation and Technology Centre</p>
   </div>
 </section>
 
 <footer class="site-foot"><div class="wrap foot-in">
   <a class="foot-brand" href="#top">
-    <span class="brand__mark" aria-hidden="true"></span>
+    <span class="brand__mark brand__mark--foot" aria-hidden="true"><img src="vendor/brand/mark.svg" alt=""></span>
     <span class="foot-brand__text"><b>Offshore wind to 2030</b><span>Capacity, cost and the build rate, 2025 data</span></span>
   </a>
   <a class="foot-cta" href="index.html">Open the dashboard
