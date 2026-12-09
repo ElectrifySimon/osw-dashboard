@@ -69,7 +69,7 @@
     return Object.assign({
       type: 'category', data, boundaryGap: true,
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: t.muted, fontSize: 11, fontFamily: "Instrument Sans", hideOverlap: true },
+      axisLabel: { color: t.muted, fontSize: 11, fontFamily: "Instrument Sans", hideOverlap: true, width: 168, overflow: 'break', lineHeight: 12 },
       splitLine: { show: false },
     }, extra);
   }
@@ -129,19 +129,38 @@
   }
 
   const charts = new Map(); // id -> instance
+
+  function unitAtTop(opt) {
+    const t = tokens();
+    const g = Object.assign({ left: 10, right: 26, top: 40, bottom: 18 }, opt.grid || {});
+    const val = a => a && (Array.isArray(a) ? a[0] : a);
+    const xa = val(opt.xAxis), ya = val(opt.yAxis);
+    if (xa && xa.type === 'value' && xa.name) {
+      const name = xa.name;
+      delete xa.name;
+      opt.graphic = (opt.graphic || []).concat([{
+        type: 'text', left: (g.left || 10) + 2, top: 8, silent: true,
+        style: { text: name, fill: t.muted, fontSize: 10.5, fontFamily: 'Instrument Sans' },
+      }]);
+    }
+    if (xa && xa.type === 'value' && opt.graphic && opt.graphic.some(el => el.type === 'text')) {
+      opt.grid = Object.assign({}, g, { top: Math.max(g.top || 0, 40) });
+    }
+    return opt;
+  }
   function mount(id, build) {
     const el = document.getElementById(id);
     if (!el) return;
     if (charts.has(id)) { charts.get(id).resize(); return; }
     const c = echarts.init(el, null, { renderer: 'canvas' });
-    c.setOption(build());
+    c.setOption(unitAtTop(build()));
     charts.set(id, c);
   }
   function remountAll() {
     charts.forEach((c, id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      c.setOption(buildById[id](), true);
+      c.setOption(unitAtTop(buildById[id]()), true);
     });
   }
   const buildById = {};
