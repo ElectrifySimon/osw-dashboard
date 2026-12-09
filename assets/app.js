@@ -55,7 +55,7 @@
   let t0 = {};
   const PALETTE = () => {
     const t = tokens();
-    return [t.accent, '#00A3CA', '#86BC25', '#F4B700', '#EE8700', '#B03218', '#6E368C', '#58585A'];
+    return ['#0073AB', '#00A3CA', '#86BC25', '#F4B700', '#EE8700', '#B03218', '#6E368C', '#58585A'];
   };
 
   function axisCommon(t) {
@@ -434,7 +434,7 @@
     return out;
   }
 
-  const RAMP = ['#a9cfe6', '#79b0d3', '#4a8fbc', '#226fa0', '#0c5680', '#06364c'];
+  const RAMP = ['#b9d3e4', '#83b3d1', '#4d98c0', '#2277a4', '#0073AB', '#063a52'];
   function binsFor(m) {
     if (m === 'share') return [[0,25,'0 to 25%'],[25,50,'25 to 50%'],[50,75,'50 to 75%'],[75,100,'75 to 100%'],[100,101,'Above 100%']];
     if (m === 'capacity') return [[0,1,'Under 1 GW'],[1,5,'1 to 5 GW'],[5,10,'5 to 10 GW'],[10,20,'10 to 20 GW'],[20,1e9,'Over 20 GW']];
@@ -460,7 +460,7 @@
       const nm = f.properties && f.properties.name;
       const v = vals[nm] || 0;
       return { type: 'Feature', geometry: f.geometry,
-        properties: { name: nm, value: v, color: v > 0 ? binColor(v, m) : '#e9e6df', height: v * 60 } };
+        properties: { name: nm, value: v, color: v > 0 ? binColor(v, m) : '#e8eef3', height: v * 60 } };
     }) };
     ST.byName = {}; rows.forEach(r => { ST.byName[r.name] = r; ST.byName[r.raw] = r; });
     return { gj, max, rows };
