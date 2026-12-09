@@ -1153,6 +1153,7 @@
 
   /* ---------- tabs ---------- */
   const TAB_ICON = {
+    sim: '<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
     overview: '<path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>',
     resource: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     technology: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
@@ -1166,6 +1167,7 @@
     { id: 'technology', label: 'Technology' },
     { id: 'costs', label: 'Economics' },
     { id: 'new', label: 'New' },
+    { id: 'sim', label: 'Simulator' },
     { id: 'data', label: 'Data' },
   ];
   let current = 'overview';
@@ -1209,6 +1211,7 @@
       sec.setAttribute('role', 'tabpanel');
       sec.setAttribute('aria-labelledby', 'tab-' + t.id);
       if (t.id === 'data') { sec.innerHTML = notesHTML(); host.appendChild(sec); return; }
+      if (t.id === 'sim') { sec.innerHTML = simHTML(); host.appendChild(sec); return; }
       const grid = document.createElement('div');
       grid.className = 'grid';
       PANELS.filter(p => p.tab === t.id).forEach(p => grid.appendChild(makeCard(p)));
@@ -1231,6 +1234,7 @@
 
   function mountTab(tab) {
     if (tab === 'data') return;
+    if (tab === 'sim') { const sec = document.getElementById('v-sim'); if (sec) initSim(sec); return; }
     if (tab === 'new' && !NEWT) {
       fetch('data/newtab.json').then(r => r.json()).then(d => { NEWT = d; mountTab('new'); }).catch(() => {});
       return;
@@ -1482,6 +1486,274 @@
     setTimeout(() => { mountTab(current); charts.forEach(c => c.resize()); }, 1200);
     const foot = $('#footsrc');
     if (foot) foot.textContent = `Data to ${X.year_last} · ${fmt(X.potential_countries)} countries and areas in the potential dataset`;
+  }
+
+  /* ---------- simulator ---------- */
+  const SIM_MARKETS = [
+    { k: 'uk', n: 'UK', tariff: 271, shape: 2.33, scale: 11.239, capex: 7600000, opex: 210000 },
+    { k: 'fra', n: 'France Atl.', tariff: 240, shape: 1.88, scale: 9.62, capex: 4200000, opex: 82000 },
+    { k: 'frm', n: 'France Med.', tariff: 240, shape: 1.67, scale: 10.37, capex: 4200000, opex: 82000 },
+    { k: 'esp', n: 'Spain', tariff: 220, shape: 2.00, scale: 9.50, capex: 4000000, opex: 128000 },
+    { k: 'prt', n: 'Portugal', tariff: 198, shape: 1.80, scale: 9.00, capex: 4000000, opex: 138000 },
+    { k: 'nld', n: 'Netherlands', tariff: 220, shape: 2.18, scale: 10.00 },
+    { k: 'ita', n: 'Italy', tariff: 200, shape: 1.8714, scale: 8.749, capex: 5000000, opex: 141000 },
+    { k: 'grc', n: 'Greece', tariff: 195, shape: 1.60, scale: 8.20 },
+    { k: 'dnk', n: 'Denmark', tariff: 190, shape: 2.17, scale: 11.44, capex: 5500000, opex: 200000 },
+    { k: 'nor', n: 'Norway', tariff: 190, shape: 1.92, scale: 10.74, capex: 5030000, opex: 138000 },
+  ];
+  const SIM = { mark: null, charts: {}, busy: false, marketLcoe: {} };
+
+  function simField(id, label, unit, val, fixed) {
+    return `<div class="sim-f"><label for="sim-${id}">${label}` +
+      (fixed ? `<button type="button" class="sim-fix" data-fix="${id}" aria-pressed="false"><i></i>fixed</button>` : '') +
+      `</label><div class="sim-box"><input id="sim-${id}" type="text" inputmode="decimal" value="${val}"><span>${unit}</span></div></div>`;
+  }
+
+  function simHTML() {
+    const chips = SIM_MARKETS.map(m => `<button type="button" class="sim-chip${m.k === 'uk' ? ' on' : ''}" data-mkt="${m.k}">${m.n}</button>`).join('');
+    return `<div class="sim-wrap">
+    <div class="sim-head">
+      <h1>Price a wind farm</h1>
+      <p class="sim-sub">Ten markets, a thousand runs, and the spread around the answer.</p>
+    </div>
+    <div class="sim-layout">
+      <aside class="sim-rail">
+        <h2>Market</h2>
+        <div class="sim-markets">${chips}</div>
+        <div class="sim-grp"><h2>Farm</h2>
+          ${simField('size', 'Capacity', 'MW', '1,000')}
+          ${simField('life', 'Project life', 'years', '20')}
+        </div>
+        <div class="sim-grp"><h2>Finance</h2>
+          ${simField('equity', 'Equity share', '%', '30.0', 1)}
+          ${simField('infl', 'Inflation', '%', '4.33', 1)}
+          ${simField('rate', 'Debt interest', '%', '8.10', 1)}
+          ${simField('tax', 'Corporate tax', '%', '24.0')}
+          ${simField('fit', 'Feed-in tariff', '$/MWh', '271')}
+        </div>
+        <div class="sim-grp"><h2>Cost</h2>
+          ${simField('capex', 'CAPEX', '$/MW', '7,600,000')}
+          ${simField('opex', 'OPEX', '$/MW·yr', '210,000', 1)}
+        </div>
+        <div class="sim-grp"><h2>Resource</h2>
+          ${simField('cf', 'Capacity factor', '%', '45.0')}
+          ${simField('k', 'Weibull shape', 'k', '2.33')}
+          ${simField('c', 'Weibull scale', 'm/s', '11.24')}
+        </div>
+        <button class="sim-run" id="sim-run">Run 1,000 paths</button>
+        <div class="sim-last"><span>Last run</span><b id="sim-stamp">not yet</b></div>
+      </aside>
+      <main class="sim-main">
+        <section class="sim-hero">
+          <div class="sim-k">Levelised cost, median of 1,000 paths</div>
+          <div class="sim-big"><b id="sim-lcoe">—</b><u>/MWh</u></div>
+          <div class="sim-range"><div class="sim-track"><i id="sim-span"></i><b id="sim-mark"></b></div>
+            <div class="sim-ends"><span id="sim-lo">5th</span><span id="sim-hi">95th</span></div></div>
+          <div class="sim-tiles">
+            <div class="sim-tile"><div class="sim-k">Simplified LCOE</div><b id="sim-slcoe">—</b><small id="sim-slcoe-r">&nbsp;</small></div>
+            <div class="sim-tile"><div class="sim-k">WACC</div><b id="sim-wacc">—</b><small id="sim-wacc-r">&nbsp;</small></div>
+            <div class="sim-tile"><div class="sim-k">Return on equity</div><b id="sim-roe">—</b><small id="sim-roe-r">&nbsp;</small></div>
+          </div>
+        </section>
+        <section class="sim-card">
+          <h3>LCOE distribution, 1,000 paths</h3>
+          <p class="sim-unit">Levelised cost of electricity (USD/MWh), fixed vs simulated inputs as set on the left</p>
+          <div id="sim-hist" class="sim-plot"></div>
+        </section>
+        <section class="sim-card">
+          <h3>Cost of capital through the project life</h3>
+          <p class="sim-unit">Real WACC (%), median path with the 5th to 95th percentile band</p>
+          <div id="sim-fan" class="sim-plot"></div>
+        </section>
+        <section class="sim-card">
+          <h3>LCOE by market preset</h3>
+          <p class="sim-unit">Median levelised cost under each market's own defaults (USD/MWh), 150 paths each</p>
+          <div id="sim-mkt" class="sim-plot"></div>
+        </section>
+        <p class="sim-foot">Built on the MARINEWIND LCOE tool, University of York, Department of Economics and Related Studies.</p>
+      </main>
+    </div></div>`;
+  }
+
+  function simNum(id) {
+    const el = document.getElementById('sim-' + id);
+    if (!el) return NaN;
+    return parseFloat(String(el.value).replace(/[^0-9.\-]/g, ''));
+  }
+  function simFixed(id) {
+    const b = document.querySelector('.sim-fix[data-fix="' + id + '"]');
+    return b ? b.getAttribute('aria-pressed') !== 'false' : false;
+  }
+  function simParams() {
+    const life = simNum('life');
+    if (!(life >= 1 && life <= 50)) return { err: 'Project life must be 1 to 50 years.' };
+    const tax = simNum('tax');
+    if (!(tax >= 0 && tax < 50)) return { err: 'Corporate tax must be under 50 per cent.' };
+    const eq = simNum('equity');
+    if (!(eq > 0 && eq < 100)) return { err: 'Equity share must be between 0 and 100 per cent.' };
+    return {
+      Sizefarm: simNum('size'), lifetime: life, shareEquity: eq, inflationRate: simNum('infl'),
+      interestDebt: simNum('rate'), corporateTax: tax, elecPrice: simNum('fit'),
+      capex: simNum('capex'), opex: simNum('opex'), simplifiedCF: simNum('cf'),
+      shapeK: simNum('k'), scaleC: simNum('c'),
+      fixshareEquity: simFixed('equity'), fixinflationRate: simFixed('infl'),
+      fixinterestDebt: simFixed('rate'), fixopex: simFixed('opex'), iters: 1000,
+    };
+  }
+
+  function simMoney(v) { return '$' + v.toFixed(1); }
+
+  function simPaint(r) {
+    const L = r.lcoe;
+    $('#sim-lcoe').textContent = simMoney(L.p50);
+    $('#sim-lo').textContent = simMoney(L.p5) + ' · 5th';
+    $('#sim-hi').textContent = '95th · ' + simMoney(L.p95);
+    const span = Math.max(0.001, L.p95 - L.p5);
+    $('#sim-span').style.left = '0%';
+    $('#sim-span').style.right = '0%';
+    $('#sim-mark').style.left = Math.min(100, Math.max(0, (L.p50 - L.p5) / span * 100)) + '%';
+    $('#sim-slcoe').textContent = simMoney(r.slcoe.p50);
+    $('#sim-slcoe-r').textContent = '5th to 95th: ' + simMoney(r.slcoe.p5) + ' to ' + simMoney(r.slcoe.p95);
+    $('#sim-wacc').textContent = r.wacc.p50.toFixed(1) + '%';
+    $('#sim-wacc-r').textContent = '5th to 95th: ' + r.wacc.p5.toFixed(1) + ' to ' + r.wacc.p95.toFixed(1);
+    $('#sim-roe').textContent = r.roe.p50.toFixed(1) + '%';
+    $('#sim-roe-r').textContent = '5th to 95th: ' + r.roe.p5.toFixed(1) + ' to ' + r.roe.p95.toFixed(1);
+    $('#sim-stamp').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    simHist(r.values);
+    simFan(r.years);
+  }
+
+  function simUnit(c, id, text) {
+    const g = c.getModel() && c.getModel().getComponent('grid');
+    const r = g && g.coordinateSystem && g.coordinateSystem.getRect();
+    if (!r) return;
+    c.setOption({ graphic: [{ id: id, type: 'text', left: Math.round(r.x), top: Math.max(2, Math.round(r.y) - 16),
+      silent: true, style: { text: text, fill: '#5b666d', fontSize: 10.5, fontWeight: 600 } }] }, { silent: true, lazyUpdate: false });
+  }
+
+  function simBase() {
+    return {
+      animationDuration: 420, textStyle: { fontFamily: 'Figtree, "Helvetica Neue", Arial, sans-serif' },
+      grid: { left: 4, right: 26, top: 34, bottom: 22, containLabel: true },
+      tooltip: { confine: true, backgroundColor: '#fff', borderColor: '#e3e3dd', textStyle: { color: '#0f172a', fontSize: 12 } },
+    };
+  }
+
+  function simHist(values) {
+    const el = document.getElementById('sim-hist');
+    if (!el) return;
+    let c = SIM.charts.hist;
+    if (!c) { c = echarts.init(el, null, { renderer: 'canvas' }); SIM.charts.hist = c; }
+    const lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
+    const n = 34, w = (hi - lo) / n, bins = new Array(n).fill(0);
+    values.forEach(v => { bins[Math.min(n - 1, Math.floor((v - lo) / w))] += 1; });
+    const med = values.slice().sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    const data = bins.map((v, i) => ({ value: v, itemStyle: { color: Math.abs(lo + (i + 0.5) * w - med) < w ? '#0073a7' : '#c3ccd4' } }));
+    c.setOption(Object.assign(simBase(), {
+      xAxis: { type: 'category', data: bins.map((v, i) => Math.round(lo + i * w)), axisLine: { lineStyle: { color: '#e3e3dd' } }, axisTick: { show: false }, axisLabel: { color: '#5b666d', fontSize: 11, interval: 5 } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f0f1ef' } }, axisLabel: { color: '#5b666d', fontSize: 11 } },
+      series: [{ type: 'bar', data: data, barCategoryGap: '12%', markLine: {
+        symbol: 'none', silent: true, label: { formatter: 'median ' + med.toFixed(1), color: '#0f172a', fontSize: 11, position: 'insideEndTop' },
+        lineStyle: { color: '#0f172a', width: 1.5 }, data: [{ xAxis: Math.round(med - lo) }] } }],
+      tooltip: { trigger: 'axis', formatter: p => Math.round(p[0].axisValue) + ' USD/MWh: ' + p[0].value + ' paths' },
+    }), true);
+    simUnit(c, 'simu', 'paths');
+    setTimeout(() => { c.resize(); simUnit(c, 'simu', 'paths'); }, 60);
+  }
+
+  function simFan(years) {
+    const el = document.getElementById('sim-fan');
+    if (!el) return;
+    let c = SIM.charts.fan;
+    if (!c) { c = echarts.init(el, null, { renderer: 'canvas' }); SIM.charts.fan = c; }
+    const x = years.map(y => y.year);
+    c.setOption(Object.assign(simBase(), {
+      legend: { bottom: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: '#5b666d', fontSize: 11 } },
+      grid: { left: 4, right: 30, top: 34, bottom: 52, containLabel: true },
+      xAxis: { type: 'category', data: x, boundaryGap: false, axisLine: { lineStyle: { color: '#e3e3dd' } }, axisTick: { show: false }, axisLabel: { color: '#5b666d', fontSize: 11, interval: Math.max(0, Math.round(x.length / 5) - 1) } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f0f1ef' } }, axisLabel: { color: '#5b666d', fontSize: 11, formatter: v => v.toFixed(0) } },
+      series: [
+        { name: '5th to 95th percentile', type: 'line', data: years.map(y => y.p5), symbol: 'none', lineStyle: { width: 0 }, stack: 'band', silent: true, tooltip: { show: false } },
+        { name: '5th to 95th percentile', type: 'line', data: years.map(y => y.p95 - y.p5), symbol: 'none', lineStyle: { width: 0 }, stack: 'band', areaStyle: { color: 'rgba(0,115,167,.16)' }, silent: true },
+        { name: 'Median', type: 'line', data: years.map(y => y.p50), symbol: 'none', lineStyle: { width: 1.8, color: '#0073a7' }, itemStyle: { color: '#0073a7' } },
+      ],
+      tooltip: { trigger: 'axis', formatter: p => 'Year ' + p[0].axisValue + ': median ' + p[2].value.toFixed(1) + '%' },
+    }), true);
+    simUnit(c, 'simf', '%');
+    setTimeout(() => { c.resize(); simUnit(c, 'simf', '%'); }, 60);
+  }
+
+  function simMarkets() {
+    const el = document.getElementById('sim-mkt');
+    if (!el) return;
+    let c = SIM.charts.mkt;
+    if (!c) { c = echarts.init(el, null, { renderer: 'canvas' }); SIM.charts.mkt = c; }
+    const rows = Object.keys(SIM.marketLcoe).map(k => ({ k: k, v: SIM.marketLcoe[k] })).sort((a, b) => b.v - a.v);
+    if (!rows.length) return;
+    const name = k => (SIM_MARKETS.find(m => m.k === k) || {}).n || k;
+    c.setOption(Object.assign(simBase(), {
+      grid: { left: 4, right: 62, top: 34, bottom: 18, containLabel: true },
+      xAxis: { type: 'value', splitLine: { show: false }, axisLabel: { show: false }, axisLine: { show: false } },
+      yAxis: { type: 'category', inverse: true, data: rows.map(r => name(r.k)), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#334155', fontSize: 11.5 } },
+      series: [{ type: 'bar', barWidth: 16, data: rows.map(r => ({ value: +r.v.toFixed(1), itemStyle: { color: r.k === SIM.mark ? '#0073a7' : '#c3ccd4' } })),
+        label: { show: true, position: 'right', color: '#5b666d', fontSize: 11, formatter: p => p.value.toFixed(1) } }],
+      tooltip: { trigger: 'item', formatter: p => p.name + ': ' + p.value + ' USD/MWh' },
+    }), true);
+    simUnit(c, 'simm', 'USD/MWh');
+    setTimeout(() => { c.resize(); simUnit(c, 'simm', 'USD/MWh'); }, 60);
+  }
+
+  function simRun() {
+    if (SIM.busy) return;
+    const p = simParams();
+    if (p.err) { $('#sim-stamp').textContent = p.err; return; }
+    SIM.busy = true;
+    const btn = $('#sim-run');
+    btn.textContent = 'Running…';
+    setTimeout(() => {
+      try {
+        const r = Sim.simulate(p);
+        simPaint(r);
+        if (!Object.keys(SIM.marketLcoe).length) {
+          const base = Object.assign({}, p);
+          SIM_MARKETS.filter(m => m.capex && m.opex).forEach(m => {
+            const q = Object.assign({}, base, { capex: m.capex, opex: m.opex, elecPrice: m.tariff, shapeK: m.shape, scaleC: m.scale, iters: 150 });
+            SIM.marketLcoe[m.k] = Sim.simulate(q).lcoe.p50;
+          });
+          simMarkets();
+        }
+        btn.textContent = 'Run 1,000 paths';
+      } catch (e) {
+        $('#sim-stamp').textContent = 'Run failed: ' + e.message;
+        btn.textContent = 'Run 1,000 paths';
+      }
+      SIM.busy = false;
+    }, 40);
+  }
+
+  function initSim(sec) {
+    if (sec.dataset.wired) return;
+    sec.dataset.wired = '1';
+    sec.querySelectorAll('.sim-chip').forEach(ch => ch.addEventListener('click', () => {
+      sec.querySelectorAll('.sim-chip').forEach(x => x.classList.remove('on'));
+      ch.classList.add('on');
+      SIM.mark = ch.dataset.mkt;
+      const m = SIM_MARKETS.find(x => x.k === SIM.mark);
+      if (!m) return;
+      const set = (id, v) => { const el = document.getElementById('sim-' + id); if (el && v !== undefined) el.value = v; };
+      set('fit', m.tariff); set('k', m.shape); set('c', m.scale);
+      if (m.capex) set('capex', m.capex.toLocaleString('en-US'));
+      if (m.opex) set('opex', m.opex.toLocaleString('en-US'));
+      if (SIM.charts.mkt) simMarkets();
+    }));
+    sec.querySelectorAll('.sim-fix').forEach(b => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'false';
+      b.setAttribute('aria-pressed', String(!on));
+      b.classList.toggle('on', !on);
+    }));
+    $('#sim-run').addEventListener('click', simRun);
+    SIM.mark = 'uk';
+    simRun();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
