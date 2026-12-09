@@ -245,6 +245,12 @@
     { tab: 'new', kind: 'svg', id: 'scour', span: 'half', h: 'h400', title: 'The seabed erodes, so it is armoured', unit: 'Scour protection around a monopile', src: 'Structural description.', build: 'scour' },
     { tab: 'new', kind: 'svg', id: 'landfall', span: 'half', h: 'h400', title: 'The beach is drilled, not dug', unit: 'Horizontal directional drilling at the landfall', src: 'Structural description.', build: 'landfall' },
     { tab: 'new', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: 'Repair happens at height', unit: 'Blade work in the field', src: 'Structural description.', build: 'repair' },
+    { tab: 'new', kind: 'svg', id: 'cablelay', span: 'full', h: 'h400', title: 'A second ship lays the cable', unit: 'Cable-laying vessel, carousel to seabed', src: 'Structural description.', build: 'cablelay' },
+    { tab: 'new', kind: 'svg', id: 'heli', span: 'half', h: 'h400', title: 'When the boat cannot get alongside', unit: 'Helicopter winching to a platform', src: 'Structural description.', build: 'heli' },
+    { tab: 'new', kind: 'svg', id: 'lidar', span: 'half', h: 'h400', title: 'The wind gets measured before anything is built', unit: 'Floating LiDAR buoy', src: 'Structural description.', build: 'lidar' },
+    { tab: 'new', kind: 'svg', id: 'floatsub', span: 'half', h: 'h400', title: 'Floating farms need a substation that floats', unit: 'Semi-submersible substation', src: 'Structural description.', build: 'floatsub' },
+    { tab: 'new', kind: 'svg', id: 'solar', span: 'half', h: 'h400', title: 'Solar between the turbines', unit: 'Concept, not deployed at scale', src: 'Concept illustration. No deployment figures behind this card.', build: 'solar' },
+    { tab: 'new', kind: 'svg', id: 'island', span: 'half', h: 'h400', title: 'A hub built on sand', unit: 'Concept, energy island', src: 'Concept illustration. No deployment figures behind this card.', build: 'island' },
     { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Direct drive or gearbox, what the build queue says", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
     { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Turbine and foundation types, 2026", unit: "GW · operating fleet against pipeline · water depth at the project site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
 
@@ -1776,6 +1782,44 @@
 
   svgBuild.repair = () => techHalf('rp', 'Repair happens at height', 'A technician working on a blade tip from a platform.',
     'repair', [['Rope access', 'no crane, no tow to port'], ['Leading edge', 'the erosion that drives the visit'], ['Weather', 'the job waits for a calm day']], 258);
+
+  svgBuild.cablelay = () => {
+    const W = 1180;
+    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cl-t cl-d" font-family="Inter, system-ui, sans-serif">
+      <title id="cl-t">A second ship lays the cable</title>
+      <desc id="cl-d">A cable ship with a carousel, a tensioner and a stern A frame paying cable into the sea.</desc>
+      <image x="10" y="20" width="480" height="280" href="assets/img/cablelay.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts([
+        ['Carousel', 'the whole cable comes out on one drum'],
+        ['Tensioner', 'holds the weight so the cable does not run away'],
+        ['A-frame', 'guides it over the stern into the water'],
+        ['Burial', 'a plough or jet trencher follows behind']
+      ], 530, 72, 62)}
+      <text x="530" y="300" font-size="11.5" fill="#5b666d">The installation vessel sets the steel. A different ship lays the copper.</text>
+    </svg>`;
+  };
+
+  const concept = (id, title, desc, img, rows) => `<svg viewBox="0 0 560 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="${id}-t ${id}-d" font-family="Inter, system-ui, sans-serif">
+      <title id="${id}-t">${title}</title>
+      <desc id="${id}-d">${desc}</desc>
+      <image x="4" y="34" width="256" height="232" href="assets/img/${img}.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts(rows, 276, 84, 70)}
+    </svg>`;
+
+  svgBuild.solar = () => concept('so', 'Solar between the turbines', 'Floating panels moored between two turbine foundations.',
+    'solar', [['Shares the cable', 'and the consent'], ['Low capacity', 'per hectare of sea'], ['Pilot stage', 'no commercial fleet yet']]);
+
+  svgBuild.island = () => concept('is', 'A hub built on sand', 'An artificial island gathering cables from many farms.',
+    'island', [['One landing point', 'for a whole sea basin'], ['Cost', 'the reason it stays a plan'], ['Maintenance base', 'comes free with the island']]);
+
+  svgBuild.heli = () => concept('he', 'When the boat cannot get alongside', 'A helicopter winching a technician onto a platform deck.',
+    'heli', [['Winching', 'no landing needed'], ['Sea state', 'the fallback when boats stand off'], ['Certification', 'the limit is people, not aircraft']]);
+
+  svgBuild.lidar = () => concept('li', 'The wind gets measured first', 'A floating buoy with a mast and solar panels, moored over the site.',
+    'lidar', [['Wind profile', 'measured through the rotor height'], ['No met mast', 'cheaper and relocatable'], ['Two years', 'before a final investment decision']]);
+
+  svgBuild.floatsub = () => concept('fs', 'Floating farms need a floating substation', 'A semi-submersible platform carrying transformers and switchgear.',
+    'floatsub', [['Transformer at sea', 'same job, on a hull'], ['Dynamic cable', 'in and out, both flexing'], ['Only for floating', 'fixed farms use a jacketed topside']]);
 
   function boot() {
     injectIcons();
