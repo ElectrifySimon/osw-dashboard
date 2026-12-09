@@ -37,6 +37,10 @@ def main():
             shutil.rmtree(dst)
         shutil.copytree(ROOT / d, dst)
 
+
+    (OUT / "data").mkdir(exist_ok=True)
+    shutil.copy2(ROOT / "data" / "pipeline.json", OUT / "data" / "pipeline.json")
+
     # assert the artefacts the page needs are present
     for rel in ("vendor/echarts.min.js", "vendor/fonts/montserrat-var.woff2",
                 "vendor/fonts/inter-var.woff2", "assets/app.js"):
