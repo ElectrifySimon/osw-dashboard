@@ -79,3 +79,17 @@ Editing pass on the long read after a review called the text unedited. Six defec
 - Source labels rendered "SOURCE IRENA" with no colon. Now "Source:" followed by a space, on all eight figures.
 
 Also: the 185-word cost paragraph in section 04 split in two, the regional potential list turned into an argument (two regions hold 61%), the about block de-meta'd, the last eyebrow removed, and every text block set to one measure so nothing in a section column steps in from the others.
+
+## v1.3, 9 December 2026
+
+Title ladder applied to both pages, audited with `title_audit.py` on the built files.
+
+- Brand is now a breadcrumb, identical on both pages: `Energy · Offshore wind · 2025`.
+- Long read masthead is a narrative claim, `Offshore wind must build at 10x its current pace`, 9 words, one number, no colon. One standfirst under it carries the evidence.
+- Section headings rewritten as findings with two numbers or a comparator. Rail kicker 04 is `Economics`, because `Levelised cost` trips the verb list.
+- Eight figure titles cut to 8 to 14 words, each with a verb, a number and a comparator. No chart repeats its section's number.
+- All 27 dashboard card titles rewritten to the same contract; `per cent` replaced by `%`.
+- Bug fixed: the floating-potential card read `7,144%`, from multiplying an already-percent value by 100. It now reads 71%.
+- `<title>` tags use a middot, no em dash.
+
+Long read audit: PASS. Dashboard audit: one finding, `missing rung: section`, which is the accepted shape of a tabbed dashboard.
