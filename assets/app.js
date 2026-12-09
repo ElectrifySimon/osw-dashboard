@@ -1531,9 +1531,8 @@
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="found-title found-desc" font-family="Inter, system-ui, sans-serif">
       <title id="found-title">Turbine and foundation types, 2026</title>
       <desc id="found-desc">A monopile and a floating turbine drawn side by side, with the water depth each foundation works in, and the operating fleet and pipeline split by foundation class in gigawatts.</desc>
-      ${machine(128, 150, 'monopile', 'Monopile', 'fixed to the seabed, to 40 m', `${gw(agg.pipe.mono)} GW pipeline`)}
-      ${machine(300, 150, 'jacket', 'Jacket', 'fixed, 40 to 60 m', `${gw(agg.pipe.jacket)} GW pipeline`)}
-      ${machine(492, 170, 'floating', 'Floating', 'moored, 60 m and deeper', `${gw(agg.pipe.float)} GW pipeline`)}
+      <image x="6" y="26" width="600" height="252" href="assets/img/foundations6.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="306" y="300" text-anchor="middle" font-size="11.5" fill="#5b666d">Monopile, jacket, semi-submersible, spar, tension-leg and barge, all carrying the same rotor</text>
       <g transform="translate(0,0)">
         ${bar(74, 'op')}
         ${bar(164, 'pipe')}
