@@ -1093,8 +1093,56 @@
   function boot() {
     injectIcons();
     kpiStrip();
+
+  /* --- slow water-field ground: drifting caustic contours ------------------ */
+  (function seaGround() {
+    const cv = document.getElementById('sea');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, t0 = performance.now();
+    function size() {
+      w = cv.clientWidth; h = cv.clientHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function frame(now) {
+      const t = (now - t0) / 1000;
+      ctx.clearRect(0, 0, w, h);
+      const lines = 34, step = h / (lines - 1);
+      for (let i = 0; i < lines; i++) {
+        const y = i * step;
+        const amp = 16 + 26 * Math.sin(i * 0.7 + t * 0.12);
+        const a = 0.16 + 0.09 * Math.sin(i * 0.45 + t * 0.09);
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 12) {
+          const yy = y
+            + Math.sin(x * 0.0032 + t * 0.22 + i * 0.5) * amp
+            + Math.sin(x * 0.0071 - t * 0.15 + i * 0.9) * (amp * 0.35);
+          x === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
+        }
+        ctx.strokeStyle = `rgba(23,92,132,${a})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    size();
+    window.addEventListener('resize', size);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+      else if (!raf) raf = requestAnimationFrame(frame);
+    });
+  })();
+
     buildTabs();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { show(current); } catch (e) {} });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+      document.querySelectorAll('canvas').forEach(el => {
+        const inst = (window.echarts && echarts.getInstanceByDom) ? echarts.getInstanceByDom(el.parentElement || el) : null;
+        if (inst) inst.resize();
+      });
+      try { show(current); } catch (e) {}
+    });
     buildViews();
     initDownload();
     $('#theme').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));

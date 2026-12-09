@@ -8,19 +8,19 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230073AB'/></svg>">
 <style>
 
-.sea-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:
-  radial-gradient(120% 95% at 50% -12%,#e8f1f4 0%,#f0f2f2 55%,#f1f1f1 100%)}
-.sea-bg span{position:absolute;display:block;border-radius:50%;filter:blur(64px);opacity:.7;mix-blend-mode:multiply;will-change:transform}
-.sea-bg .s1{width:62vw;height:52vw;left:-14vw;top:-10vw;background:radial-gradient(closest-side,#a9d3e2,rgba(191,224,234,0)) ;animation:drift1 54s ease-in-out infinite}
-.sea-bg .s2{width:54vw;height:46vw;right:-12vw;top:6vh;background:radial-gradient(closest-side,#cfe6d9,rgba(207,230,217,0));animation:drift2 68s ease-in-out infinite}
-.sea-bg .s3{width:48vw;height:40vw;left:18vw;bottom:-18vw;background:radial-gradient(closest-side,#b9d3e4,rgba(185,211,228,0));animation:drift3 76s ease-in-out infinite}
-.sea-bg .s4{width:38vw;height:34vw;right:6vw;bottom:-14vw;background:radial-gradient(closest-side,#dfe9f0,rgba(223,233,240,0));animation:drift4 61s ease-in-out infinite}
-.sea-bg .grain{position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
-@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(4vw,3vh,0) scale(1.08)}}
-@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.05)}50%{transform:translate3d(-5vw,2vh,0) scale(.96)}}
-@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-3vh,0) scale(1.1)}}
-@keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1.04)}50%{transform:translate3d(-3vw,-2vh,0) scale(.97)}}
+.sea-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+   radial-gradient(160% 120% at 50% -30%,#b7d3e1 0%,#c6dde7 30%,#d7e6ec 55%,#e3ecee 76%,#e9eef0 100%)}
+.sea-bg canvas{position:absolute;inset:0;width:100%;height:100%}
+.sea-bg::before,.sea-bg::after{content:"";position:absolute;width:52vw;height:44vh;border-radius:50%;filter:blur(90px);mix-blend-mode:soft-light;opacity:.9;pointer-events:none}
+.sea-bg::before{left:-10vw;top:-8vh;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0));animation:shim1 38s ease-in-out infinite}
+.sea-bg::after{right:-8vw;bottom:-12vh;background:radial-gradient(closest-side,rgba(126,190,214,.75),rgba(126,190,214,0));animation:shim2 52s ease-in-out infinite}
+@keyframes shim1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6vw,4vh) scale(1.12)}}
+@keyframes shim2{0%,100%{transform:translate(0,0) scale(1.06)}50%{transform:translate(-5vw,-3vh) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.sea-bg::before,.sea-bg::after{animation:none}}
+.sea-bg .grain{position:absolute;inset:0;opacity:.1;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
 .wrap{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.sea-bg canvas{display:none}}
 @media (prefers-reduced-motion:reduce){.sea-bg span{animation:none}}
 @font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/fonts/montserrat-var.woff2) format('woff2')}
 @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(vendor/fonts/instrument-sans.woff2) format('woff2')}
@@ -331,7 +331,7 @@ th[aria-sort="descending"]::after{content:" ↓"}
 </style>
 </head>
 <body>
-<div class="sea-bg" aria-hidden="true"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span><i class="grain"></i></div>
+<div class="sea-bg" aria-hidden="true"><canvas id="sea"></canvas><i class="grain"></i></div>
 <div class="wrap">
 
   <header class="mast">
