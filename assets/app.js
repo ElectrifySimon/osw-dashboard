@@ -176,7 +176,7 @@
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
-    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, bubble area to scale', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map' },
+    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Technical potential is ${fmt(Math.round(X.potential_total / X.capacity_now))} times the capacity installed today`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, shaded by class', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map' },
     { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed capacity grew ${X.capacity_multiple} times since ${X.capacity_first_year}, reaching ${fmt(X.capacity_now)} GW`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
     { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()}% of the world's offshore wind fleet`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
     { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Offshore wind generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}, ${X.generation_yoy}% more than ${X.generation_year - 1}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
@@ -466,7 +466,7 @@
     return { gj, max, rows };
   }
 
-  const SEA_RAMP = { 0: [226, 232, 230], 1: [208, 218, 216], 2: [186, 199, 197], 3: [163, 180, 177] };
+  const SEA_RAMP = { 0: [201, 210, 207], 1: [183, 196, 193], 2: [163, 179, 176], 3: [142, 160, 157] };
   const SEA_LEGEND = [[0, '0 to 200 m'], [1, '200 to 1,000 m'], [2, '1,000 to 3,000 m'], [3, '3,000 m and deeper']];
   let SEA = null, seaLoad = null;
   function ensureSea() {
@@ -569,6 +569,7 @@
 
     if (!ST.map) {
     const legend = binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')
+      + `<span class="bin"><i style="background:#e9e6df"></i>No data</span>`
       + (hostId === 'map2' ? `<span class="bin-sep">Sea depth</span>` + SEA_LEGEND.map(([bb, lab]) => `<span class="bin"><i style="background:rgb(${SEA_RAMP[bb].join(',')})"></i>${lab}</span>`).join('') : '');
       host.innerHTML = `<div class="mapbar">
         <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
