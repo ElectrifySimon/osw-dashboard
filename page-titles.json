@@ -1,1 +1,8 @@
-{"names": ["Offshore Wind Dashboard"], "pages": {"osw-dashboard": "Offshore Wind Dashboard"}}
+{
+ "names": [
+  "Offshore Wind Dashboard"
+ ],
+ "pages": {
+  "osw-dashboard": "Offshore Wind Dashboard"
+ }
+}
