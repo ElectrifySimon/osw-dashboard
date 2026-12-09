@@ -151,9 +151,9 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: 'Latest year at a glance', unit: 'Headline measures and the year they refer to', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map2', span: 'full', h: 'h400', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: 'Floating platforms carry most of the untapped potential', unit: 'Technical potential by World Bank region (GW), fixed-bottom and floating', src: 'ESMAP (2021)', draw: 'potregion' },
     { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: () => `Small island states hold ${fmt(sidsTotal())} GW of technical potential`, unit: 'Technical potential of Small Island Developing States (GW), countries above 1 GW', src: 'ESMAP (2021)', draw: 'sids' },
+    { tab: 'resource', id: 'map2', span: 'full', h: 'h330', title: () => `Floating platforms carry ${fmt(Math.round(100 * floatingShare()))}% of the untapped potential`, unit: 'Share of technical potential that needs floating platforms (%), by country and area, 2021', src: 'ESMAP (2021), Offshore wind technical potential', draw: 'map2' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: 'Technical potential by country and area', unit: 'All countries and areas in the dataset, ranked by total GW', src: 'ESMAP (2021)', kind: 'table' },
 
     /* technology */
@@ -337,7 +337,7 @@
   let WORLD_GEO = null;
   let DECK = null;
   const hexRGB = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
-  const MAPS = { map: { metric: 'potential', view: '2d' }, map2: { metric: 'share', view: '2d' } };
+  const MAPS = { map: { metric: 'potential', view: '3d' }, map2: { metric: 'share', view: '2d' } };
   const NAME_FIX = {
     'Russian Federation': 'Russia', 'United States': 'United States', 'Republic of Korea': 'Korea',
     'Democratic People\'s Republic of Korea': 'Dem. Rep. Korea', 'Viet Nam': 'Vietnam',
@@ -418,6 +418,7 @@
 
     host.innerHTML = `<div class="mapbar">
         <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
+        ${hostId === 'map' ? `<div class="mapviews" role="group" aria-label="View">${['3d','globe','2d'].map(v => `<button class="mapview${ST.view === v ? ' on' : ''}" data-view="${v}">${v === '2d' ? '2D' : v === '3d' ? '3D' : 'Globe'}</button>`).join('')}</div>` : ''}
       </div>
       <div class="mapfoot">${binsFor(m).map((b, i) => `<span class="bin"><i style="background:${RAMP[i]}"></i>${esc(b[2])}</span>`).join('')}</div>
       <div id="mapcanvas-${hostId}" class="mapcanvas"></div>`;
@@ -440,28 +441,36 @@
         const nm = f.properties && f.properties.name;
         const v = valOf(nm);
         return { type: 'Feature', geometry: f.geometry,
-          properties: { name: nm, c: v > 0 ? binColor(v, m) : '#e8eef3', h: 2000 + 260000 * Math.min(1, v / max) } };
+          properties: { name: nm, v, c: v > 0 ? binColor(v, m) : '#e8eef3', h: 20000 + 700000 * Math.min(1, v / max) } };
       }) };
       const map = new maplibregl.Map({
         container: el,
-        style: { version: 8, sources: {}, layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': isGlobe ? '#0b1220' : '#f6f9fb' } },
-        ] },
-        center: [10, 20], zoom: isGlobe ? 0.9 : 1.35, pitch: isGlobe ? 0 : 55, bearing: isGlobe ? 0 : -18,
+        style: 'https://tiles.openfreemap.org/styles/dark',
+        center: [8, 22], zoom: isGlobe ? 0.9 : 1.25, pitch: isGlobe ? 0 : 55, bearing: isGlobe ? 0 : -18,
         attributionControl: false, interactive: true, preserveDrawingBuffer: true,
       });
       DECK = map;
+      window.__MAPS = window.__MAPS || {}; window.__MAPS[hostId] = map;
       map.on('load', () => {
-        map.addSource('countries', { type: 'geojson', data: gj });
-        if (isGlobe) {
-          map.addLayer({ id: 'fill', type: 'fill', source: 'countries',
-            paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.96, 'fill-outline-color': 'rgba(255,255,255,.35)' } });
-          if (map.setProjection) map.setProjection({ type: 'globe' });
-        } else {
-          map.addLayer({ id: 'fill', type: 'fill-extrusion', source: 'countries',
-            paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'],
-              'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.95 } });
-        }
+        if (isGlobe && map.setProjection) map.setProjection({ type: 'globe' });
+        const overlay = new deck.MapboxOverlay({
+          interleaved: false,
+          layers: [new deck.GeoJsonLayer({
+            id: 'countries', data: gj,
+            filled: true, stroked: true, extruded: !isGlobe,
+            getFillColor: f => hexRGB(f.properties.c),
+            getLineColor: [255, 255, 255, 70],
+            lineWidthMinPixels: 0.5,
+            getElevation: f => f.properties.h,
+            material: { ambient: 0.55, diffuse: 0.8, shininess: 40, specularColor: [60, 80, 100] },
+            pickable: true, autoHighlight: true, highlightColor: [0, 115, 171, 140],
+          })],
+          getTooltip: ({ object }) => object && {
+            html: `<b>${object.properties.name}</b><br/>${fmt(object.properties.v)} ${MAPVIEW[m].unit}`,
+            style: { backgroundColor: t.surface, color: t.ink, fontSize: '12px', border: '1px solid ' + t.line },
+          },
+        });
+        map.addControl(overlay);
         map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
       });
     } else {
