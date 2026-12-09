@@ -181,8 +181,7 @@
   /* ---------- panels ---------- */
   const PANELS = [
     /* overview */
-    { tab: 'overview', id: 'map', span: 'full', h: 'hauto', title: () => `Five countries hold ${topShare()}% of the ${fmt(X.potential_total)} GW of technical potential`, unit: 'Top 50 countries and areas by technical potential (GW), fixed plus floating, shaded by class', src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map' },
-    { tab: 'overview', id: 'map3', span: 'full', h: 'hauto', title: () => pipelineTitle(), unit: 'Offshore wind phases of 100 MW and above by status, shelved and cancelled excluded', src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release', draw: 'pipeline' },
+        { tab: 'overview', id: 'map3', span: 'full', h: 'hauto', title: () => pipelineTitle(), unit: 'Offshore wind phases of 100 MW and above by status, shelved and cancelled excluded', src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release', draw: 'pipeline' },
     { tab: 'overview', id: 'capacity', span: 'two', h: 'h330', title: () => `Installed capacity grew ${X.capacity_multiple} times since ${X.capacity_first_year}, reaching ${fmt(X.capacity_now)} GW`, unit: `Cumulative installed capacity (GW), world, ${X.year_first} to ${X.year_last}`, src: 'IRENA (2026b), Renewable energy statistics', draw: 'capacity' },
     { tab: 'overview', id: 'regions', span: 'third', h: 'h330', title: () => `${topRegion()} holds ${topRegionShare()}% of the world's offshore wind fleet`, unit: 'Share of installed capacity by region (GW), end 2025', src: 'IRENA (2026b)', draw: 'regions' },
     { tab: 'overview', id: 'generation', span: 'half', h: 'h300', title: () => `Offshore wind generation reached ${fmt(X.generation_now, 1)} TWh in ${X.generation_year}, ${X.generation_yoy}% more than ${X.generation_year - 1}`, unit: `Offshore wind electricity generation (TWh), world, ${arr(S.generation[0], 0)} to ${X.generation_year}`, src: 'IRENA (2026b)', draw: 'generation' },
@@ -275,7 +274,7 @@
   /* ---------- builders ---------- */
   reg('capacity', () => {
     const t = tokens(); const p = PALETTE();
-    return Object.assign(base(t, { left: 4, right: 18, top: 40, bottom: 4 }), {
+    return Object.assign(base(t, { left: 4, right: 26, top: 40, bottom: 22 }), {
       legend: { show: false },
       xAxis: catAxis(t, S.capacity.map(r => r[0]), { boundaryGap: false }),
       yAxis: valAxis(t, { name: 'GW', nameTextStyle: { color: t.muted, fontSize: 10, padding: [0, 0, 0, -6] }, nameGap: 14 }),
@@ -299,11 +298,11 @@
     const t = tokens(); const p = PALETTE();
     const rows = S.regions.filter(r => r[1] !== null).sort((a, b) => b[1] - a[1]);
     const tot = rows.reduce((a, r) => a + (r[1] || 0), 0);
-    return Object.assign(base(t, { top: 40, bottom: 22 }), {
+    return Object.assign(base(t, { top: 40, bottom: 22, right: 92 }), {
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${fmt(x.value, 1)} GW</b> (${Math.round(100 * x.value / tot)}%)` },
       xAxis: xValAxis(t, { splitLine: { show: false }, axisLabel: { color: t.muted, fontSize: 11, formatter: v => compact(v) } }),
-      yAxis: catAxis(t, rows.map(r => r[0]), { axisLabel: { color: t.ink, fontSize: 12, width: 168, overflow: 'break' } }),
+      yAxis: catAxis(t, rows.map(r => r[0]), { inverse: true, axisLabel: { color: t.ink, fontSize: 12, width: 168, overflow: 'break' } }),
       series: [{
         type: 'bar', barWidth: '52%',
         data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 0 ? p[0] : '#c3ccd4' } })),
@@ -315,13 +314,13 @@
 
   reg('generation', () => {
     const t = tokens(); const p = PALETTE();
-    return Object.assign(base(t, { top: 40, bottom: 4 }), {
+    return Object.assign(base(t, { top: 40, bottom: 22 }), {
       legend: { show: false },
       xAxis: catAxis(t, S.generation.map(r => r[0]), { boundaryGap: false }),
       yAxis: valAxis(t, { name: 'TWh', nameTextStyle: { color: t.muted, fontSize: 10 }, nameGap: 14 }),
       series: [{
         type: 'line', data: S.generation.map(r => r[1]), smooth: false,
-        lineStyle: { width: 1.8, color: p[1] }, itemStyle: { color: p[1] },
+        lineStyle: { width: 1.8, color: p[0] }, itemStyle: { color: p[0] },
         symbol: 'none', areaStyle: { color: hexa(p[1], 0.12) },
       }],
     });
@@ -343,7 +342,7 @@
   reg('gap', () => {
     const t = tokens(); const p = PALETTE();
     const rows = S.deploy_gap;
-    return Object.assign(base(t, { top: 46, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 22 }), {
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${rows[x.dataIndex][0]}<br/><b>${x.value} GW</b> a year` },
       xAxis: catAxis(t, rows.map(r => /needed/i.test(r[0]) ? '2026 to 2030\nrequired each year' : '2025\nadded'), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, lineHeight: 14, width: 110, overflow: 'break' } }),
@@ -361,7 +360,7 @@
     const rows = S.ambition.filter(r => typeof r[2] === 'number').slice(0, 2);
     const labels = rows.map(r => `${r[0].replace(/\s*\(.*\)/, '')} ${r[1]}`);
     const target = rows[0] ? rows[0][2] : X.pathway_2030;
-    return Object.assign(base(t, { top: 46, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 22 }), {
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 } },
       xAxis: catAxis(t, ['Installed 2025', labels[0] || 'Pathway'], { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0, width: 90, overflow: 'break', lineHeight: 13 } }),
@@ -578,7 +577,11 @@
     const host = document.getElementById('map3');
     if (!host) return;
     if (!host.dataset.built) {
-      host.innerHTML = '<div class="mapcanvas" id="mapcanvas-map3"></div><div class="mapfoot" id="mapfoot3"></div>';
+      host.innerHTML = '<div class="mapbar"><select id="pipestage" class="mapsel" aria-label="Stage">'
+        + '<option value="-1">All stages</option>'
+        + PIPE_ST.map((x, i) => `<option value="${i}">${x[1]}</option>`).join('')
+        + '</select></div>'
+        + '<div class="mapcanvas" id="mapcanvas-map3"></div><div class="mapfoot" id="mapfoot3"></div>';
       host.dataset.built = '1';
     }
     const render = () => {
@@ -589,15 +592,22 @@
       const card = host.closest('.panel, .card, figure, article');
       const h3 = card && card.querySelector('h3');
       if (h3) h3.textContent = pipelineTitle();
-      const scatter = new deck.ScatterplotLayer({
-        id: 'pipeline-dots', data: PIPE.projects.slice().sort((a, b) => b[5] - a[5]), pickable: true,
-        radiusUnits: 'pixels', stroked: true, filled: true,
-        getPosition: d => [d[3], d[2]],
-        getRadius: d => 1.2 + Math.sqrt(d[4]) / 8,
-        getFillColor: d => PIPE_COL[d[5]].concat([232]),
-        getLineColor: [255, 255, 255, 190], lineWidthMinPixels: 0.5,
-        radiusMinPixels: 1.3, radiusMaxPixels: 14,
-      });
+      const layerFor = () => {
+        const sel = document.getElementById('pipestage');
+        const stage = sel ? parseInt(sel.value, 10) : -1;
+        const rows = PIPE.projects.filter(d => stage < 0 || d[5] === stage);
+        return new deck.ScatterplotLayer({
+          id: 'pipeline-dots', data: rows.slice().sort((a, b) => b[5] - a[5]), pickable: true,
+          radiusUnits: 'pixels', stroked: true, filled: true,
+          getPosition: d => [d[3], d[2]],
+          getRadius: d => 1.2 + Math.sqrt(d[4]) / 8,
+          getFillColor: d => PIPE_COL[d[5]].concat([232]),
+          getLineColor: [255, 255, 255, 190], lineWidthMinPixels: 0.5,
+          radiusMinPixels: 1.3, radiusMaxPixels: 14,
+          updateTriggers: { getFillColor: [stage], getRadius: [stage] },
+        });
+      };
+      const scatter = layerFor();
       if (!PIPE_MAP) {
         const map = new maplibregl.Map({
           container: document.getElementById('mapcanvas-map3'),
@@ -617,6 +627,8 @@
           });
           map.addControl(ov);
           PIPE_MAP.__ov = ov;
+          const sel = document.getElementById('pipestage');
+          if (sel) sel.addEventListener('change', () => { PIPE_MAP.__ov.setProps({ layers: [layerFor()] }); });
         });
       } else if (PIPE_MAP.__ov) {
         PIPE_MAP.__ov.setProps({ layers: [scatter] });
@@ -699,8 +711,8 @@
   reg('potregion', () => {
     const t = tokens(); const p = PALETTE();
     const rows = [...S.potential_region].sort((a, b) => (a[1] + a[2]) - (b[1] + b[2]));
-    return Object.assign(base(t, { left: 4, right: 18, top: 34, bottom: 26 }), {
-      grid: { left: 4, right: 20, top: 34, bottom: 28, containLabel: true },
+    return Object.assign(base(t, { left: 4, right: 26, top: 40, bottom: 28 }), {
+      grid: { left: 4, right: 26, top: 40, bottom: 28, containLabel: true },
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
@@ -716,8 +728,8 @@
     const t = tokens(); const p = PALETTE();
     const rows = [...S.sids_potential].map(r => ({ n: r[0], f: r[1] || 0, fl: r[2] || 0, tot: (r[1] || 0) + (r[2] || 0) }))
       .filter(r => r.tot >= 1).sort((a, b) => b.tot - a.tot).slice(0, 12).reverse();
-    return Object.assign(base(t, { left: 4, right: 18, top: 34, bottom: 26 }), {
-      grid: { left: 4, right: 20, top: 34, bottom: 28, containLabel: true },
+    return Object.assign(base(t, { left: 4, right: 26, top: 40, bottom: 28 }), {
+      grid: { left: 4, right: 26, top: 40, bottom: 28, containLabel: true },
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, textStyle: { color: t.muted, fontSize: 11 } },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' GW' },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
@@ -732,7 +744,7 @@
   reg('additions', () => {
     const t = tokens(); const p = PALETTE();
     const peak = peakOf(S.additions);
-    return Object.assign(base(t, { top: 46, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 22 }), {
       legend: { show: false },
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 1) + ' GW' },
       xAxis: catAxis(t, S.additions.map(r => r[0])),
@@ -762,7 +774,7 @@
 
   reg('size', () => {
     const t = tokens(); const p = PALETTE();
-    return Object.assign(base(t, { top: 46, bottom: 6 }), {
+    return Object.assign(base(t, { top: 46, bottom: 22 }), {
       legend: { show: false },
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v) + ' MW' },
       xAxis: catAxis(t, S.project_size.map(r => r[0]), { boundaryGap: false }),
@@ -793,7 +805,7 @@
     const rows = [...S.top10].sort((a, b) => b[2] - a[2]);
     return Object.assign(base(t, { top: 40, bottom: 22 }), {
       legend: { show: false },
-      grid: { left: 4, right: 22, top: 34, bottom: 18, containLabel: true },
+      grid: { left: 4, right: 26, top: 40, bottom: 22, containLabel: true },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 2) + ' GW' },
       xAxis: xValAxis(t, { axisLabel: { color: t.muted, fontSize: 10, formatter: v => compact(v) } }),
       yAxis: catAxis(t, rows.map(r => shortName(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, width: 110, overflow: 'break' } }),
@@ -805,10 +817,10 @@
     const t = tokens(); const p = PALETTE();
     const cats = S.lcoe.map(r => r[0]);
     const seriesDef = [
-      { n: 'Global', i: 1, c: p[0], w: 2.6, sym: true },
-      { n: 'Asia', i: 2, c: p[1], w: 1.6, sym: false },
-      { n: 'Europe', i: 3, c: p[2], w: 1.6, sym: false },
-      { n: 'North America', i: 4, c: p[3], w: 1.6, sym: false },
+      { n: 'Global', i: 1, c: p[0], w: 1.8, sym: false },
+      { n: 'Asia', i: 2, c: p[1], w: 1.8, sym: false },
+      { n: 'Europe', i: 3, c: p[2], w: 1.8, sym: false },
+      { n: 'North America', i: 4, c: p[3], w: 1.8, sym: false },
     ].filter(s => S.lcoe.some(r => typeof r[s.i] === 'number'));
     return Object.assign(base(t, { top: 46, bottom: 26 }), {
       legend: { bottom: 0, left: 0, icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 14, textStyle: { color: t.muted, fontSize: 11 } },
@@ -818,7 +830,7 @@
       series: seriesDef.map(s => ({
         name: s.n, type: 'line', data: S.lcoe.map(r => (typeof r[s.i] === 'number' ? r[s.i] : null)),
         lineStyle: { width: s.w, color: s.c }, itemStyle: { color: s.c },
-        symbol: s.sym ? 'circle' : 'none', symbolSize: 4, connectNulls: true,
+        symbol: 'none', symbolSize: 0, connectNulls: true,
         areaStyle: s.n === 'Global' ? areaStyle(t, 0.09) : undefined,
       })),
     });
@@ -873,7 +885,7 @@
   reg('invest', () => {
     const t = tokens(); const p = PALETTE();
     const rows = S.invest_gap;
-    return Object.assign(base(t, { top: 36, bottom: 4 }), {
+    return Object.assign(base(t, { top: 40, bottom: 22 }), {
       legend: { show: false },
       tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${x.name}<br/><b>${x.value} bn USD</b> a year` },
       xAxis: catAxis(t, rows.map(r => String(r[0])), { axisLabel: { color: t.muted, fontSize: 10, interval: 0, width: 70, overflow: 'break', lineHeight: 12 } }),
