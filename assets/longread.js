@@ -95,22 +95,29 @@
   };
 
   const fig4 = () => {
-    const o = base({ bottom: 30 });
-    o.legend = legend({ data: ['Global', 'Asia', 'Europe', 'North America'] });
-    o.tooltip.valueFormatter = v => v === null ? 'n/a' : (v * 100).toFixed(1) + ' c/kWh';
-    o.xAxis = cat(S.lcoe.map(r => r[0]), { boundaryGap: false });
+    const o = base({ bottom: 6 });
+    o.tooltip.trigger = 'item';
+    o.tooltip.formatter = p => `${p.name}<br/><b>${(p.value * 100).toFixed(1)} c/kWh</b>`;
+    const rows = S.lcoe.map(r => [String(r[0]), r[1]]);
+    o.xAxis = cat(rows.map(r => r[0]), { axisLabel: { color: C.muted, fontSize: 12, interval: 0, fontFamily: FONT } });
     o.yAxis = val({
       name: 'USD/kWh', nameTextStyle: { color: C.muted, fontSize: 10 }, nameGap: 16,
       axisLabel: { color: C.muted, fontSize: 11, fontFamily: FONT, formatter: v => (v * 100).toFixed(0) + 'c' },
     });
-    const defs = [['Global', 1, C.blue, 2.8], ['Asia', 2, C.teal, 1.6], ['Europe', 3, C.accent, 1.6], ['North America', 4, C.muted, 1.6]];
-    o.series = defs.map(d => ({
-      name: d[0], type: 'line',
-      data: S.lcoe.map(r => typeof r[d[1]] === 'number' ? r[d[1]] : null),
-      lineStyle: { width: d[3], color: d[2] }, itemStyle: { color: d[2] },
-      symbol: d[0] === 'Global' ? 'circle' : 'none', symbolSize: 5, connectNulls: true,
-      areaStyle: d[0] === 'Global' ? { color: 'rgba(0,115,171,.10)' } : undefined,
-    }));
+    o.series = [{
+      type: 'bar', barWidth: '34%',
+      data: rows.map((r, i) => ({
+        value: r[1],
+        itemStyle: { color: i === rows.length - 1 ? C.blue : 'rgba(0,115,171,.30)', borderRadius: [5, 5, 0, 0] },
+      })),
+      label: { show: true, position: 'top', color: C.ink, fontSize: 15, fontWeight: 700, formatter: p => (p.value * 100).toFixed(1) },
+      markLine: {
+        silent: true, symbol: 'none',
+        lineStyle: { color: C.accent, type: 'dashed', width: 1.4 },
+        label: { formatter: '62.5% lower', color: C.accent, fontSize: 11.5, fontWeight: 700, position: 'middle' },
+        data: [{ yAxis: rows[rows.length - 1][1] }],
+      },
+    }];
     return o;
   };
 
