@@ -395,7 +395,7 @@
           : hexa(t.accent, 0.18 + 0.42 * (v / top));
       parts.push(`<g class="bub" data-name="${esc(r.name)}" data-tot="${r.total}" data-fixed="${r.fixed}" data-float="${r.floating}" data-cap="${r.cap}" data-v="${v}">`);
       parts.push(`<circle cx="${x(r.lon).toFixed(1)}" cy="${y(r.lat).toFixed(1)}" r="${rad.toFixed(1)}" fill="${fill}" stroke="${t.accent}" stroke-width="${rad > 8 ? 1.2 : 0.8}" stroke-opacity="${0.35 + 0.4 * share}"/>`);
-      if (rad > 11) parts.push(`<text x="${x(r.lon).toFixed(1)}" y="${(y(r.lat) + 3.2).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="9.5" font-weight="600" fill="${t.ink}" opacity=".85" pointer-events="none">${esc(String(r.name).split(' ')[0])}</text>`);
+      if (rad > 11 && x(r.lon) > 34 && x(r.lon) < W - 34) parts.push(`<text x="${x(r.lon).toFixed(1)}" y="${(y(r.lat) + 3.2).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="9.5" font-weight="600" fill="${t.ink}" opacity=".85" pointer-events="none">${esc(String(r.name).split(' ')[0])}</text>`);
       parts.push('</g>');
     });
     parts.push(`</svg>`);
