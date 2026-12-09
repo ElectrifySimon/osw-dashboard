@@ -600,9 +600,9 @@
           id: 'pipeline-dots', data: rows.slice().sort((a, b) => b[5] - a[5]), pickable: true,
           radiusUnits: 'pixels', stroked: true, filled: true,
           getPosition: d => [d[3], d[2]],
-          getRadius: () => 4.6,
+          getRadius: () => 6.4,
           getFillColor: d => PIPE_COL[d[5]].concat([232]),
-          getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 1.4,
+          getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 2,
           autoHighlight: true, highlightColor: [21, 21, 21, 90],
           onClick: info => { if (info && info.object) openPipeModal(info.object); },
           updateTriggers: { getFillColor: [stage], getRadius: [stage] },
@@ -616,7 +616,7 @@
           center: [6, 24], zoom: 1.15, pitch: 0, bearing: 0,
           attributionControl: false, preserveDrawingBuffer: true,
         });
-        PIPE_MAP = map;
+        PIPE_MAP = map; window.__pipeMap = map;
         map.on('load', () => {
           try { (map.getStyle().layers || []).forEach(l => { if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none'); }); } catch (e) {}
           const ov = new deck.MapboxOverlay({
