@@ -1557,7 +1557,7 @@
           </div>
         </section>
         <section class="sim-card">
-          <h3>Distribution of levelised cost, 1,000 paths</h3>
+          <h3>Distribution of levelised cost, 1,000 simulations</h3>
           <p class="sim-unit">Levelised cost of electricity (USD/MWh) under the assumptions entered in the panel</p>
           <div id="sim-hist" class="sim-plot"></div>
         </section>
@@ -1568,7 +1568,7 @@
         </section>
         <section class="sim-card">
           <h3>Median levelised cost by market preset</h3>
-          <p class="sim-unit">Median levelised cost of electricity (USD/MWh) under each market preset, 150 paths per market</p>
+          <p class="sim-unit">Median levelised cost of electricity (USD/MWh) under each market preset, 150 simulations per market</p>
           <div id="sim-mkt" class="sim-plot"></div>
         </section>
         <p class="sim-foot">Built on the MARINEWIND LCOE tool, University of York, Department of Economics and Related Studies.</p>
@@ -1656,10 +1656,10 @@
       series: [{ type: 'bar', data: data, barCategoryGap: '12%', markLine: {
         symbol: 'none', silent: true, label: { formatter: 'median ' + med.toFixed(1), color: '#0f172a', fontSize: 11, position: 'insideEndTop' },
         lineStyle: { color: '#0f172a', width: 1.5 }, data: [{ xAxis: Math.round(med - lo) }] } }],
-      tooltip: { trigger: 'axis', formatter: p => Math.round(p[0].axisValue) + ' USD/MWh: ' + p[0].value + ' paths' },
+      tooltip: { trigger: 'axis', formatter: p => Math.round(p[0].axisValue) + ' USD/MWh: ' + p[0].value + ' simulations' },
     }), true);
-    simUnit(c, 'simu', 'paths');
-    setTimeout(() => { c.resize(); simUnit(c, 'simu', 'paths'); }, 60);
+    simUnit(c, 'simu', 'simulations');
+    setTimeout(() => { c.resize(); simUnit(c, 'simu', 'simulations'); }, 60);
   }
 
   function simFan(years) {
