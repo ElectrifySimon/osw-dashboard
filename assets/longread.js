@@ -78,9 +78,9 @@
   const fig2 = () => {
     const o = base({ bottom: 6, right: 10 });
     o.tooltip.trigger = 'item';
-    o.tooltip.formatter = p => `${p.name.replace('<br>', ' ')}<br/><b>${p.value} GW</b> a year`;
+    o.tooltip.formatter = p => `${p.name.replace('\n', ' ')}<br/><b>${p.value} GW</b> a year`;
     const narrow = window.innerWidth < 620;
-    o.xAxis = cat(narrow ? ['2025', '2026 to 2030,<br>each year'] : ['2025 added', '2026 to 2030,<br>required each year'], {
+    o.xAxis = cat(narrow ? ['2025', '2026 to 2030,\neach year'] : ['2025 added', '2026 to 2030,\nrequired each year'], {
       axisLabel: { color: C.muted, fontSize: narrow ? 11 : 12, interval: 0, fontFamily: FONT, lineHeight: 15 },
     });
     o.yAxis = val({ name: 'GW a year', nameTextStyle: { color: C.muted, fontSize: 10 }, nameGap: 16 });
