@@ -110,3 +110,14 @@ Long read, all seven ECharts figures rebuilt on the token set:
 - Canvas text is rebuilt after `document.fonts.ready`, so the webfont lands in the labels.
 
 Dashboard: the region donut is gone, replaced by a ranked bar chart sorted largest first with value and share labels. Patents use the six-step blue ramp rather than five neutrals. Single-series charts carry the main hue. Clearance fixed on ten cards (bottom 4 and 6 raised to 22, right 18 raised to 26, top 34 to 40). LCOE lines lose their point symbols. Footer source groups are h3, so they stop reading as document sections.
+
+## v1.5, 9 December 2026
+
+Simulator tab. The MARINEWIND LCOE tool from the University of York is ported client side, no server, no iframe.
+
+- `assets/sim.js` holds the model: Weibull wind to the IEA 15 MW power curve, capacity factor, then the three資金 calculations the original runs, 1,000 Monte Carlo paths.
+- Fidelity check: with a seeded RNG and identical parameters, the port returns LCOE 226.378 against the original's 226.370, WACC 8.68493 against 8.68493, ROE 11.32428 against 11.32426. The small LCOE gap is the median index convention on an even sample.
+- Inputs: ten market presets, then farm, finance, cost and resource. Four variables carry a `fixed` switch, exactly as the original does; they start off so the spread is the model's own.
+- Outputs: median with the 5th and 95th percentile, sLCOE, WACC and ROE, a histogram of the 1,000 paths, the real WACC path with its band, and the eight markets with complete presets ranked.
+- The unit label on each chart sits on the plot's left edge, not the card edge.
+- MARINEWIND is credited once, in the tab footer. No method prose on the page.
