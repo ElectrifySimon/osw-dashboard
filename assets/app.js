@@ -1676,9 +1676,19 @@
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="bl-t bl-d" font-family="Inter, system-ui, sans-serif">
       <title id="bl-t">The blade sets the limit</title>
       <desc id="bl-d">A three bladed rotor, blade lengths of three offshore turbine models, and a blade on a road trailer.</desc>
-      <image x="6" y="24" width="300" height="290" href="assets/img/blade_rotor.webp" preserveAspectRatio="xMidYMid meet"/>
+      <defs>
+        <radialGradient id="fr1" cx="50%" cy="50%" r="72%">
+          <stop offset="72%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/>
+        </radialGradient>
+        <mask id="fm1"><rect x="6" y="24" width="300" height="290" fill="url(#fr1)"/></mask>
+        <radialGradient id="fr2" cx="50%" cy="50%" r="72%">
+          <stop offset="72%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/>
+        </radialGradient>
+        <mask id="fm2"><rect x="900" y="52" width="266" height="220" fill="url(#fr2)"/></mask>
+      </defs>
+      <image x="6" y="24" width="300" height="290" href="assets/img/blade_rotor.webp" preserveAspectRatio="xMidYMid meet" mask="url(#fm1)"/>
       ${bars}
-      <image x="900" y="52" width="266" height="220" href="assets/img/blade_truck.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="900" y="52" width="266" height="220" href="assets/img/blade_truck.webp" preserveAspectRatio="xMidYMid meet" mask="url(#fm2)"/>
       <text x="1033" y="300" text-anchor="middle" font-size="11" fill="#5b666d">A 108 m blade on the road</text>
       <line x1="900" y1="30" x2="900" y2="320" stroke="${tokens().ink}" stroke-opacity="0.12"/>
     </svg>`;
