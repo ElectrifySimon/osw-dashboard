@@ -1651,22 +1651,21 @@
       { m: 'V236-15.0 MW', v: 115.5, c: GEAR },
       { m: 'MySE 18.5-260', v: 127.5, c: MID }
     ];
-    const X0 = 430, MAXW = 330, SC = MAXW / 127.5;
+    const X0 = 350, MAXW = 330, SC = MAXW / 127.5, VX = X0 + MAXW + 22;
     const bars = rows.map((r, i) => {
-      const y = 78 + i * 58, w = r.v * SC;
-      return `<text x="${X0}" y="${y - 8}" font-size="12" font-weight="600" fill="${tokens().ink}">${r.m}</text>
-        <rect x="${X0}" y="${y}" width="${w}" height="18" fill="${r.c}"/>
-        <text x="${X0 + w + 10}" y="${y + 14}" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${r.v.toFixed(1)} m</text>`;
+      const y = 92 + i * 74, w = r.v * SC;
+      return `<text x="${X0}" y="${y - 9}" font-size="12" font-weight="600" fill="${tokens().ink}">${r.m}</text>
+        <rect x="${X0}" y="${y}" width="${w}" height="20" fill="${r.c}"/>
+        <text x="${VX}" y="${y + 15}" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${r.v.toFixed(1)} m</text>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="bl-t bl-d" font-family="Inter, system-ui, sans-serif">
       <title id="bl-t">The blade sets the limit</title>
-      <desc id="bl-d">A three bladed rotor and a blade on a road trailer beside blade lengths of three offshore turbine models.</desc>
-      <image x="6" y="6" width="360" height="300" href="assets/img/blade_rotor.webp" preserveAspectRatio="xMidYMid meet"/>
-      <text x="135" y="268" text-anchor="middle" font-size="11" fill="#5b666d">Rotor blades carry the swept area</text>
+      <desc id="bl-d">A three bladed rotor, blade lengths of three offshore turbine models, and a blade on a road trailer.</desc>
+      <image x="6" y="24" width="300" height="290" href="assets/img/blade_rotor.webp" preserveAspectRatio="xMidYMid meet"/>
       ${bars}
-      <image x="880" y="150" width="290" height="150" href="assets/img/blade_truck.webp" preserveAspectRatio="xMidYMid meet"/>
-      <text x="1025" y="316" text-anchor="middle" font-size="11" fill="#5b666d">A 108 m blade on the road</text>
-      <line x1="880" y1="150" x2="880" y2="300" stroke="${tokens().ink}" stroke-opacity="0.12"/>
+      <image x="900" y="52" width="266" height="220" href="assets/img/blade_truck.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="1033" y="300" text-anchor="middle" font-size="11" fill="#5b666d">A 108 m blade on the road</text>
+      <line x1="900" y1="30" x2="900" y2="320" stroke="${tokens().ink}" stroke-opacity="0.12"/>
     </svg>`;
   };
 
