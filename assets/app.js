@@ -1349,6 +1349,8 @@
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.screen === tab)));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
     mountTab(tab);
+    setTimeout(markSwipable, 700);
+    setTimeout(markSwipable, 1800);
     if (history.replaceState) history.replaceState(null, '', '#' + tab);
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
@@ -1686,10 +1688,10 @@
       <image x="6" y="26" width="250" height="230" href="assets/img/towerbarge.webp" preserveAspectRatio="xMidYMid meet"/>
       <image x="236" y="46" width="130" height="216" href="assets/img/towerint.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
-        ['Tower cans', 'rolled steel sections, bolted flanges'],
-        ['Transition piece', 'transition piece, ladder and boat landing'],
+        ['Tower cans', 'rolled steel sections'],
+        ['Transition piece', 'transition piece and landing'],
         ['Connection', 'grouted or bolted to the pile'],
-        ['Hub height', 'hub height governs tip clearance']
+        ['Hub height', 'hub height sets clearance']
       ], 372, 66, 62)}
     </svg>`;
   };
@@ -1826,13 +1828,33 @@
     'lidar', [['Wind profile', 'measured through the rotor plane'], ['No met mast', 'lower cost and relocatable'], ['Two years', 'two years of data precede the decision']]);
 
   svgBuild.floatsub = () => concept('fs', 'Floating farms need a floating substation', 'A semi-submersible platform carrying transformers and switchgear.',
-    'floatsub', [['Transformer at sea', 'same function on a floating hull'], ['Dynamic cable', 'both import and export cables flex'], ['Only for floating', 'fixed-bottom farms use a jacket-mounted topside']]);
+    'floatsub', [['Transformer at sea', 'same function on a floating hull'], ['Dynamic cable', 'both import and export cables flex'], ['Only for floating', 'fixed-bottom: jacket-mounted']]);
 
   svgBuild.hydrogen = () => concept('hy', 'Offshore hydrogen production', 'A platform carrying electrolyser modules and an export pipeline.',
     'h2plat', [['Electrolyser stacks', 'split water using power from the farm'], ['Export', 'pipeline, or ammonia by ship'], ['Water', 'a supply line or desalination on board']]);
 
   svgBuild.datacentre = () => concept('dc', 'Offshore data centre', 'A platform carrying sealed server halls and seawater cooling.',
     'dcplat', [['Server halls', 'sealed modules, no windows'], ['Cooling', 'seawater heat exchangers'], ['Power', 'lands without the onshore grid']]);
+
+  function markSwipable() {
+    document.querySelectorAll('#v-new .card .plot').forEach(p => {
+      const on = p.scrollWidth > p.clientWidth + 2;
+      p.classList.toggle('sw', on);
+      const card = p.closest('.card');
+      if (!card) return;
+      const hd = card.querySelector('.hd');
+      const hint = card.querySelector('.swhint');
+      if (on && hd && !hint) {
+        const s = document.createElement('span');
+        s.className = 'swhint';
+        s.textContent = 'Swipe \u2192';
+        hd.appendChild(s);
+      } else if (!on && hint) {
+        hint.remove();
+      }
+    });
+  }
+  window.addEventListener('resize', () => setTimeout(markSwipable, 200));
 
   function boot() {
     injectIcons();
@@ -1896,7 +1918,8 @@
     show(current);
     // second mount pass: fonts and layout settle late
     setTimeout(() => mountTab(current), 400);
-    setTimeout(() => { mountTab(current); charts.forEach(c => c.resize()); }, 1200);
+    setTimeout(() => { mountTab(current); charts.forEach(c => c.resize()); markSwipable(); }, 1200);
+    markSwipable();
     const foot = $('#footsrc');
     if (foot) foot.textContent = `Data to ${X.year_last} · ${fmt(X.potential_countries)} countries and areas in the potential dataset`;
   }

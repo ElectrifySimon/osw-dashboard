@@ -220,6 +220,17 @@ h1{
 .divider::after{content:'';flex:1;height:1px;background:currentColor;opacity:.35}
 .divider span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.8;white-space:nowrap}
 .plot{width:100%;flex:1 1 auto;min-height:0}
+/* phone: keep card drawings at their designed scale and let the plot scroll sideways */
+@media (max-width:700px){
+  #v-new .card .plot{height:auto!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+    -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.25) 100%);
+            mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.25) 100%)}
+  #v-new .card .plot>svg:not(.apexcharts-svg){width:640px;min-width:640px;height:auto;display:block}
+  #v-new .card .swhint{display:inline-block;margin-top:6px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+    font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px}
+  #v-new .card.half,#v-new .card.third,#v-new .card.two{grid-column:span 12}
+}
+
 .card .src{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px;line-height:1.45}
 .card .src b{font-weight:600;color:var(--ink);letter-spacing:.02em}
 .h280 .plot{height:280px}
