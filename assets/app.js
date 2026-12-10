@@ -42,7 +42,7 @@
     window.dispatchEvent(new Event('osw-theme'));
   }
   const savedTheme = localStorage.getItem(THEME_KEY);
-  applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  applyTheme(savedTheme || 'light');
 
   /* ---------- chart primitives (read tokens at call time) ---------- */
   function tokens() {
