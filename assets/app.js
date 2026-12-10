@@ -1644,10 +1644,9 @@
       return out.join('');
     };
     const machine = (cx, w, file, label, sub) => `
-      <image x="${cx - w / 2}" y="12" width="${w * 1.3}" height="290" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
-      <line x1="${cx - w / 2}" y1="248" x2="${cx + w / 2}" y2="248" stroke="${tokens().ink}" stroke-opacity="0.28"/>
-      <text x="${cx}" y="268" text-anchor="middle" font-size="13.5" font-weight="600" fill="${tokens().ink}">${label}</text>
-      <text x="${cx}" y="285" text-anchor="middle" font-size="11.5" fill="#5b666d">${sub}</text>`;
+      <image x="${cx - w / 2}" y="6" width="${w * 1.3}" height="252" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
+      <text x="${cx}" y="286" text-anchor="middle" font-size="13.5" font-weight="600" fill="${tokens().ink}">${label}</text>
+      <text x="${cx}" y="304" text-anchor="middle" font-size="11" fill="#5b666d">${sub}</text>`;
 
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="drive-title drive-desc" font-family="Inter, system-ui, sans-serif">
       <title id="drive-title">Direct drive or gearbox, what the build queue says</title>
