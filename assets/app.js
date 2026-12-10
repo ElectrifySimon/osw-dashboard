@@ -186,6 +186,20 @@
   const buildById = {};
   function reg(id, fn) { buildById[id] = fn; }
 
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-zoom]');
+    if (!b) return;
+    const src = document.querySelector('#card-' + b.dataset.zoom + ' svg');
+    if (!src) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'zoomlayer';
+    wrap.innerHTML = `<div class="zoominner">${src.outerHTML}</div>`;
+    wrap.querySelector('svg').setAttribute('width', '1180');
+    wrap.querySelector('svg').setAttribute('height', '340');
+    wrap.addEventListener('click', () => wrap.remove());
+    document.body.appendChild(wrap);
+  });
+
   window.addEventListener('osw-theme', () => {
     if (charts.size) remountAll();
     document.querySelectorAll('[data-theme-drawn]').forEach(el => { delete el.dataset.done; el.innerHTML = ''; });
@@ -1331,6 +1345,7 @@
     const unit = typeof p.unit === 'function' ? p.unit() : p.unit;
     el.innerHTML = `<div class="hd"><h3>${esc(title)}</h3><p class="unit">${esc(unit)}</p></div>
       <div class="${p.kind === 'table' || p.kind === 'cards' ? 'tbl-host' : 'plot'}" id="${p.id}"></div>
+      ${p.kind === 'svg' ? `<button class="zoom" data-zoom="${p.id}" aria-label="Enlarge drawing">Enlarge</button>` : ''}
       ${p.desc ? `<p class="cdesc">${esc(p.desc)}</p>` : ''}
       ${p.src ? `<p class="src"><b>Source:</b> ${esc(p.src)}</p>` : ''}`;
     return el;
