@@ -232,27 +232,30 @@
     { tab: 'new', kind: 'divider', id: 'div-econ', label: 'Economics' },
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
-    { tab: 'new', kind: 'divider', id: 'div-tech', label: 'Technology' },
-    { tab: 'new', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: 'The blade sets the limit', unit: 'Metres, root to tip, offshore machines on sale in 2026', src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade' },
-    { tab: 'new', kind: 'svg', id: 'cable', span: 'full', h: 'h400', title: 'Where the cable changes technology', unit: 'GW of offshore pipeline by distance to shore, kilometres', src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release, and OpenTopoData coastline distance.', build: 'cable' },
-    { tab: 'new', kind: 'svg', id: 'tower', span: 'half', h: 'h400', title: 'The tower is a stack of bolted cans', unit: 'Offshore tower, transition piece and monopile', src: 'Structural description. No publisher figures behind this card.', build: 'tower' },
-    { tab: 'new', kind: 'svg', id: 'install', span: 'half', h: 'h400', title: 'Nothing gets installed without a jack-up', unit: 'Self-elevating installation vessel at work', src: 'Structural description. No publisher figures behind this card.', build: 'install' },
-    { tab: 'new', kind: 'svg', id: 'moorings', span: 'full', h: 'h400', title: 'Floating asks three things of the seabed', unit: 'Mooring lines, anchors and a cable that moves', src: 'Structural description. Floating pipeline share from Global Wind Power Tracker, February 2026.', build: 'moorings' },
-    { tab: 'new', kind: 'svg', id: 'om', span: 'full', h: 'h400', title: 'Distance from shore picks the boat', unit: 'Service vessels against the offshore pipeline', src: 'Vessel types described structurally. Distance split from Global Wind Power Tracker, February 2026, and OpenTopoData coastline distance.', build: 'om' },
-    { tab: 'new', kind: 'svg', id: 'array', span: 'full', h: 'h400', title: 'Inside the farm, a grid of its own', unit: 'Array cables gathering turbines onto a substation', src: 'Structural description. Average phase size from Global Wind Power Tracker, February 2026.', build: 'array' },
-    { tab: 'new', kind: 'svg', id: 'monoyard', span: 'half', h: 'h400', title: 'Monopiles start as rolled plate', unit: 'Fabrication yard', src: 'Structural description.', build: 'monoyard' },
-    { tab: 'new', kind: 'svg', id: 'bladefactory', span: 'half', h: 'h400', title: 'A blade spends a week in the mould', unit: 'Blade fabrication', src: 'Structural description.', build: 'bladefactory' },
-    { tab: 'new', kind: 'svg', id: 'scour', span: 'half', h: 'h400', title: 'The seabed erodes, so it is armoured', unit: 'Scour protection around a monopile', src: 'Structural description.', build: 'scour' },
-    { tab: 'new', kind: 'svg', id: 'landfall', span: 'half', h: 'h400', title: 'The beach is drilled, not dug', unit: 'Horizontal directional drilling at the landfall', src: 'Structural description.', build: 'landfall' },
-    { tab: 'new', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: 'Repair happens at height', unit: 'Blade work in the field', src: 'Structural description.', build: 'repair' },
-    { tab: 'new', kind: 'svg', id: 'cablelay', span: 'full', h: 'h400', title: 'A second ship lays the cable', unit: 'Cable-laying vessel, carousel to seabed', src: 'Structural description.', build: 'cablelay' },
-    { tab: 'new', kind: 'svg', id: 'heli', span: 'half', h: 'h400', title: 'When the boat cannot get alongside', unit: 'Helicopter winching to a platform', src: 'Structural description.', build: 'heli' },
-    { tab: 'new', kind: 'svg', id: 'lidar', span: 'half', h: 'h400', title: 'The wind gets measured before anything is built', unit: 'Floating LiDAR buoy', src: 'Structural description.', build: 'lidar' },
-    { tab: 'new', kind: 'svg', id: 'floatsub', span: 'half', h: 'h400', title: 'Floating farms need a substation that floats', unit: 'Semi-submersible substation', src: 'Structural description.', build: 'floatsub' },
-    { tab: 'new', kind: 'svg', id: 'solar', span: 'half', h: 'h400', title: 'Solar between the turbines', unit: 'Concept, not deployed at scale', src: 'Concept illustration. No deployment figures behind this card.', build: 'solar' },
-    { tab: 'new', kind: 'svg', id: 'island', span: 'half', h: 'h400', title: 'A hub built on sand', unit: 'Concept, energy island', src: 'Concept illustration. No deployment figures behind this card.', build: 'island' },
-    { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Direct drive or gearbox, what the build queue says", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
-    { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Turbine and foundation types, 2026", unit: "GW · operating fleet against pipeline · water depth at the project site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
+    { tab: 'new', kind: 'divider', id: 'div-fl', label: 'Foundations and structures' },
+    { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Foundation type and water depth", unit: "GW · operating fleet against pipeline · depth at site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
+    { tab: 'new', kind: 'svg', id: 'tower', span: 'half', h: 'h400', title: "Tower, transition piece and monopile", unit: "Principal structural components", src: 'Concept illustration', build: 'tower' },
+    { tab: 'new', kind: 'svg', id: 'monoyard', span: 'half', h: 'h400', title: "Monopile fabrication", unit: "Yard sequence, plate to load-out", src: 'Concept illustration', build: 'monoyard' },
+    { tab: 'new', kind: 'svg', id: 'scour', span: 'half', h: 'h400', title: "Scour protection at a monopile", unit: "Rock placement and survey", src: 'Concept illustration', build: 'scour' },
+    { tab: 'new', kind: 'divider', id: 'div-ro', label: 'Rotor and drivetrain' },
+    { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Drivetrain architecture of offshore capacity", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
+    { tab: 'new', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: "Blade length of offshore turbine models", unit: "m · root to tip · models on sale, 2026", src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade' },
+    { tab: 'new', kind: 'svg', id: 'bladefactory', span: 'half', h: 'h400', title: "Blade moulding", unit: "Process sequence, layup to demould", src: 'Concept illustration', build: 'bladefactory' },
+    { tab: 'new', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: "In-service blade repair", unit: "Access method and failure mode", src: 'Concept illustration', build: 'repair' },
+    { tab: 'new', kind: 'divider', id: 'div-el', label: 'Electrical system' },
+    { tab: 'new', kind: 'svg', id: 'array', span: 'full', h: 'h400', title: "Array cable network within a wind farm", unit: "Layout, voltage and gathering", src: 'Structural description. Average phase size from Global Wind Power Tracker, February 2026.', build: 'array' },
+    { tab: 'new', kind: 'svg', id: 'cable', span: 'full', h: 'h400', title: "Offshore pipeline by distance to shore", unit: "GW · phases of 100 MW and above", src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release, and OpenTopoData coastline distance.', build: 'cable' },
+    { tab: 'new', kind: 'svg', id: 'cablelay', span: 'full', h: 'h400', title: "Cable installation vessel", unit: "Deck equipment and lay sequence", src: 'Concept illustration', build: 'cablelay' },
+    { tab: 'new', kind: 'svg', id: 'landfall', span: 'half', h: 'h400', title: "Cable landfall by directional drilling", unit: "Construction sequence, sea to substation", src: 'Concept illustration', build: 'landfall' },
+    { tab: 'new', kind: 'svg', id: 'floatsub', span: 'half', h: 'h400', title: "Floating offshore substation", unit: "Semi-submersible topside", src: 'Concept illustration', build: 'floatsub' },
+    { tab: 'new', kind: 'divider', id: 'div-op', label: 'Installation and operations' },
+    { tab: 'new', kind: 'svg', id: 'install', span: 'half', h: 'h400', title: "Self-elevating installation vessel", unit: "Principal deck and leg equipment", src: 'Concept illustration', build: 'install' },
+    { tab: 'new', kind: 'svg', id: 'om', span: 'full', h: 'h400', title: "Service vessel type by distance to shore", unit: "GW of pipeline by distance band", src: 'Vessel types described structurally. Distance split from Global Wind Power Tracker, February 2026, and OpenTopoData coastline distance.', build: 'om' },
+    { tab: 'new', kind: 'svg', id: 'heli', span: 'half', h: 'h400', title: "Helicopter transfer to a platform", unit: "Access method and limits", src: 'Concept illustration', build: 'heli' },
+    { tab: 'new', kind: 'svg', id: 'lidar', span: 'half', h: 'h400', title: "Floating LiDAR measurement", unit: "Pre-construction wind resource", src: 'Concept illustration', build: 'lidar' },
+    { tab: 'new', kind: 'divider', id: 'div-co', label: 'Concepts' },
+    { tab: 'new', kind: 'svg', id: 'solar', span: 'half', h: 'h400', title: "Co-located floating solar", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'solar' },
+    { tab: 'new', kind: 'svg', id: 'island', span: 'half', h: 'h400', title: "Energy island hub", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'island' },
 
     { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · capacity in MW · 100 MW and above", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026; depths above 200 m not plotted', draw: 'depth' },
     { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · capacity in MW · 100 MW and above", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026; distances above 200 km not plotted', draw: 'dist' },
@@ -1679,10 +1682,10 @@
       <image x="6" y="26" width="250" height="230" href="assets/img/towerbarge.webp" preserveAspectRatio="xMidYMid meet"/>
       <image x="236" y="46" width="130" height="216" href="assets/img/towerint.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
-        ['Tower cans', 'rolled steel, bolted flanges'],
-        ['Transition piece', 'yellow joint, ladder, landing'],
-        ['Connection', 'grouted into the monopile'],
-        ['Hub height', 'sets the blade tip clearance']
+        ['Tower cans', 'rolled steel sections, bolted flanges'],
+        ['Transition piece', 'transition piece, ladder and boat landing'],
+        ['Connection', 'grouted or bolted to the pile'],
+        ['Hub height', 'hub height governs tip clearance']
       ], 372, 66, 62)}
     </svg>`;
   };
@@ -1694,10 +1697,10 @@
       <desc id="in-d">A self-elevating installation vessel standing on four legs with a monopile under the crane.</desc>
       <image x="4" y="30" width="300" height="250" href="assets/img/wtiv.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
-        ['Legs on the seabed', 'lifts the ship clear of swell'],
-        ['Heavy-lift crane', 'upends and lowers the monopile'],
-        ['Deck space', 'parts arrive on feeder barges'],
-        ['Weather window', 'the real limit on schedule']
+        ['Legs on the seabed', 'the hull is lifted clear of the sea surface'],
+        ['Heavy-lift crane', 'upends and lowers the pile'],
+        ['Deck space', 'components arrive by feeder barge'],
+        ['Weather window', 'weather sets the installation schedule']
       ], 330, 76, 62)}
     </svg>`;
   };
@@ -1710,10 +1713,10 @@
       <image x="10" y="24" width="330" height="270" href="assets/img/floating.webp" preserveAspectRatio="xMidYMid meet"/>
       <image x="352" y="40" width="230" height="230" href="assets/img/dyncable.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
-        ['Mooring lines', 'catenary chain, or taut synthetic rope'],
-        ['Anchors', 'suction bucket or drag-embedded, no piling'],
-        ['Dynamic cable', 'hangs in a lazy wave, flexes for 25 years'],
-        ['The stake', '211 GW of floating pipeline is waiting on all three']
+        ['Mooring lines', 'catenary chain or taut synthetic rope'],
+        ['Anchors', 'suction bucket or drag-embedded anchor'],
+        ['Dynamic cable', 'lazy-wave catenary, flexing over the asset life'],
+        ['The stake', '211 GW of floating pipeline depends on all three']
       ], 610, 70, 62, 520)}
     </svg>`;
   };
@@ -1752,12 +1755,12 @@
       <desc id="ar-d">Turbines daisy chained by array cables into an offshore substation, which sends one export cable to shore.</desc>
       <image x="10" y="20" width="440" height="280" href="assets/img/array.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
-        ['Strings', 'turbines daisy chained, one cable per row'],
-        ['Voltage', '33 or 66 kV inside the farm, not export voltage'],
-        ['Substation', 'gathers the strings onto one busbar'],
-        ['Then one cable', 'everything upstream of here is a single export circuit']
+        ['Strings', 'turbines connected in series, one cable per row'],
+        ['Voltage', '33 or 66 kV within the farm'],
+        ['Substation', 'collects the strings onto a single busbar'],
+        ['Then one cable', 'a single export circuit carries the total']
       ], 500, 72, 64)}
-      <text x="500" y="300" font-size="11.5" fill="#5b666d">The average announced phase is 1.1 GW, so the array is where most of the copper sits.</text>
+      <text x="500" y="300" font-size="11.5" fill="#5b666d">The average announced phase is 1.1 GW; most of the copper sits in the array network.</text>
     </svg>`;
   };
 
@@ -1769,19 +1772,19 @@
     </svg>`;
 
   svgBuild.monoyard = () => techHalf('my', 'Monopiles start as rolled plate', 'Steel cans on rollers under a gantry crane.',
-    'monoyard', [['Plate to can', 'rolled, welded, then painted'], ['Weight', 'the reason yards sit on deep water'], ['Load-out', 'straight from quay to barge']], 258);
+    'monoyard', [['Plate to can', 'plate is rolled, welded and coated'], ['Weight', 'yard siting follows water depth and quay capacity'], ['Load-out', 'load-out direct from quay to barge']], 258);
 
   svgBuild.bladefactory = () => techHalf('bf', 'A blade spends a week in the mould', 'A blade in its half mould under a spreader bar.',
-    'bladefactory', [['Layup', 'glass and carbon in a heated mould'], ['Root ring', 'the bolted interface to the hub'], ['One piece', 'or split for transport']], 258);
+    'bladefactory', [['Layup', 'glass and carbon fibre laid in a heated mould'], ['Root ring', 'bolted interface to the hub'], ['One piece', 'or segmented for transport']], 258);
 
   svgBuild.scour = () => techHalf('sc', 'The seabed erodes, so it is armoured', 'Rock armour around a pile, with a survey vessel above.',
-    'scour', [['Scour', 'currents dig the sand from the pile'], ['Rock armour', 'placed after the pile is driven'], ['Survey', 'sonar checks the mound for years']], 258);
+    'scour', [['Scour', 'currents remove sediment around the pile'], ['Rock armour', 'placed after pile installation'], ['Survey', 'sonar surveys the mound over the asset life']], 258);
 
   svgBuild.landfall = () => techHalf('lf', 'The beach is drilled, not dug', 'A drilling rig above the entry pit, cable emerging inland.',
-    'landfall', [['Directional drill', 'a duct under beach and dunes'], ['No open trench', 'the shore stays intact'], ['Joint bay', 'where the cable meets the grid']], 258);
+    'landfall', [['Directional drill', 'a duct beneath beach and dune'], ['No open trench', 'the shoreline remains intact'], ['Joint bay', 'transition from submarine to land cable']], 258);
 
   svgBuild.repair = () => techHalf('rp', 'Repair happens at height', 'A technician working on a blade tip from a platform.',
-    'repair', [['Rope access', 'no crane, no tow to port'], ['Leading edge', 'the erosion that drives the visit'], ['Weather', 'the job waits for a calm day']], 258);
+    'repair', [['Rope access', 'no crane and no return to port'], ['Leading edge', 'leading-edge erosion is the usual trigger'], ['Weather', 'work is limited by weather windows']], 258);
 
   svgBuild.cablelay = () => {
     const W = 1180;
@@ -1790,12 +1793,12 @@
       <desc id="cl-d">A cable ship with a carousel, a tensioner and a stern A frame paying cable into the sea.</desc>
       <image x="10" y="20" width="480" height="280" href="assets/img/cablelay.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
-        ['Carousel', 'the whole cable comes out on one drum'],
-        ['Tensioner', 'holds the weight so the cable does not run away'],
-        ['A-frame', 'guides it over the stern into the water'],
-        ['Burial', 'a plough or jet trencher follows behind']
+        ['Carousel', 'the full cable length is stored on one drum'],
+        ['Tensioner', 'controls tension during deployment'],
+        ['A-frame', 'guides the cable over the stern'],
+        ['Burial', 'a plough or jet trencher follows the lay']
       ], 530, 72, 62)}
-      <text x="530" y="300" font-size="11.5" fill="#5b666d">The installation vessel sets the steel. A different ship lays the copper.</text>
+      <text x="530" y="300" font-size="11.5" fill="#5b666d">Steel installation and cable installation are separate operations with separate vessels.</text>
     </svg>`;
   };
 
@@ -1807,19 +1810,19 @@
     </svg>`;
 
   svgBuild.solar = () => concept('so', 'Solar between the turbines', 'Floating panels moored between two turbine foundations.',
-    'solar', [['Shares the cable', 'and the consent'], ['Low capacity', 'per hectare of sea'], ['Pilot stage', 'no commercial fleet yet']]);
+    'solar', [['Shares the cable', 'and the consent'], ['Low capacity', 'per hectare of sea area'], ['Pilot stage', 'no commercial deployment yet']]);
 
   svgBuild.island = () => concept('is', 'A hub built on sand', 'An artificial island gathering cables from many farms.',
-    'island', [['One landing point', 'for a whole sea basin'], ['Cost', 'the reason it stays a plan'], ['Maintenance base', 'comes free with the island']]);
+    'island', [['One landing point', 'for a whole sea basin'], ['Cost', 'the binding constraint'], ['Maintenance base', 'operations base is integral']]);
 
   svgBuild.heli = () => concept('he', 'When the boat cannot get alongside', 'A helicopter winching a technician onto a platform deck.',
-    'heli', [['Winching', 'no landing needed'], ['Sea state', 'the fallback when boats stand off'], ['Certification', 'the limit is people, not aircraft']]);
+    'heli', [['Winching', 'no landing required'], ['Sea state', 'used when vessels cannot hold station'], ['Certification', 'limits are set by personnel certification']]);
 
   svgBuild.lidar = () => concept('li', 'The wind gets measured first', 'A floating buoy with a mast and solar panels, moored over the site.',
-    'lidar', [['Wind profile', 'measured through the rotor height'], ['No met mast', 'cheaper and relocatable'], ['Two years', 'before a final investment decision']]);
+    'lidar', [['Wind profile', 'measured through the rotor plane'], ['No met mast', 'lower cost and relocatable'], ['Two years', 'two years of data precede the decision']]);
 
   svgBuild.floatsub = () => concept('fs', 'Floating farms need a floating substation', 'A semi-submersible platform carrying transformers and switchgear.',
-    'floatsub', [['Transformer at sea', 'same job, on a hull'], ['Dynamic cable', 'in and out, both flexing'], ['Only for floating', 'fixed farms use a jacketed topside']]);
+    'floatsub', [['Transformer at sea', 'same function on a floating hull'], ['Dynamic cable', 'both import and export cables flex'], ['Only for floating', 'fixed-bottom farms use a jacket-mounted topside']]);
 
   function boot() {
     injectIcons();
