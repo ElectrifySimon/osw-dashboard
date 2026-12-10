@@ -1829,8 +1829,8 @@
         ['Tensioner', 'controls tension during deployment'],
         ['A-frame', 'guides the cable over the stern'],
         ['Burial', 'a plough or jet trencher follows the lay']
-      ], 530, 72, 62)}
-      <text x="530" y="300" font-size="11.5" fill="#5b666d">Steel installation and cable installation are separate operations with separate vessels.</text>
+      ], 672, 72, 62)}
+      <text x="672" y="300" font-size="11.5" fill="#5b666d">Steel installation and cable installation are separate operations with separate vessels.</text>
     </svg>`;
   };
 
