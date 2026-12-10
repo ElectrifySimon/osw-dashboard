@@ -1692,23 +1692,30 @@
       { m: '50 to 100 km', v: 182.6, dc: null },
       { m: '100 km and beyond', v: 34.7, dc: true }
     ];
-    const X0 = 250, MAXW = 600, SC = MAXW / 640;
+    const X0 = 210, MAXW = 700, SC = MAXW / 640;
     const rows = bands.map((b, i) => {
-      const y = 62 + i * 62, w = Math.max(b.v * SC, 2);
+      const y = 236 + i * 44, w = Math.max(b.v * SC, 2);
       const fill = b.dc === null ? BLUE : (b.dc ? ORANGE : BLUE);
       const op = b.dc === null ? 0.45 : 1;
-      return `<text x="${X0 - 16}" y="${y + 15}" text-anchor="end" font-size="12" fill="#5b666d">${b.m}</text>
-        <rect x="${X0}" y="${y}" width="${w}" height="22" fill="${fill}" fill-opacity="${op}"/>
-        <text x="1120" y="${y + 16}" text-anchor="end" font-size="13" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
+      return `<text x="${X0 - 14}" y="${y + 14}" text-anchor="end" font-size="12" fill="#5b666d">${b.m}</text>
+        <rect x="${X0}" y="${y}" width="${w}" height="18" fill="${fill}" fill-opacity="${op}"/>
+        <text x="1140" y="${y + 14}" text-anchor="end" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
     }).join('');
-    return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cb-t cb-d" font-family="Inter, system-ui, sans-serif">
+    return `<svg viewBox="0 0 ${W} 420" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cb-t cb-d" font-family="Inter, system-ui, sans-serif">
       <title id="cb-t">Where the cable changes technology</title>
-      <desc id="cb-d">The offshore pipeline split by distance to shore, with conversion to direct current starting in the 50 to 100 km band.</desc>
-      <text x="${X0}" y="34" font-size="12" fill="#5b666d">Offshore pipeline by distance to shore, GW</text>
+      <desc id="cb-d">An AC substation and a DC converter platform, above the offshore pipeline split by distance to shore.</desc>
+      <image x="24" y="6" width="300" height="150" href="assets/img/cable_ac.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="174" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="${BLUE}">AC platform</text>
+      <text x="174" y="193" text-anchor="middle" font-size="11" fill="#5b666d">one transformer deck</text>
+      <image x="360" y="6" width="330" height="150" href="assets/img/cable_dc.webp" preserveAspectRatio="xMidYMid meet"/>
+      <text x="525" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="${ORANGE}">DC converter</text>
+      <text x="525" y="193" text-anchor="middle" font-size="11" fill="#5b666d">valve halls, conversion both ends</text>
+      <text x="740" y="100" font-size="12" fill="#5b666d">Alternating current serves the</text>
+      <text x="740" y="118" font-size="12" fill="#5b666d">short bands; beyond about 80 km</text>
+      <text x="740" y="136" font-size="12" fill="#5b666d">conversion to DC pays for itself.</text>
       ${rows}
-      <rect x="${X0}" y="292" width="10" height="10" fill="${BLUE}"/><text x="${X0 + 15}" y="301" font-size="11" fill="#5b666d">Alternating current</text>
-      <rect x="${X0 + 150}" y="292" width="10" height="10" fill="${ORANGE}"/><text x="${X0 + 165}" y="301" font-size="11" fill="#5b666d">Direct current</text>
-      <text x="${X0}" y="324" font-size="11" fill="#5b666d">Conversion starts to pay at about 80 km, inside the 50 to 100 km band.</text>
+      <rect x="${X0}" y="404" width="9" height="9" fill="${BLUE}"/><text x="${X0 + 14}" y="412" font-size="10.5" fill="#5b666d">Alternating current</text>
+      <rect x="${X0 + 160}" y="404" width="9" height="9" fill="${ORANGE}"/><text x="${X0 + 174}" y="412" font-size="10.5" fill="#5b666d">Direct current</text>
     </svg>`;
   };
 
