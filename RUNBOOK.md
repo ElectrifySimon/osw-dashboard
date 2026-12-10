@@ -48,9 +48,9 @@ Titles follow the dashboard contract: subject and measure, two to nine words, no
 
 ## Illustrations
 
-Illustrations are WebP cutouts placed inside the SVG as `<image href="assets/img/*.webp">`. They are not vector. Tracing them was tried twice and rejected both times: the isometric shading flattens into bands and the traced file is heavier than the WebP it replaces. 32 files, about 4.5 MB.
+Illustrations are WebP cutouts placed inside the SVG as `<image href="assets/img/*.webp">`. They are not vector. Tracing them was tried twice and rejected both times: the isometric shading flattens into bands and the traced file is heavier than the WebP it replaces. 34 files, about 4.7 MB.
 
-Cutout recipe: sample the background at pixel (2,2), `alpha = clip((dist - 9) / 16, 0, 1)`, crop to the alpha bounding box, resize to height 640 or 700, save WebP at quality 84, method 6. Flat backgrounds from the generator cut cleanly in one pass; anything with a gradient floor needs a second look.
+Cutout recipe: sample the background at pixel (2,2), `alpha = clip((dist - 9) / 14, 0, 1)`, crop to the alpha bounding box, resize to height 640 or 700, save WebP at quality 84, method 6. Flat backgrounds from the generator cut cleanly in one pass; anything with a gradient floor needs a second look.
 
 The contour is a CSS filter, not a second asset: `.card svg image { filter: drop-shadow(...) }` in `index.tpl.html`. It follows the alpha silhouette exactly and costs no files.
 
