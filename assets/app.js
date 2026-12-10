@@ -237,7 +237,7 @@
     { tab: 'new', kind: 'divider', id: 'div-econ', label: 'Economics' },
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
-    { tab: 'system', kind: 'lead', id: 'sys-lead', text: 'Offshore wind is assembled from a short list of parts, and depth settles most of the argument. Depth limits the foundation, the foundation carries a turbine of a given size, and the blade decides how much of the wind that turbine can take. Vessels and cables decide whether the design can be built and connected; four concepts at the end test how far the parts stretch.' },
+    { tab: 'system', kind: 'lead', id: 'sys-lead', text: 'Behind every gigawatt on this dashboard sits a set of physical choices: a foundation driven into the seabed, a blade that has to fit through a lock, a cable sized to the distance, a vessel booked years ahead. Taken together they decide what can be built at a site, and in what order.' },
     { tab: 'system', kind: 'divider', id: 'div-fl', label: 'Foundations and structures' , note: 'Depth is the first constraint on foundation choice. Monopiles and jackets hold to about 60 m, where the steel needed to stay upright starts to cost more than a mooring line. The largest monopile built so far runs to 123.6 m and 2,515 t.' },
     { tab: 'system', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Foundation type and water depth", unit: "GW · operating fleet against pipeline · depth at site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
     { tab: 'system', kind: 'svg', id: 'tower', span: 'half', h: 'h400', title: "Tower, transition piece and monopile", unit: "Principal structural components", src: 'Concept illustration', build: 'tower' },
@@ -246,8 +246,6 @@
     { tab: 'system', kind: 'divider', id: 'div-ro', label: 'Rotor and drivetrain' , note: 'Swept area sets the power a turbine can harvest, and blade length sets swept area. The models on sale span 108 m to 127.5 m of blade, which is 39% more swept area at the top of the range.' },
     { tab: 'system', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Drivetrain architecture of offshore capacity", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
     { tab: 'system', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: "Blade length of offshore turbine models", unit: "m · root to tip · models on sale, 2026", src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade' },
-    { tab: 'system', kind: 'svg', id: 'bladefactory', span: 'half', h: 'h400', title: "Blade moulding", unit: "Process sequence, layup to demould", src: 'Concept illustration', build: 'bladefactory' },
-    { tab: 'system', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: "In-service blade repair", unit: "Access method and failure mode", src: 'Concept illustration', build: 'repair' },
     { tab: 'system', kind: 'divider', id: 'div-el', label: 'Electrical system' , note: 'The cable inside a farm runs at 33 or 66 kV over a few kilometres. Distance to shore decides what leaves the farm: charging current fills an AC cable long before it reaches land, so long links turn to DC and pay for a converter station at each end.' },
     { tab: 'system', kind: 'svg', id: 'array', span: 'full', h: 'h400', title: "Array cable network within a wind farm", unit: "Layout, voltage and gathering", src: 'Structural description. Average phase size from Global Wind Power Tracker, February 2026.', build: 'array' },
     { tab: 'system', kind: 'svg', id: 'cable', span: 'full', h: 'h400', title: "Offshore pipeline by distance to shore", unit: "GW · phases of 100 MW and above", src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release, and OpenTopoData coastline distance.', build: 'cable' },
@@ -255,6 +253,8 @@
     { tab: 'system', kind: 'svg', id: 'landfall', span: 'half', h: 'h400', title: "Cable landfall by directional drilling", unit: "Construction sequence, sea to substation", src: 'Concept illustration', build: 'landfall' },
     { tab: 'system', kind: 'svg', id: 'floatsub', span: 'half', h: 'h400', title: "Floating offshore substation", unit: "Semi-submersible topside", src: 'Concept illustration', build: 'floatsub' },
     { tab: 'system', kind: 'divider', id: 'div-op', label: 'Installation and operations' , note: 'A foundation exists only if a vessel can lift it and hold position while it is set. Piles now reach 2,515 t, and the largest installation vessels lift 5,000 t on dynamic positioning.' },
+    { tab: 'system', kind: 'svg', id: 'bladefactory', span: 'half', h: 'h400', title: "Blade moulding", unit: "Process sequence, layup to demould", src: 'Concept illustration', build: 'bladefactory' },
+    { tab: 'system', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: "In-service blade repair", unit: "Access method and failure mode", src: 'Concept illustration', build: 'repair' },
     { tab: 'system', kind: 'svg', id: 'install', span: 'half', h: 'h400', title: "Self-elevating installation vessel", unit: "Principal deck and leg equipment", src: 'Concept illustration', build: 'install' },
     { tab: 'system', kind: 'svg', id: 'om', span: 'full', h: 'h400', title: "Service vessel type by distance to shore", unit: "GW of pipeline by distance band", src: 'Vessel types described structurally. Distance split from Global Wind Power Tracker, February 2026, and OpenTopoData coastline distance.', build: 'om' },
     { tab: 'system', kind: 'svg', id: 'heli', span: 'half', h: 'h400', title: "Helicopter transfer to a platform", unit: "Access method and limits", src: 'Concept illustration', build: 'heli' },
@@ -1612,7 +1612,7 @@
       return out.join('');
     };
     const machine = (cx, w, file, label, sub) => `
-      <image x="${cx - w / 2}" y="30" width="${w}" height="196" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
+      <image x="${cx - w / 2}" y="12" width="${w * 1.3}" height="290" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
       <line x1="${cx - w / 2}" y1="248" x2="${cx + w / 2}" y2="248" stroke="${tokens().ink}" stroke-opacity="0.28"/>
       <text x="${cx}" y="268" text-anchor="middle" font-size="13.5" font-weight="600" fill="${tokens().ink}">${label}</text>
       <text x="${cx}" y="285" text-anchor="middle" font-size="11.5" fill="#5b666d">${sub}</text>`;
@@ -1650,7 +1650,7 @@
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="bl-t bl-d" font-family="Inter, system-ui, sans-serif">
       <title id="bl-t">The blade sets the limit</title>
       <desc id="bl-d">A three bladed rotor and a blade on a road trailer beside blade lengths of three offshore turbine models.</desc>
-      <image x="10" y="18" width="250" height="230" href="assets/img/blade_rotor.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="6" y="6" width="360" height="300" href="assets/img/blade_rotor.webp" preserveAspectRatio="xMidYMid meet"/>
       <text x="135" y="268" text-anchor="middle" font-size="11" fill="#5b666d">Rotor blades carry the swept area</text>
       ${bars}
       <image x="880" y="150" width="290" height="150" href="assets/img/blade_truck.webp" preserveAspectRatio="xMidYMid meet"/>
@@ -1676,10 +1676,10 @@
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cb-t cb-d" font-family="Inter, system-ui, sans-serif">
       <title id="cb-t">Where the cable changes technology</title>
       <desc id="cb-d">An AC substation and a DC converter platform beside the offshore pipeline split by distance to shore.</desc>
-      <image x="6" y="16" width="205" height="150" href="assets/img/cable_ac.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="6" y="6" width="330" height="255" href="assets/img/cable_ac.webp" preserveAspectRatio="xMidYMid meet"/>
       <text x="108" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0073a7">AC platform</text>
       <text x="108" y="197" text-anchor="middle" font-size="10.5" fill="#5b666d">one transformer deck</text>
-      <image x="222" y="16" width="230" height="150" href="assets/img/cable_dc.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="348" y="6" width="360" height="255" href="assets/img/cable_dc.webp" preserveAspectRatio="xMidYMid meet"/>
       <text x="337" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f3913a">DC converter</text>
       <text x="337" y="197" text-anchor="middle" font-size="10.5" fill="#5b666d">valve halls, conversion both ends</text>
       ${bars}
@@ -1774,7 +1774,7 @@
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="ar-t ar-d" font-family="Inter, system-ui, sans-serif">
       <title id="ar-t">Inside the farm, a grid of its own</title>
       <desc id="ar-d">Turbines daisy chained by array cables into an offshore substation, which sends one export cable to shore.</desc>
-      <image x="10" y="20" width="440" height="280" href="assets/img/array.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="4" y="8" width="600" height="320" href="assets/img/array.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
         ['Strings', 'turbines connected in series, one cable per row'],
         ['Voltage', '33 or 66 kV within the farm'],
@@ -1812,7 +1812,7 @@
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cl-t cl-d" font-family="Inter, system-ui, sans-serif">
       <title id="cl-t">A second ship lays the cable</title>
       <desc id="cl-d">A cable ship with a carousel, a tensioner and a stern A frame paying cable into the sea.</desc>
-      <image x="10" y="20" width="480" height="280" href="assets/img/cablelay.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="4" y="8" width="640" height="320" href="assets/img/cablelay.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts([
         ['Carousel', 'the full cable length is stored on one drum'],
         ['Tensioner', 'controls tension during deployment'],
@@ -1826,7 +1826,7 @@
   const concept = (id, title, desc, img, rows) => `<svg viewBox="0 0 560 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="${id}-t ${id}-d" font-family="Inter, system-ui, sans-serif">
       <title id="${id}-t">${title}</title>
       <desc id="${id}-d">${desc}</desc>
-      <image x="4" y="34" width="256" height="232" href="assets/img/${img}.webp" preserveAspectRatio="xMidYMid meet"/>
+      <image x="4" y="8" width="400" height="310" href="assets/img/${img}.webp" preserveAspectRatio="xMidYMid meet"/>
       ${callouts(rows, 276, 84, 70)}
     </svg>`;
 
@@ -1852,7 +1852,7 @@
     'dcplat', [['Server halls', 'sealed modules, no windows'], ['Cooling', 'seawater heat exchangers'], ['Power', 'lands without the onshore grid']]);
 
   function markSwipable() {
-    document.querySelectorAll('#v-new .card .plot').forEach(p => {
+    document.querySelectorAll('#v-new .card .plot, #v-system .card .plot').forEach(p => {
       const on = p.scrollWidth > p.clientWidth + 2;
       p.classList.toggle('sw', on);
       const card = p.closest('.card');

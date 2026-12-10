@@ -220,7 +220,8 @@ h1{
 .card h3{font-size:15.5px;line-height:1.32;letter-spacing:-.005em}
 .card .unit{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 .divider{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin:18px 0 6px}
-.lead{grid-column:1/-1;max-width:64ch;margin:2px 0 10px}
+.lead{grid-column:1/-1;max-width:none;margin:2px 0 12px}
+
 .lead p{font-size:17.5px;line-height:1.5;color:var(--ink);margin:0;letter-spacing:-.005em}
 .divider{flex-wrap:wrap}
 .dnote{flex:1 0 100%;order:3;margin:6px 0 0;font-style:normal;font-size:12.5px;line-height:1.45;color:var(--muted);letter-spacing:0;text-transform:none}
@@ -238,6 +239,10 @@ h1{
   #v-new .card .swhint{display:inline-block;margin-top:6px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
     font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px}
   #v-new .card.half,#v-new .card.third,#v-new .card.two{grid-column:span 12}
+  #v-system .card .plot:has(>svg:not(.apexcharts-svg)){height:auto!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  #v-system .card .plot:has(>svg:not(.apexcharts-svg))>svg:not(.apexcharts-svg){width:640px;min-width:640px;height:auto;display:block}
+  #v-system .card.half,#v-system .card.third,#v-system .card.two{grid-column:span 12}
+
 }
 
 .card .src{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px;line-height:1.45}
