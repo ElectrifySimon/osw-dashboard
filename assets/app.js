@@ -1610,15 +1610,20 @@
     ];
     const TOP = 33.3;
     const X0 = 640, BW = 470, BH = 44;
-    const bar = (y, rows, title) => {
+    const bar = (y, rows, title, scale) => {
       const total = rows.reduce((a, r) => a + r.gw, 0);
       let x = X0;
       const out = [`<text x="${X0}" y="${y - 12}" font-size="11.5" font-weight="600" fill="${tokens().ink}">${title} · ${total.toFixed(1)} GW</text>`];
       rows.forEach(r => {
-        const w = BW * r.gw / TOP;   // one absolute scale, zero at the left edge
+        const w = BW * r.gw / scale;
         out.push(`<rect x="${x}" y="${y}" width="${w}" height="${BH}" fill="${r.c}"/>`);
-        if (w >= 16) out.push(`<text x="${x + w / 2}" y="${y + 27}" text-anchor="middle" font-size="${w >= 44 ? 12.5 : 9.5}" font-weight="600" fill="${(r.c === OTHER || r.c === GEAR) ? '#0f172a' : '#ffffff'}">${r.gw.toFixed(1)}</text>`);
+        if (w >= 18) out.push(`<text x="${x + w / 2}" y="${y + 27}" text-anchor="middle" font-size="${w >= 44 ? 12.5 : 9.5}" font-weight="600" fill="${(r.c === OTHER || r.c === GEAR) ? '#0f172a' : '#ffffff'}">${r.gw.toFixed(1)}</text>`);
         x += w;
+      });
+      let lx = X0;
+      rows.forEach(r => {
+        out.push(`<rect x="${lx}" y="${y + BH + 12}" width="9" height="9" fill="${r.c}"/><text x="${lx + 13}" y="${y + BH + 20}" font-size="10.5" fill="#5b666d">${r.label}</text>`);
+        lx += 13 + r.label.length * 5.6 + 14;
       });
       return out.join('');
     };
@@ -1633,14 +1638,9 @@
       <desc id="drive-desc">A direct drive nacelle and a geared nacelle shown open, beside the offshore build queue split by supplier and drivetrain, and the turbine contracts awarded in 2025.</desc>
       ${machine(150, 260, 'dd_cut', 'Direct drive', 'no gearbox, generator at rotor speed')}
       ${machine(410, 260, 'gb_cut', 'Geared', 'gearbox, faster and smaller generator')}
-      ${bar(62, queue, 'Under construction')}
-      ${bar(178, orders, 'Awarded in 2025')}
-      <g font-size="10.5" fill="#5b666d">
-        <rect x="${X0}" y="252" width="10" height="10" fill="${DD}"/><text x="${X0 + 15}" y="261">Direct drive</text>
-        <rect x="${X0 + 96}" y="252" width="10" height="10" fill="${GEAR}"/><text x="${X0 + 111}" y="261">Geared</text>
-        <rect x="${X0 + 172}" y="252" width="10" height="10" fill="${MID}"/><text x="${X0 + 187}" y="261">Medium speed</text>
-        <rect x="${X0 + 282}" y="252" width="10" height="10" fill="${OTHER}"/><text x="${X0 + 297}" y="261">Other or unstated</text>
-      </g>
+      ${bar(62, queue, 'Under construction', 33.3)}
+      ${bar(178, orders, 'Awarded in 2025', 13.6)}
+
     </svg>`;
   };
 
@@ -1676,13 +1676,13 @@
       { m: 'under 25 km', v: 633.0 }, { m: '25 to 50 km', v: 316.6 },
       { m: '50 to 100 km', v: 182.6 }, { m: '100 km and beyond', v: 34.7 }
     ];
-    const X0 = 470, MAXW = 400, SC = MAXW / 640, TH = 52;   // 80 km sits inside the 50 to 100 band
+    const X0 = 560, MAXW = 380, SC = MAXW / 640, TH = 52;   // 80 km sits inside the 50 to 100 band
     const bars = bands.map((b, i) => {
       const y = 54 + i * 62, w = b.v * SC;
       const dc = i >= 2;
-      return `<text x="${X0}" y="${y - 7}" font-size="11.5" fill="#5b666d">${b.m}</text>
-        <rect x="${X0}" y="${y}" width="${w}" height="22" fill="${dc ? ORANGE : BLUE}" fill-opacity="${i === 2 ? 0.45 : 1}"/>
-        <text x="${X0 + w + 10}" y="${y + 16}" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
+      return `<text x="${X0 - 12}" y="${y + 16}" text-anchor="end" font-size="11.5" fill="#5b666d">${b.m}</text>
+        <rect x="${X0}" y="${y}" width="${Math.max(w, 2)}" height="22" fill="${dc ? ORANGE : BLUE}" fill-opacity="${i === 2 ? 0.45 : 1}"/>
+        <text x="${X0 + MAXW + 46}" y="${y + 16}" text-anchor="end" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cb-t cb-d" font-family="Inter, system-ui, sans-serif">
       <title id="cb-t">Where the cable changes technology</title>
@@ -1834,11 +1834,11 @@
     </svg>`;
   };
 
-  const concept = (id, title, desc, img, rows) => `<svg viewBox="0 0 560 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="${id}-t ${id}-d" font-family="Inter, system-ui, sans-serif">
+  const concept = (id, title, desc, img, rows) => `<svg viewBox="0 0 600 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="${id}-t ${id}-d" font-family="Inter, system-ui, sans-serif">
       <title id="${id}-t">${title}</title>
       <desc id="${id}-d">${desc}</desc>
-      <image x="4" y="8" width="400" height="310" href="assets/img/${img}.webp" preserveAspectRatio="xMidYMid meet"/>
-      ${callouts(rows, 276, 84, 70)}
+      <image x="4" y="8" width="330" height="310" href="assets/img/${img}.webp" preserveAspectRatio="xMidYMid meet"/>
+      ${callouts(rows, 352, 84, 70)}
     </svg>`;
 
   svgBuild.solar = () => concept('so', 'Solar between the turbines', 'Floating panels moored between two turbine foundations.',
