@@ -1392,7 +1392,9 @@
 
   /* ---------- download ---------- */
   function initDownload() {
-    $('#dl').addEventListener('click', () => {
+    const btn = $('#dl');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
       const payload = JSON.stringify(window.__DATA__, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1879,7 +1881,8 @@
     });
     buildViews();
     initDownload();
-    $('#theme').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+    const themeBtn = $('#theme');
+    if (themeBtn) themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
     const hash = (location.hash || '').replace('#', '');
     if (TABS.some(t => t.id === hash)) current = hash;
     show(current);
