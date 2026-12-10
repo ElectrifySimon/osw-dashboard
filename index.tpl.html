@@ -72,6 +72,9 @@
   --shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4);
   --shadow-lift:inset 0 1px 0 rgba(255,255,255,.07),0 10px 20px rgba(0,0,0,.4),0 30px 70px rgba(0,0,0,.55);
 }
+:root[data-theme="dark"] body{background:var(--bg)}
+:root[data-theme="dark"] .sea-bg{opacity:.16}
+
 
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -435,6 +438,12 @@ th[aria-sort="descending"]::after{content:" ↓"}
     <div class="mast-row">
       <div>
         <h1>Offshore Wind Dashboard</h1>
+      </div>
+      <div class="tools">
+        <button class="btn" id="theme" type="button" aria-label="Switch to dark theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <span id="themeLabel">Dark</span>
+        </button>
       </div>
     </div>
   </header>

@@ -186,7 +186,12 @@
   const buildById = {};
   function reg(id, fn) { buildById[id] = fn; }
 
-  window.addEventListener('osw-theme', () => { if (charts.size) remountAll(); if (document.getElementById('map') && document.getElementById('map').querySelector('svg')) drawMap(); });
+  window.addEventListener('osw-theme', () => {
+    if (charts.size) remountAll();
+    document.querySelectorAll('[data-theme-drawn]').forEach(el => { delete el.dataset.done; el.innerHTML = ''; });
+    if (document.querySelector('[data-theme-drawn]')) { mountTab(current); setTimeout(markSwipable, 400); }
+    if (document.getElementById('map') && document.getElementById('map').querySelector('svg')) drawMap();
+  });
   let rt;
   window.addEventListener('resize', () => {
     clearTimeout(rt);
@@ -1327,7 +1332,7 @@
         const card = document.getElementById('card-' + p.id);
         if (card && !card.dataset.done) { renderTable(card, p); card.dataset.done = '1'; }
       } else if (p.kind === 'svg') {
-        if (!el.dataset.done) { el.innerHTML = svgBuild[p.build](); el.dataset.done = '1'; }
+        if (!el.dataset.done) { el.innerHTML = svgBuild[p.build](); el.dataset.done = '1'; el.setAttribute('data-theme-drawn','1'); }
       } else if (p.kind === 'cards') {
         if (!el.dataset.done) { renderCards(el, p.cards); el.dataset.done = '1'; }
       } else if (p.id === 'map' || p.id === 'map2') {
@@ -1528,8 +1533,8 @@
     const W = 1180;
     const machine = (x, w, file, label, sub, stat) => `
       <image x="${x - w / 2}" y="44" width="${w}" height="200" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
-      <line x1="${x - w / 2}" y1="256" x2="${x + w / 2}" y2="256" stroke="#0f172a" stroke-opacity="0.28"/>
-      <text x="${x}" y="276" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">${label}</text>
+      <line x1="${x - w / 2}" y1="256" x2="${x + w / 2}" y2="256" stroke="${tokens().ink}" stroke-opacity="0.28"/>
+      <text x="${x}" y="276" text-anchor="middle" font-size="13.5" font-weight="600" fill="${tokens().ink}">${label}</text>
       <text x="${x}" y="293" text-anchor="middle" font-size="11.5" fill="#5b666d">${sub}</text>
       <text x="${x}" y="309" text-anchor="middle" font-size="11.5" fill="#5b666d">${stat}</text>`;
 
@@ -1538,7 +1543,7 @@
     const bar = (y, k) => {
       const total = tot(k);
       let x = X0;
-      const out = [`<text x="${X0}" y="${y - 10}" font-size="11" font-weight="600" fill="#0f172a">${{ op: 'Operating fleet', pipe: 'Pipeline' }[k]} · ${gw(total)} GW</text>`];
+      const out = [`<text x="${X0}" y="${y - 10}" font-size="11" font-weight="600" fill="${tokens().ink}">${{ op: 'Operating fleet', pipe: 'Pipeline' }[k]} · ${gw(total)} GW</text>`];
       ['mono', 'jacket', 'float'].forEach(c => {
         const w = BW * agg[k][c] / total;
         if (w < 0.6) return;
@@ -1587,7 +1592,7 @@
     const bar = (y, rows, title) => {
       const total = rows.reduce((a, r) => a + r.gw, 0);
       let x = X0;
-      const out = [`<text x="${X0}" y="${y - 12}" font-size="11.5" font-weight="600" fill="#0f172a">${title} · ${total.toFixed(1)} GW</text>`];
+      const out = [`<text x="${X0}" y="${y - 12}" font-size="11.5" font-weight="600" fill="${tokens().ink}">${title} · ${total.toFixed(1)} GW</text>`];
       rows.forEach(r => {
         const w = BW * r.gw / TOP;   // one absolute scale, zero at the left edge
         out.push(`<rect x="${x}" y="${y}" width="${w}" height="${BH}" fill="${r.c}"/>`);
@@ -1598,8 +1603,8 @@
     };
     const machine = (cx, w, file, label, sub) => `
       <image x="${cx - w / 2}" y="30" width="${w}" height="196" href="assets/img/${file}.webp" preserveAspectRatio="xMidYMax meet"/>
-      <line x1="${cx - w / 2}" y1="248" x2="${cx + w / 2}" y2="248" stroke="#0f172a" stroke-opacity="0.28"/>
-      <text x="${cx}" y="268" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">${label}</text>
+      <line x1="${cx - w / 2}" y1="248" x2="${cx + w / 2}" y2="248" stroke="${tokens().ink}" stroke-opacity="0.28"/>
+      <text x="${cx}" y="268" text-anchor="middle" font-size="13.5" font-weight="600" fill="${tokens().ink}">${label}</text>
       <text x="${cx}" y="285" text-anchor="middle" font-size="11.5" fill="#5b666d">${sub}</text>`;
 
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="drive-title drive-desc" font-family="Inter, system-ui, sans-serif">
@@ -1628,9 +1633,9 @@
     const X0 = 430, MAXW = 330, SC = MAXW / 127.5;
     const bars = rows.map((r, i) => {
       const y = 78 + i * 58, w = r.v * SC;
-      return `<text x="${X0}" y="${y - 8}" font-size="12" font-weight="600" fill="#0f172a">${r.m}</text>
+      return `<text x="${X0}" y="${y - 8}" font-size="12" font-weight="600" fill="${tokens().ink}">${r.m}</text>
         <rect x="${X0}" y="${y}" width="${w}" height="18" fill="${r.c}"/>
-        <text x="${X0 + w + 10}" y="${y + 14}" font-size="12.5" font-weight="600" fill="#0f172a" font-variant-numeric="tabular-nums">${r.v.toFixed(1)} m</text>`;
+        <text x="${X0 + w + 10}" y="${y + 14}" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${r.v.toFixed(1)} m</text>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="bl-t bl-d" font-family="Inter, system-ui, sans-serif">
       <title id="bl-t">The blade sets the limit</title>
@@ -1640,7 +1645,7 @@
       ${bars}
       <image x="880" y="150" width="290" height="150" href="assets/img/blade_truck.webp" preserveAspectRatio="xMidYMid meet"/>
       <text x="1025" y="316" text-anchor="middle" font-size="11" fill="#5b666d">A 108 m blade on the road</text>
-      <line x1="880" y1="150" x2="880" y2="300" stroke="#0f172a" stroke-opacity="0.12"/>
+      <line x1="880" y1="150" x2="880" y2="300" stroke="${tokens().ink}" stroke-opacity="0.12"/>
     </svg>`;
   };
 
@@ -1656,7 +1661,7 @@
       const dc = i >= 2;
       return `<text x="${X0}" y="${y - 7}" font-size="11.5" fill="#5b666d">${b.m}</text>
         <rect x="${X0}" y="${y}" width="${w}" height="22" fill="${dc ? ORANGE : BLUE}" fill-opacity="${i === 2 ? 0.45 : 1}"/>
-        <text x="${X0 + w + 10}" y="${y + 16}" font-size="12.5" font-weight="600" fill="#0f172a" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
+        <text x="${X0 + w + 10}" y="${y + 16}" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cb-t cb-d" font-family="Inter, system-ui, sans-serif">
       <title id="cb-t">Where the cable changes technology</title>
@@ -1676,7 +1681,7 @@
   const callouts = (rows, x, y0, step, w) => rows.map((r, i) => {
     const y = y0 + i * step;
     return `<circle cx="${x + 4}" cy="${y - 4}" r="3" fill="#f3913a"/>
-      <text x="${x + 16}" y="${y}" font-size="12.5" font-weight="600" fill="#0f172a">${r[0]}</text>
+      <text x="${x + 16}" y="${y}" font-size="12.5" font-weight="600" fill="${tokens().ink}">${r[0]}</text>
       <text x="${x + 16}" y="${y + 17}" font-size="11.5" fill="#5b666d">${r[1]}</text>`;
   }).join('');
 
@@ -1733,12 +1738,12 @@
       <title id="om-t">Distance from shore picks the boat</title>
       <desc id="om-d">A service operation vessel and a crew transfer vessel, with the share of the pipeline beyond fifty kilometres.</desc>
       <image x="8" y="26" width="300" height="230" href="assets/img/sov.webp" preserveAspectRatio="xMidYMid meet"/>
-      <text x="158" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Service operation vessel</text>
+      <text x="158" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="${tokens().ink}">Service operation vessel</text>
       <text x="158" y="288" text-anchor="middle" font-size="11" fill="#5b666d">lives on the field for weeks, gangway to the tower</text>
       <image x="330" y="40" width="210" height="210" href="assets/img/ctv.webp" preserveAspectRatio="xMidYMid meet"/>
-      <text x="435" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Crew transfer vessel</text>
+      <text x="435" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="${tokens().ink}">Crew transfer vessel</text>
       <text x="435" y="288" text-anchor="middle" font-size="11" fill="#5b666d">day return from port, fender against the boat landing</text>
-      <line x1="580" y1="40" x2="580" y2="300" stroke="#0f172a" stroke-opacity="0.12"/>
+      <line x1="580" y1="40" x2="580" y2="300" stroke="${tokens().ink}" stroke-opacity="0.12"/>
       <text x="612" y="66" font-size="11" font-weight="600" fill="#5b666d" letter-spacing="0.04em">PIPELINE BY DISTANCE TO SHORE</text>
       <rect x="612" y="86" width="386" height="26" fill="${BLUE}"/>
       <text x="622" y="104" font-size="12" font-weight="600" fill="#ffffff">633 GW under 25 km</text>
@@ -1749,8 +1754,8 @@
       <text x="736" y="180" font-size="11.5" fill="#5b666d">50 to 100 km, 183 GW</text>
       <rect x="612" y="200" width="21" height="26" fill="${ORANGE}"/>
       <text x="644" y="218" font-size="11.5" fill="#5b666d">beyond 100 km, 35 GW</text>
-      <text x="612" y="258" font-size="12.5" fill="#0f172a">218 GW of the pipeline sits more than 50 km out,</text>
-      <text x="612" y="277" font-size="12.5" fill="#0f172a">where a day return stops working.</text>
+      <text x="612" y="258" font-size="12.5" fill="${tokens().ink}">218 GW of the pipeline sits more than 50 km out,</text>
+      <text x="612" y="277" font-size="12.5" fill="${tokens().ink}">where a day return stops working.</text>
     </svg>`;
   };
 
