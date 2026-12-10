@@ -223,6 +223,10 @@ h1{
 .lead{grid-column:1/-1;max-width:none;margin:2px 0 12px}
 .cdesc{font-size:13px;line-height:1.5;color:var(--ink);margin:10px 2px 2px;max-width:78ch}
 .card:has(.cdesc){height:auto}
+#v-system .card{height:auto}
+#v-system .card .plot{flex:0 0 auto;height:auto;min-height:0}
+#v-system .card .plot svg{display:block;width:100%;height:auto}
+
 .card:has(.cdesc) .plot{flex:0 0 auto}
 #v-system .card .plot{min-height:0}
 @media (max-width:700px){.cdesc{font-size:12.5px}}
