@@ -1829,10 +1829,10 @@
     'floatsub', [['Transformer at sea', 'same function on a floating hull'], ['Dynamic cable', 'both import and export cables flex'], ['Only for floating', 'fixed-bottom farms use a jacket-mounted topside']]);
 
   svgBuild.hydrogen = () => concept('hy', 'Offshore hydrogen production', 'A platform carrying electrolyser modules and an export pipeline.',
-    'dcplat', [['Electrolyser stacks', 'split water using power from the farm'], ['Export', 'pipeline, or ammonia by ship'], ['Water', 'a supply line or desalination on board']]);
+    'h2plat', [['Electrolyser stacks', 'split water using power from the farm'], ['Export', 'pipeline, or ammonia by ship'], ['Water', 'a supply line or desalination on board']]);
 
   svgBuild.datacentre = () => concept('dc', 'Offshore data centre', 'A platform carrying sealed server halls and seawater cooling.',
-    'h2plat', [['Server halls', 'sealed modules, no windows'], ['Cooling', 'seawater heat exchangers'], ['Power', 'lands without the onshore grid']]);
+    'dcplat', [['Server halls', 'sealed modules, no windows'], ['Cooling', 'seawater heat exchangers'], ['Power', 'lands without the onshore grid']]);
 
   function boot() {
     injectIcons();
