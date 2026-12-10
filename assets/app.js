@@ -1673,28 +1673,28 @@
   svgBuild.cable = () => {
     const W = 1180, BLUE = '#0073a7', ORANGE = '#f3913a';
     const bands = [
-      { m: 'under 25 km', v: 633.0 }, { m: '25 to 50 km', v: 316.6 },
-      { m: '50 to 100 km', v: 182.6 }, { m: '100 km and beyond', v: 34.7 }
+      { m: 'under 25 km', v: 633.0, dc: false },
+      { m: '25 to 50 km', v: 316.6, dc: false },
+      { m: '50 to 100 km', v: 182.6, dc: null },
+      { m: '100 km and beyond', v: 34.7, dc: true }
     ];
-    const X0 = 520, MAXW = 300, SC = MAXW / 640, TH = 52;   // 80 km sits inside the 50 to 100 band
-    const bars = bands.map((b, i) => {
-      const y = 54 + i * 62, w = b.v * SC;
-      const dc = i >= 2;
-      return `<text x="${X0}" y="${y - 6}" font-size="11" fill="#5b666d">${b.m}</text>
-        <rect x="${X0}" y="${y}" width="${Math.max(w, 2)}" height="20" fill="${dc ? ORANGE : BLUE}" fill-opacity="${i === 2 ? 0.45 : 1}"/>
-        <text x="1148" y="${y + 15}" text-anchor="end" font-size="12.5" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
+    const X0 = 250, MAXW = 600, SC = MAXW / 640;
+    const rows = bands.map((b, i) => {
+      const y = 62 + i * 62, w = Math.max(b.v * SC, 2);
+      const fill = b.dc === null ? BLUE : (b.dc ? ORANGE : BLUE);
+      const op = b.dc === null ? 0.45 : 1;
+      return `<text x="${X0 - 16}" y="${y + 15}" text-anchor="end" font-size="12" fill="#5b666d">${b.m}</text>
+        <rect x="${X0}" y="${y}" width="${w}" height="22" fill="${fill}" fill-opacity="${op}"/>
+        <text x="1120" y="${y + 16}" text-anchor="end" font-size="13" font-weight="600" fill="${tokens().ink}" font-variant-numeric="tabular-nums">${b.v.toFixed(0)} GW</text>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="cb-t cb-d" font-family="Inter, system-ui, sans-serif">
       <title id="cb-t">Where the cable changes technology</title>
-      <desc id="cb-d">An AC substation and a DC converter platform beside the offshore pipeline split by distance to shore.</desc>
-      <image x="6" y="6" width="245" height="255" href="assets/img/cable_ac.webp" preserveAspectRatio="xMidYMid meet"/>
-      <text x="120" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0073a7">AC platform</text>
-      <text x="120" y="197" text-anchor="middle" font-size="10" fill="#5b666d">one transformer deck</text>
-      <image x="256" y="6" width="255" height="255" href="assets/img/cable_dc.webp" preserveAspectRatio="xMidYMid meet"/>
-      <text x="382" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f3913a">DC converter</text>
-      <text x="382" y="197" text-anchor="middle" font-size="10" fill="#5b666d">valve halls, both ends</text>
-      ${bars}
-      <text x="${X0}" y="316" font-size="10.5" fill="#5b666d">Conversion starts to pay at about 80 km.</text>
+      <desc id="cb-d">The offshore pipeline split by distance to shore, with conversion to direct current starting in the 50 to 100 km band.</desc>
+      <text x="${X0}" y="34" font-size="12" fill="#5b666d">Offshore pipeline by distance to shore, GW</text>
+      ${rows}
+      <rect x="${X0}" y="292" width="10" height="10" fill="${BLUE}"/><text x="${X0 + 15}" y="301" font-size="11" fill="#5b666d">Alternating current</text>
+      <rect x="${X0 + 150}" y="292" width="10" height="10" fill="${ORANGE}"/><text x="${X0 + 165}" y="301" font-size="11" fill="#5b666d">Direct current</text>
+      <text x="${X0}" y="324" font-size="11" fill="#5b666d">Conversion starts to pay at about 80 km, inside the 50 to 100 km band.</text>
     </svg>`;
   };
 
