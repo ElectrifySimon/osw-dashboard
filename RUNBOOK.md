@@ -38,6 +38,34 @@ python3 scripts/probe.py http://127.0.0.1:8099/index.html /tmp/gate osw
 
 Pass conditions from the last run: canon audit first card 338px (limit 340), tabs 273px, contrast 18.0 and 5.9, zero horizontal overflow. Responsive QA passes at 320, 390, 414, 600, 768, 1024 and 1440. Gate probe: five tabs, every plot holds an instance, no page errors, fourth KPI opens costs.
 
+## The New tab and the technology cards
+
+`PANELS` at the top of `assets/app.js` is the whole tab, and its order is the order on screen. A card is `{ tab: 'new', kind: 'svg', id, span, h, title, unit, src, build }`. A section break is `{ tab: 'new', kind: 'divider', id, label }`. The `build` string names a function on `svgBuild` defined lower in the same file, which returns an SVG string. Adding a card means one panel line and one builder, nothing else.
+
+Categories, in order: Economics, Foundations and structures, Rotor and drivetrain, Electrical system, Installation and operations, Concepts.
+
+Titles follow the dashboard contract: subject and measure, two to nine words, no verb, no claim. The unit line carries scale and basis only and never restates the title. A claim in the title ("the blade sets the limit") is the failure mode this rule exists to stop.
+
+## Illustrations
+
+Illustrations are WebP cutouts placed inside the SVG as `<image href="assets/img/*.webp">`. They are not vector. Tracing them was tried twice and rejected both times: the isometric shading flattens into bands and the traced file is heavier than the WebP it replaces. 32 files, about 4.5 MB.
+
+Cutout recipe: sample the background at pixel (2,2), `alpha = clip((dist - 9) / 16, 0, 1)`, crop to the alpha bounding box, resize to height 640 or 700, save WebP at quality 84, method 6. Flat backgrounds from the generator cut cleanly in one pass; anything with a gradient floor needs a second look.
+
+The contour is a CSS filter, not a second asset: `.card svg image { filter: drop-shadow(...) }` in `index.tpl.html`. It follows the alpha silhouette exactly and costs no files.
+
+Cards with no data behind them carry `src: 'Concept illustration'`. Speculative ones also carry the unit line `Concept, not deployed at scale`. Four cards sit in that group: floating solar, energy island, offshore hydrogen, offshore data centre.
+
+## Audits
+
+```bash
+bash publish.sh
+python3 -m http.server 8111 -d build
+python3 ~/.hermes/skills/productivity/title-ladder/scripts/title_audit.py /tmp/rendered.html --kind dashboard
+```
+
+`title_audit.py` wants the rendered DOM, not the template: load the page in Playwright, click the New tab, wait for the charts to mount, then write `page.content()` to a file. Titles pass; the remaining findings sit on Economics and the Simulator, where section headings read as bare labels.
+
 ## Traps already paid for
 
 | Symptom | Cause | Fix |
@@ -48,6 +76,9 @@ Pass conditions from the last run: canon audit first card 338px (limit 340), tab
 | Charts blank after a theme switch | Instances hold their own colour constants | Rebuild every instance on the `osw-theme` event |
 | Passphrase page opened in dark mode | The gate template shipped `data-theme="dark"` | Default the template to light, dark as an override |
 | Long read map lost its landmass and its key | The local server served `build/`, so `data/land.svg` resolved to a path that did not exist | Stage `data/` into `build/` and into `gated/`, and confirm the fetch in a probe |
+| Cards showed a soft photographic drop shadow | A heavy `drop-shadow` reads as lighting, not as drawing | Two stacked shadows: `0 0 .7px` at 50% for the edge, `0 1px 2px` at 12% for weight |
+| Dark theme looked broken on most cards | Card colours are baked into each SVG, so a theme switch only repaints the page chrome | Toggle removed. A real dark mode means one palette per card, read from a theme object, not a CSS variable swap |
+| Card title read as a magazine headline | The title carried a verb and a claim | Subject and measure only, verified with `title_audit.py` |
 | Map key sat on top of the source line | The map div had a fixed height, so the key overflowed into the caption | Set the map container to `height:auto` and check key bottom against source top |
 
 ## Known limits
