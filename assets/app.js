@@ -254,6 +254,8 @@
     { tab: 'new', kind: 'svg', id: 'heli', span: 'half', h: 'h400', title: "Helicopter transfer to a platform", unit: "Access method and limits", src: 'Concept illustration', build: 'heli' },
     { tab: 'new', kind: 'svg', id: 'lidar', span: 'half', h: 'h400', title: "Floating LiDAR measurement", unit: "Pre-construction wind resource", src: 'Concept illustration', build: 'lidar' },
     { tab: 'new', kind: 'divider', id: 'div-co', label: 'Concepts' },
+    { tab: 'new', kind: 'svg', id: 'hydrogen', span: 'half', h: 'h400', title: 'Offshore hydrogen production', unit: 'Concept, not deployed at scale', src: 'Concept illustration', build: 'hydrogen' },
+    { tab: 'new', kind: 'svg', id: 'datacentre', span: 'half', h: 'h400', title: 'Offshore data centre', unit: 'Concept, not deployed at scale', src: 'Concept illustration', build: 'datacentre' },
     { tab: 'new', kind: 'svg', id: 'solar', span: 'half', h: 'h400', title: "Co-located floating solar", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'solar' },
     { tab: 'new', kind: 'svg', id: 'island', span: 'half', h: 'h400', title: "Energy island hub", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'island' },
 
@@ -1825,6 +1827,12 @@
 
   svgBuild.floatsub = () => concept('fs', 'Floating farms need a floating substation', 'A semi-submersible platform carrying transformers and switchgear.',
     'floatsub', [['Transformer at sea', 'same function on a floating hull'], ['Dynamic cable', 'both import and export cables flex'], ['Only for floating', 'fixed-bottom farms use a jacket-mounted topside']]);
+
+  svgBuild.hydrogen = () => concept('hy', 'Offshore hydrogen production', 'A platform carrying electrolyser modules and an export pipeline.',
+    'h2plat', [['Electrolyser stacks', 'split water using power from the farm'], ['Export', 'pipeline, or ammonia by ship'], ['Water', 'a supply line or desalination on board']]);
+
+  svgBuild.datacentre = () => concept('dc', 'Offshore data centre', 'A platform carrying sealed server halls and seawater cooling.',
+    'dcplat', [['Server halls', 'sealed modules, no windows'], ['Cooling', 'seawater heat exchangers'], ['Power', 'lands without the onshore grid']]);
 
   function boot() {
     injectIcons();
