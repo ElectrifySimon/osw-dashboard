@@ -267,7 +267,7 @@
     { tab: 'system', kind: 'svg', id: 'monoyard', span: 'half', h: 'h400', title: "Monopile fabrication", unit: "Yard sequence, plate to load-out", src: 'Concept illustration', build: 'monoyard'  },
     { tab: 'system', kind: 'svg', id: 'scour', span: 'half', h: 'h400', title: "Scour protection at a monopile", unit: "Rock placement and survey", src: 'Concept illustration', build: 'scour'  },
     { tab: 'system', kind: 'divider', id: 'div-ro', label: 'Rotor and drivetrain', note: 'Swept area rises with the square of blade length, and models on sale now run 108 m to 127.5 m per blade, a range of 39% in area. Behind the rotor, a gearbox raises the speed for a compact generator, while a direct-drive machine turns a large generator at rotor speed.' },
-    { tab: 'system', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Drivetrain architecture of offshore capacity", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive'  },
+    { tab: 'system', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Drivetrain architecture of offshore capacity", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive'  , mtext: "<p><b>Under construction, 33.3 GW</b><br>Direct drive 10.8 GW &middot; Geared 6.0 GW &middot; Other or unstated 16.5 GW</p><p><b>Turbine contracts awarded in 2025, 13.6 GW</b><br>Siemens Gamesa 1.9 GW &middot; Vestas 2.6 GW &middot; Ming Yang 1.3 GW &middot; Others 7.8 GW</p>" },
     { tab: 'system', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: "Blade length of offshore turbine models", unit: "m · root to tip · models on sale, 2026", src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade'  },
     { tab: 'system', kind: 'divider', id: 'div-el', label: 'Electrical system', note: 'Within a farm, array cables carry power at 33,000 or 66,000 volts to an offshore platform. Alternating current performs well over short distances; across long ones, a direct-current link with a converter station at each end delivers the same power with lower losses.' },
     { tab: 'system', kind: 'svg', id: 'array', span: 'full', h: 'h400', title: "Array cable network within a wind farm", unit: "Layout, voltage and gathering", src: 'Structural description. Average phase size from Global Wind Power Tracker, February 2026.', build: 'array'  },
@@ -1345,7 +1345,8 @@
     const unit = typeof p.unit === 'function' ? p.unit() : p.unit;
     el.innerHTML = `<div class="hd"><h3>${esc(title)}</h3><p class="unit">${esc(unit)}</p></div>
       <div class="${p.kind === 'table' || p.kind === 'cards' ? 'tbl-host' : 'plot'}" id="${p.id}"></div>
-      ${p.kind === 'svg' ? `<button class="zoom" data-zoom="${p.id}" aria-label="Enlarge drawing">Enlarge</button>` : ''}
+      ${p.kind === 'svg' ? `<button class="zoom" data-zoom="${p.id}" aria-label="Enlarge drawing">Enlarge</button>` : ''}      ${p.mtext ? `<div class="mmob">${p.mtext}</div>` : ''}
+
       ${p.desc ? `<p class="cdesc">${esc(p.desc)}</p>` : ''}
       ${p.src ? `<p class="src"><b>Source:</b> ${esc(p.src)}</p>` : ''}`;
     return el;

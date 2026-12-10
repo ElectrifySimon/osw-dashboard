@@ -223,6 +223,15 @@ h1{
 .lead{grid-column:1/-1;max-width:none;margin:2px 0 12px}
 .cdesc{font-size:13px;line-height:1.5;color:var(--ink);margin:10px 2px 2px;max-width:78ch}
 .card:has(.cdesc){height:auto}
+.mmob{display:none;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.mmob p{margin:0 0 10px}
+.mmob b{font-weight:600}
+@media (max-width:700px){
+  .card:has(.mmob) .plot{display:none}
+  .card:has(.mmob) .mmob{display:block}
+  .card:has(.mmob) .zoom{display:none}
+}
+
 .zoom{display:none;position:absolute;top:8px;right:8px;font:600 11px/1 Inter,system-ui;padding:6px 9px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .zoomlayer{position:fixed;inset:0;z-index:99;background:rgba(12,18,22,.72);display:flex;align-items:center;justify-content:center;padding:12px}
 .zoominner{background:var(--surface);border-radius:10px;padding:10px;overflow:auto;max-width:96vw;max-height:92vh}
