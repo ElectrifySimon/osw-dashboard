@@ -237,32 +237,33 @@
     { tab: 'new', kind: 'divider', id: 'div-econ', label: 'Economics' },
     { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd' },
-    { tab: 'new', kind: 'divider', id: 'div-fl', label: 'Foundations and structures' },
-    { tab: 'new', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Foundation type and water depth", unit: "GW · operating fleet against pipeline · depth at site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
-    { tab: 'new', kind: 'svg', id: 'tower', span: 'half', h: 'h400', title: "Tower, transition piece and monopile", unit: "Principal structural components", src: 'Concept illustration', build: 'tower' },
-    { tab: 'new', kind: 'svg', id: 'monoyard', span: 'half', h: 'h400', title: "Monopile fabrication", unit: "Yard sequence, plate to load-out", src: 'Concept illustration', build: 'monoyard' },
-    { tab: 'new', kind: 'svg', id: 'scour', span: 'half', h: 'h400', title: "Scour protection at a monopile", unit: "Rock placement and survey", src: 'Concept illustration', build: 'scour' },
-    { tab: 'new', kind: 'divider', id: 'div-ro', label: 'Rotor and drivetrain' },
-    { tab: 'new', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Drivetrain architecture of offshore capacity", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
-    { tab: 'new', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: "Blade length of offshore turbine models", unit: "m · root to tip · models on sale, 2026", src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade' },
-    { tab: 'new', kind: 'svg', id: 'bladefactory', span: 'half', h: 'h400', title: "Blade moulding", unit: "Process sequence, layup to demould", src: 'Concept illustration', build: 'bladefactory' },
-    { tab: 'new', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: "In-service blade repair", unit: "Access method and failure mode", src: 'Concept illustration', build: 'repair' },
-    { tab: 'new', kind: 'divider', id: 'div-el', label: 'Electrical system' },
-    { tab: 'new', kind: 'svg', id: 'array', span: 'full', h: 'h400', title: "Array cable network within a wind farm", unit: "Layout, voltage and gathering", src: 'Structural description. Average phase size from Global Wind Power Tracker, February 2026.', build: 'array' },
-    { tab: 'new', kind: 'svg', id: 'cable', span: 'full', h: 'h400', title: "Offshore pipeline by distance to shore", unit: "GW · phases of 100 MW and above", src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release, and OpenTopoData coastline distance.', build: 'cable' },
-    { tab: 'new', kind: 'svg', id: 'cablelay', span: 'full', h: 'h400', title: "Cable installation vessel", unit: "Deck equipment and lay sequence", src: 'Concept illustration', build: 'cablelay' },
-    { tab: 'new', kind: 'svg', id: 'landfall', span: 'half', h: 'h400', title: "Cable landfall by directional drilling", unit: "Construction sequence, sea to substation", src: 'Concept illustration', build: 'landfall' },
-    { tab: 'new', kind: 'svg', id: 'floatsub', span: 'half', h: 'h400', title: "Floating offshore substation", unit: "Semi-submersible topside", src: 'Concept illustration', build: 'floatsub' },
-    { tab: 'new', kind: 'divider', id: 'div-op', label: 'Installation and operations' },
-    { tab: 'new', kind: 'svg', id: 'install', span: 'half', h: 'h400', title: "Self-elevating installation vessel", unit: "Principal deck and leg equipment", src: 'Concept illustration', build: 'install' },
-    { tab: 'new', kind: 'svg', id: 'om', span: 'full', h: 'h400', title: "Service vessel type by distance to shore", unit: "GW of pipeline by distance band", src: 'Vessel types described structurally. Distance split from Global Wind Power Tracker, February 2026, and OpenTopoData coastline distance.', build: 'om' },
-    { tab: 'new', kind: 'svg', id: 'heli', span: 'half', h: 'h400', title: "Helicopter transfer to a platform", unit: "Access method and limits", src: 'Concept illustration', build: 'heli' },
-    { tab: 'new', kind: 'svg', id: 'lidar', span: 'half', h: 'h400', title: "Floating LiDAR measurement", unit: "Pre-construction wind resource", src: 'Concept illustration', build: 'lidar' },
-    { tab: 'new', kind: 'divider', id: 'div-co', label: 'Concepts' },
-    { tab: 'new', kind: 'svg', id: 'hydrogen', span: 'half', h: 'h400', title: 'Offshore hydrogen production', unit: 'Concept, not deployed at scale', src: 'Concept illustration', build: 'hydrogen' },
-    { tab: 'new', kind: 'svg', id: 'datacentre', span: 'half', h: 'h400', title: 'Offshore data centre', unit: 'Concept, not deployed at scale', src: 'Concept illustration', build: 'datacentre' },
-    { tab: 'new', kind: 'svg', id: 'solar', span: 'half', h: 'h400', title: "Co-located floating solar", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'solar' },
-    { tab: 'new', kind: 'svg', id: 'island', span: 'half', h: 'h400', title: "Energy island hub", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'island' },
+    { tab: 'system', kind: 'lead', id: 'sys-lead', text: 'Every number on this dashboard rests on a machine. This tab shows the machines, in the order a project meets them: what gets chosen, and what that choice constrains.' },
+    { tab: 'system', kind: 'divider', id: 'div-fl', label: 'Foundations and structures' , note: 'The seabed chooses the foundation. Monopiles and jackets work to about 60 m of water; beyond that the turbine has to float. The largest monopile built so far is 123.6 m long and 2,515 t.' },
+    { tab: 'system', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Foundation type and water depth", unit: "GW · operating fleet against pipeline · depth at site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations' },
+    { tab: 'system', kind: 'svg', id: 'tower', span: 'half', h: 'h400', title: "Tower, transition piece and monopile", unit: "Principal structural components", src: 'Concept illustration', build: 'tower' },
+    { tab: 'system', kind: 'svg', id: 'monoyard', span: 'half', h: 'h400', title: "Monopile fabrication", unit: "Yard sequence, plate to load-out", src: 'Concept illustration', build: 'monoyard' },
+    { tab: 'system', kind: 'svg', id: 'scour', span: 'half', h: 'h400', title: "Scour protection at a monopile", unit: "Rock placement and survey", src: 'Concept illustration', build: 'scour' },
+    { tab: 'system', kind: 'divider', id: 'div-ro', label: 'Rotor and drivetrain' , note: 'Power per turbine follows the rotor, not the generator. The drivetrain only decides how that rotation reaches it.' },
+    { tab: 'system', kind: 'svg', id: 'drive', span: 'full', h: 'h400', title: "Drivetrain architecture of offshore capacity", unit: "GW \u00b7 offshore capacity under construction at end-2025 \u00b7 turbine contracts awarded in 2025", src: 'WFO, Global Offshore Wind Report 2025 (March 2026), build queue and order share tables. Drivetrain as published by each manufacturer.', build: 'drive' },
+    { tab: 'system', kind: 'svg', id: 'blade', span: 'full', h: 'h400', title: "Blade length of offshore turbine models", unit: "m · root to tip · models on sale, 2026", src: 'Manufacturer product documentation: Siemens Gamesa B108, Vestas V236-15.0 MW, Ming Yang MySE 18.5-260.', build: 'blade' },
+    { tab: 'system', kind: 'svg', id: 'bladefactory', span: 'half', h: 'h400', title: "Blade moulding", unit: "Process sequence, layup to demould", src: 'Concept illustration', build: 'bladefactory' },
+    { tab: 'system', kind: 'svg', id: 'repair', span: 'half', h: 'h400', title: "In-service blade repair", unit: "Access method and failure mode", src: 'Concept illustration', build: 'repair' },
+    { tab: 'system', kind: 'divider', id: 'div-el', label: 'Electrical system' , note: 'Inside the farm the voltage stays low, 33 or 66 kV. To shore the choice is AC or DC, and distance decides it rather than preference.' },
+    { tab: 'system', kind: 'svg', id: 'array', span: 'full', h: 'h400', title: "Array cable network within a wind farm", unit: "Layout, voltage and gathering", src: 'Structural description. Average phase size from Global Wind Power Tracker, February 2026.', build: 'array' },
+    { tab: 'system', kind: 'svg', id: 'cable', span: 'full', h: 'h400', title: "Offshore pipeline by distance to shore", unit: "GW · phases of 100 MW and above", src: 'Global Wind Power Tracker, Global Energy Monitor, February 2026 release, and OpenTopoData coastline distance.', build: 'cable' },
+    { tab: 'system', kind: 'svg', id: 'cablelay', span: 'full', h: 'h400', title: "Cable installation vessel", unit: "Deck equipment and lay sequence", src: 'Concept illustration', build: 'cablelay' },
+    { tab: 'system', kind: 'svg', id: 'landfall', span: 'half', h: 'h400', title: "Cable landfall by directional drilling", unit: "Construction sequence, sea to substation", src: 'Concept illustration', build: 'landfall' },
+    { tab: 'system', kind: 'svg', id: 'floatsub', span: 'half', h: 'h400', title: "Floating offshore substation", unit: "Semi-submersible topside", src: 'Concept illustration', build: 'floatsub' },
+    { tab: 'system', kind: 'divider', id: 'div-op', label: 'Installation and operations' , note: 'A 2,000 tonne pile needs a 5,000 tonne crane and a vessel that can stand on the seabed.' },
+    { tab: 'system', kind: 'svg', id: 'install', span: 'half', h: 'h400', title: "Self-elevating installation vessel", unit: "Principal deck and leg equipment", src: 'Concept illustration', build: 'install' },
+    { tab: 'system', kind: 'svg', id: 'om', span: 'full', h: 'h400', title: "Service vessel type by distance to shore", unit: "GW of pipeline by distance band", src: 'Vessel types described structurally. Distance split from Global Wind Power Tracker, February 2026, and OpenTopoData coastline distance.', build: 'om' },
+    { tab: 'system', kind: 'svg', id: 'heli', span: 'half', h: 'h400', title: "Helicopter transfer to a platform", unit: "Access method and limits", src: 'Concept illustration', build: 'heli' },
+    { tab: 'system', kind: 'svg', id: 'lidar', span: 'half', h: 'h400', title: "Floating LiDAR measurement", unit: "Pre-construction wind resource", src: 'Concept illustration', build: 'lidar' },
+    { tab: 'system', kind: 'divider', id: 'div-co', label: 'Concepts', note: 'The first energy island is under construction: 45 km off the Belgian coast, 23 concrete caissons, the largest 22,000 tonnes.' },
+    { tab: 'system', kind: 'svg', id: 'hydrogen', span: 'half', h: 'h400', title: 'Offshore hydrogen production', unit: 'Concept, not deployed at scale', src: 'Concept illustration', build: 'hydrogen' },
+    { tab: 'system', kind: 'svg', id: 'datacentre', span: 'half', h: 'h400', title: 'Offshore data centre', unit: 'Concept, not deployed at scale', src: 'Concept illustration', build: 'datacentre' },
+    { tab: 'system', kind: 'svg', id: 'solar', span: 'half', h: 'h400', title: "Co-located floating solar", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'solar' },
+    { tab: 'system', kind: 'svg', id: 'island', span: 'half', h: 'h400', title: "Energy island hub", unit: "Concept, not deployed at scale", src: 'Concept illustration', build: 'island' },
 
     { tab: 'new', id: 'depth', span: 'half', h: 'h360', title: "Water depth against project capacity, 2026 pipeline", unit: "m · capacity in MW · 100 MW and above", src: 'ETOPO1 one arc-minute relief, sampled at each project coordinate; Global Wind Power Tracker, February 2026; depths above 200 m not plotted', draw: 'depth' },
     { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · capacity in MW · 100 MW and above", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026; distances above 200 km not plotted', draw: 'dist' },
@@ -1234,6 +1235,7 @@
     resource: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     technology: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
     costs: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+    system: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     new: '<path d="M12 3v3"/><path d="M12 18v3"/><path d="M4.5 7.5l2 2"/><path d="M17.5 14.5l2 2"/><circle cx="12" cy="12" r="3.5"/>',
     data: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   };
@@ -1241,6 +1243,7 @@
     { id: 'overview', label: 'Overview' },
     { id: 'resource', label: 'Resource' },
     { id: 'technology', label: 'Technology' },
+    { id: 'system', label: 'System' },
     { id: 'costs', label: 'Economics' },
     { id: 'new', label: 'New' },
     { id: 'sim', label: 'Simulator' },
@@ -1297,11 +1300,18 @@
   }
 
   function makeCard(p) {
+    if (p.kind === 'lead') {
+      const l = document.createElement('div');
+      l.className = 'lead';
+      l.id = 'card-' + p.id;
+      l.innerHTML = `<p>${esc(p.text)}</p>`;
+      return l;
+    }
     if (p.kind === 'divider') {
       const d = document.createElement('div');
       d.className = 'divider';
       d.id = 'card-' + p.id;
-      d.innerHTML = `<span>${esc(p.label)}</span>`;
+      d.innerHTML = `<span>${esc(p.label)}</span>` + (p.note ? `<em class="dnote">${esc(p.note)}</em>` : '');
       return d;
     }
     const el = document.createElement('article');
@@ -1318,7 +1328,7 @@
   function mountTab(tab) {
     if (tab === 'data') return;
     if (tab === 'sim') { const sec = document.getElementById('v-sim'); if (sec) initSim(sec); return; }
-    if ((tab === 'new' || tab === 'technology') && !NEWT) {
+    if ((tab === 'new' || tab === 'technology' || tab === 'system') && !NEWT) {
       fetch('data/newtab.json').then(r => r.json()).then(d => { NEWT = d; mountTab(tab); }).catch(() => {});
       return;
     }

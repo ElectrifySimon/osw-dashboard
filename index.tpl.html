@@ -220,6 +220,12 @@ h1{
 .card h3{font-size:15.5px;line-height:1.32;letter-spacing:-.005em}
 .card .unit{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 .divider{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin:18px 0 6px}
+.lead{grid-column:1/-1;max-width:64ch;margin:2px 0 10px}
+.lead p{font-size:17.5px;line-height:1.5;color:var(--ink);margin:0;letter-spacing:-.005em}
+.divider{flex-wrap:wrap}
+.dnote{flex:1 0 100%;order:3;margin:6px 0 0;font-style:normal;font-size:12.5px;line-height:1.45;color:var(--muted);letter-spacing:0;text-transform:none}
+@media (max-width:700px){.lead p{font-size:15.5px}}
+
 .divider::after{content:'';flex:1;height:1px;background:currentColor;opacity:.35}
 .divider span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.8;white-space:nowrap}
 .plot{width:100%;flex:1 1 auto;min-height:0}
