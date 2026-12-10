@@ -249,8 +249,8 @@ h1{
   #v-new .card .swhint{display:inline-block;margin-top:6px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
     font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px}
   #v-new .card.half,#v-new .card.third,#v-new .card.two{grid-column:span 12}
-  #v-system .card .plot:has(>svg:not(.apexcharts-svg)){height:auto!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
-  #v-system .card .plot:has(>svg:not(.apexcharts-svg))>svg:not(.apexcharts-svg){width:640px;min-width:640px;height:auto;display:block}
+  #v-system .card .plot:has(>svg:not(.apexcharts-svg)){height:auto!important;overflow:hidden}
+  #v-system .card .plot:has(>svg:not(.apexcharts-svg))>svg:not(.apexcharts-svg){width:100%;min-width:0;height:auto;display:block}
   #v-system .card.half,#v-system .card.third,#v-system .card.two{grid-column:span 12}
 
 }
