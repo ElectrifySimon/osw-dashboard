@@ -221,6 +221,12 @@ h1{
 .card .unit{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 .divider{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin:18px 0 6px}
 .lead{grid-column:1/-1;max-width:none;margin:2px 0 12px}
+.cdesc{font-size:13px;line-height:1.5;color:var(--ink);margin:10px 2px 2px;max-width:78ch}
+.card:has(.cdesc){height:auto}
+.card:has(.cdesc) .plot{flex:0 0 auto}
+#v-system .card .plot{min-height:0}
+@media (max-width:700px){.cdesc{font-size:12.5px}}
+
 
 .lead p{font-size:17.5px;line-height:1.5;color:var(--ink);margin:0;letter-spacing:-.005em}
 .divider{flex-wrap:wrap}
