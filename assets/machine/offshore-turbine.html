@@ -604,7 +604,12 @@ html,body { margin:0; height:100%; background:var(--paper); color:var(--ink); fo
   body.lab-embed-body, .lab-embed body{background:#eef1f4}
   .lab-embed canvas{filter:grayscale(.45) saturate(.9) brightness(1.05)}
   .lab-embed .lab-metric{display:none}
-  @media (max-width:600px){ .lab-embed .lab-side{width:auto;left:10px;right:10px;bottom:8px;top:auto;transform:none} .lab-embed .lab-big{font-size:38px!important} } }
+  .lab-embed .lab-side{left:28px;right:28px;top:auto;bottom:18px;width:auto;transform:none;display:flex;align-items:flex-end;gap:32px}
+  .lab-embed .lab-side > *{margin:0}
+  .lab-embed .lab-ctl{flex:1 1 auto;min-width:0}
+  .lab-embed .lab-ctl input[type=range]{width:100%}
+  .lab-embed .lab-bar{display:none}
+  @media (max-width:600px){ .lab-embed .lab-side{flex-direction:column;align-items:stretch;gap:10px;left:12px;right:12px;bottom:10px} .lab-embed .lab-big{font-size:34px!important} } }
 .lab-hidden { opacity:0 !important }
 @media (max-width: 760px) {
   .lab-side { top:auto; bottom:12vh; transform:none; right:16px; left:16px; width:auto }
