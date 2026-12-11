@@ -600,6 +600,11 @@ html,body { margin:0; height:100%; background:var(--paper); color:var(--ink); fo
 .lab-film:not(.lab-embed) .lab-modes { left:auto; right:4.2vw }
 .lab-embed .lab-beat { display:none }
   .lab-embed .lab-no, .lab-embed .lab-title, .lab-embed .lab-sub, .lab-embed .lab-prompt, .lab-embed .lab-film, .lab-embed .lab-note { display:none, .lab-embed .lab-pills { display:none }
+  .lab-embed{--paper:#eef1f4;--ink:#0f172a;--mute:#5b666d;--faint:#cfd6dc;--line:#dde3e8;--accent:#e8b400}
+  .lab-embed body{background:#eef1f4}
+  .lab-embed canvas{filter:grayscale(.45) saturate(.9) brightness(1.05)}
+  .lab-embed .lab-metric{display:none}
+  @media (max-width:600px){ .lab-embed .lab-side{width:auto;left:10px;right:10px;bottom:8px;top:auto;transform:none} .lab-embed .lab-big{font-size:38px!important} }
 .lab-hidden { opacity:0 !important }
 @media (max-width: 760px) {
   .lab-side { top:auto; bottom:12vh; transform:none; right:16px; left:16px; width:auto }
@@ -2308,14 +2313,3 @@ for (const o of lab.scene.children) {
 </script>
 </body>
 </html>
-  /* embed theme: match the dashboard card, not the lab paper */
-  html.lab-embed{--paper:#eef1f4;--ink:#0f172a;--mute:#5b666d;--faint:#cfd6dc;--line:#dde3e8;--accent:#e8b400}
-  html.lab-embed body{background:#eef1f4}
-  html.lab-embed canvas{filter:grayscale(.45) saturate(.9) brightness(1.05)}
-  html.lab-embed .lab-metric{display:none}
-  html.lab-embed .lab-side{color:#0f172a}
-  @media (max-width:600px){
-    html.lab-embed .lab-side{width:min(300px,90vw);right:10px;left:10px;bottom:8px;top:auto;transform:none}
-    html.lab-embed .lab-big{font-size:38px!important;line-height:1}
-  }
-
