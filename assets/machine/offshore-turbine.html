@@ -605,8 +605,11 @@ html,body { margin:0; height:100%; background:var(--paper); color:var(--ink); fo
   .lab-embed canvas{filter:grayscale(.45) saturate(.9) brightness(1.05)}
   .lab-embed .lab-metric{display:none}
   @media (max-width:600px){
-    .lab-embed .lab-side{left:0;right:0;bottom:0;top:auto;width:auto;transform:none;padding:58px 14px 12px;background:linear-gradient(to top,#eef1f4 66%,rgba(238,241,244,0))}
-    .lab-embed .lab-big{font-size:30px!important}
+    .lab-embed .lab-side{left:0;right:0;bottom:0;top:auto;width:auto;transform:none;padding:24px 14px 12px;display:flex;flex-direction:column;background:linear-gradient(to top,#eef1f4 74%,rgba(238,241,244,0) 100%)}
+    .lab-embed .lab-big{font-size:28px!important;order:1}
+    .lab-embed .lab-ctl{order:3;margin-top:8px}
+    .lab-embed .lab-side > *{margin-bottom:0}
+    .lab-embed .lab-metric, .lab-embed .lab-bar{display:none}
   } }
 .lab-hidden { opacity:0 !important }
 @media (max-width: 760px) {
