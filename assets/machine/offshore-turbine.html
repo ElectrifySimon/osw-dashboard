@@ -829,10 +829,14 @@ export class Lab {
     comp.addPass(grade); this.grade = grade
     this.composer = comp
     addEventListener('resize', () => this._resize())
+    this._resize()
   }
   _resize() {
     const w = innerWidth, h = innerHeight
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix()
+    this.camera.aspect = w / h
+    if (document.documentElement.classList.contains('lab-embed')) this.camera.setViewOffset(w, h, -Math.round(w * 0.05), 0, w, h)
+    else this.camera.clearViewOffset()
+    this.camera.updateProjectionMatrix()
     this.renderer.setSize(w, h); this.composer.setSize(w, h)
     const s = this.renderer.getDrawingBufferSize(new THREE.Vector2())
     this.ao.setSize(s.x, s.y); this.grade.uniforms.uRes.value.set(s.x, s.y)
