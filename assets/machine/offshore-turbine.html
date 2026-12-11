@@ -840,7 +840,7 @@ export class Lab {
   _resize() {
     const w = innerWidth, h = innerHeight
     this.camera.aspect = w / h
-    if (document.documentElement.classList.contains('lab-embed')) this.camera.setViewOffset(w, h, -Math.round(w * 0.05), w < 620 ? Math.round(h * 0.10) : 0, w, h)
+    if (document.documentElement.classList.contains('lab-embed')) this.camera.setViewOffset(w, h, -Math.round(w * 0.05), w < 620 ? Math.round(h * 0.02) : 0, w, h)
     else this.camera.clearViewOffset()
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(w, h); this.composer.setSize(w, h)
