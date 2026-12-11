@@ -1350,7 +1350,7 @@
       el.querySelector('.mach-run').addEventListener('click', () => {
         const stage = el.querySelector('#mach-stage');
         const frame = document.createElement('iframe');
-        frame.src = 'assets/machine/offshore-turbine.html?embed=1&v=6';
+        frame.src = 'assets/machine/offshore-turbine.html?embed=1&v=7';
         frame.title = 'Offshore wind turbine, interactive model';
         frame.loading = 'eager';
         frame.setAttribute('allow', 'fullscreen');
