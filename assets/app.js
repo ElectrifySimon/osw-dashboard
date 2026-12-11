@@ -261,6 +261,7 @@
     { tab: 'new', kind: 'divider', id: 'new-mkt', label: 'Market and support', note: 'Whether a project recovers its cost depends on wholesale prices and support auctions.' },
     { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd'  , desc: 'Strike price and capacity awarded by round in the UK contracts for difference.' },
     { tab: 'system', kind: 'lead', id: 'sys-lead', text: 'Offshore wind generation depends on a small set of physical components: a foundation fixed to the seabed, a tower and rotor assembled above it, and a cable connecting the installation to the onshore grid. Water depth and ground conditions determine which foundation can be used, and that choice constrains the size of the turbine and the vessels required to install it.' },
+    { tab: 'system', kind: 'machine', id: 'machine', span: 'full', title: 'Offshore turbine at full scale', unit: '15 MW class \u00b7 236 m rotor \u00b7 geometry in metres', src: 'Dimensions from the Vestas V236-15.0 MW product data. Power, thrust and tip speed are computed inside the model from a maximum power coefficient of 0.44.' },
     { tab: 'system', kind: 'divider', id: 'div-fl', label: 'Foundations and structures', note: 'Depth ranks first among the constraints on a foundation. In shallow water a single steel tube, a monopile, is driven into the ground; at greater depth a four-legged frame, a jacket, spreads the load across four points. Above roughly 60 m of water, floating platforms on chain moorings become the lower-cost option.' },
     { tab: 'system', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Foundation type and water depth", unit: "GW · operating fleet against pipeline · depth at site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations'  },
     { tab: 'system', kind: 'svg', id: 'tower', span: 'half', h: 'h400', title: "Tower, transition piece and monopile", unit: "Principal structural components", src: 'Concept illustration', build: 'tower'  },
@@ -1330,6 +1331,34 @@
       l.id = 'card-' + p.id;
       l.innerHTML = `<p>${esc(p.text)}</p>`;
       return l;
+    }
+    if (p.kind === 'machine') {
+      const el = document.createElement('article');
+      el.className = 'card full mach';
+      el.id = 'card-' + p.id;
+      el.innerHTML = `<div class="hd"><h3>${esc(p.title)}</h3><p class="unit">${esc(p.unit)}</p></div>
+        <div class="mach-stage" id="mach-stage">
+          <img src="assets/machine/offshore-turbine-hero.png" alt="Offshore wind turbine in cutaway, rotor and nacelle visible" loading="lazy">
+          <button class="mach-run" type="button">Run the machine</button>
+        </div>
+        <dl class="mach-stats">
+          <div><dt>Rated power</dt><dd>15.0 <i>MW</i><span>at 12 m/s</span></div>
+          <div><dt>Rotor diameter</dt><dd>236 <i>m</i><span>three blades</span></div>
+          <div><dt>Tip speed</dt><dd>77 <i>m/s</i><span>at rated output</span></div>
+        </dl>
+        ${p.src ? `<p class="src"><b>Source:</b> ${esc(p.src)}</p>` : ''}`;
+      el.querySelector('.mach-run').addEventListener('click', () => {
+        const stage = el.querySelector('#mach-stage');
+        const frame = document.createElement('iframe');
+        frame.src = 'assets/machine/offshore-turbine.html?embed=1';
+        frame.title = 'Offshore wind turbine, interactive model';
+        frame.loading = 'eager';
+        frame.setAttribute('allow', 'fullscreen');
+        stage.innerHTML = '';
+        stage.appendChild(frame);
+        stage.classList.add('live');
+      });
+      return el;
     }
     if (p.kind === 'divider') {
       const d = document.createElement('div');
