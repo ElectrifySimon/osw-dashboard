@@ -1339,7 +1339,7 @@
       el.innerHTML = `<div class="hd"><h3>${esc(p.title)}</h3><p class="unit">${esc(p.unit)}</p></div>
         <div class="mach-stage" id="mach-stage">
           <img src="assets/machine/offshore-turbine-hero.png" alt="Offshore wind turbine in cutaway, rotor and nacelle visible" loading="lazy">
-          <button class="mach-run" type="button">Run the machine</button>
+          <button class="mach-run" type="button">Open the model</button>
         </div>
         <dl class="mach-stats">
           <div><dt>Rated power</dt><dd>15.0 <i>MW</i><span>at 12 m/s</span></div>
@@ -1348,15 +1348,7 @@
         </dl>
         ${p.src ? `<p class="src"><b>Source:</b> ${esc(p.src)}</p>` : ''}`;
       el.querySelector('.mach-run').addEventListener('click', () => {
-        const stage = el.querySelector('#mach-stage');
-        const frame = document.createElement('iframe');
-        frame.src = 'assets/machine/offshore-turbine.html?embed=1&v=13';
-        frame.title = 'Offshore wind turbine, interactive model';
-        frame.loading = 'eager';
-        frame.setAttribute('allow', 'fullscreen');
-        stage.innerHTML = '';
-        stage.appendChild(frame);
-        stage.classList.add('live');
+        window.open('assets/machine/offshore-turbine.html?v=15', '_blank', 'noopener');
       });
       return el;
     }
