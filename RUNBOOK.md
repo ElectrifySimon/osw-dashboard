@@ -78,6 +78,7 @@ python3 ~/.hermes/skills/productivity/title-ladder/scripts/title_audit.py /tmp/r
 | Long read map lost its landmass and its key | The local server served `build/`, so `data/land.svg` resolved to a path that did not exist | Stage `data/` into `build/` and into `gated/`, and confirm the fetch in a probe |
 | Cards showed a soft photographic drop shadow | A heavy `drop-shadow` reads as lighting, not as drawing | Two stacked shadows: `0 0 .7px` at 50% for the edge, `0 1px 2px` at 12% for weight |
 | Dark theme looked broken on most cards | Card colours are baked into each SVG, so a theme switch only repaints the page chrome | Toggle removed. A real dark mode means one palette per card, read from a theme object, not a CSS variable swap |
+| System tab froze for seconds when the model ran | The turbine model ran in a same-origin iframe, which shares the dashboard's main thread; the freeze is shader compile in the scene build, not the network | The card keeps the hero picture and the button opens the model in its own browser tab. The vendored three is local (`assets/machine/vendor/three/`, importmap values must start with `./` or Chromium fails to resolve them) |
 | Card title read as a magazine headline | The title carried a verb and a claim | Subject and measure only, verified with `title_audit.py` |
 | Map key sat on top of the source line | The map div had a fixed height, so the key overflowed into the caption | Set the map container to `height:auto` and check key bottom against source top |
 
