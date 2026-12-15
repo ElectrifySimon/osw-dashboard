@@ -225,7 +225,7 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: "Headline measures and reference years", unit: "GW · TWh · MW · USD/kWh", src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' },
+    { tab: 'parked', id: 'map2', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW · World Bank regions", src: 'ESMAP (2021)', draw: 'potregion'  , desc: 'Technical potential by region, split between fixed and floating foundations.' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: "Technical potential by country and area", unit: "GW · all entries", src: 'ESMAP (2021)', kind: 'table' },
 
