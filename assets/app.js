@@ -1296,19 +1296,6 @@
     host.querySelectorAll('.kpi').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
   }
 
-  /* ---------- headline claim: answer first, number included ---------- */
-  function claimLine() {
-    const host = document.getElementById('claim');
-    if (!host || !X) return;
-    const added = X.added_2025, needed = X.needed_per_year;
-    const pace = Math.round(100 * added / needed);
-    const built = X.pathway_pct ? Math.round(X.pathway_pct) : Math.round(100 * X.capacity_now / X.pathway_2030);
-    const lead = (X.top10 && X.top10.rows && X.top10.rows[0]) || null;
-    const leadTxt = lead ? `, and ${esc(lead[0])} holds ${fmt(lead[3], 0)}% of it` : '';
-    host.innerHTML = `<p>Offshore wind added <b>${fmt(added, 1)} GW</b> in 2025, ${pace}% of the ${fmt(needed, 0)} GW a year the 2030 pathway needs. Installed capacity reached <b>${fmt(X.capacity_now, 1)} GW</b>, ${built}% of the ${fmt(X.pathway_2030, 0)} GW that pathway asks for${leadTxt}.</p>
-      <p class="csrc">IRENA (2026b) capacity; IRENA and GRA (2026) 2030 pathway</p>`;
-  }
-
   /* ---------- tabs ---------- */
   const TAB_ICON = {
     sim: '<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
@@ -1993,7 +1980,6 @@
   function boot() {
     injectIcons();
     kpiStrip();
-    claimLine();
 
   /* --- slow water-field ground: drifting caustic contours ------------------ */
   (function seaGround() {
