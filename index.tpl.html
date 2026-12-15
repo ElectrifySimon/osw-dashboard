@@ -269,6 +269,11 @@ h1{
 
 
 .lead p{font-size:14.5px;line-height:1.55;color:var(--ink);margin:0;letter-spacing:-.005em}
+.claim{margin:10px 0 0;max-width:960px}
+.claim p{margin:0;font-family:var(--display);font-size:clamp(17px,1.55vw,20px);line-height:1.36;letter-spacing:-.01em;color:var(--ink)}
+.claim p b{font-weight:700;color:var(--data)}
+.claim .csrc{margin-top:6px;font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:0}
+
 .divider{flex-wrap:wrap}
 .dnote{flex:1 0 100%;order:3;margin:6px 0 0;font-style:normal;font-size:12.5px;line-height:1.45;color:var(--muted);letter-spacing:0;text-transform:none}
 @media (max-width:700px){.lead p{font-size:13.5px}}
@@ -505,6 +510,8 @@ th[aria-sort="descending"]::after{content:" ↓"}
       </div>
     </div>
   </header>
+
+  <section class="claim" id="claim" aria-label="Headline finding"></section>
 
   <section class="kpis" id="kpis" aria-label="Headline figures"></section>
 
