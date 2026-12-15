@@ -224,6 +224,11 @@
     { tab: 'overview', id: 'ambition', span: 'third', h: 'h300', title: "Installed capacity against the 2030 pathway, 2025", unit: "GW", src: 'IRENA and GRA (2026)', draw: 'ambition' },
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: "Headline measures and reference years", unit: "GW · TWh · MW · USD/kWh", src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
 
+    /* outlook */
+    { tab: 'outlook', id: 'outlook-additions', span: 'half', h: 'h330', title: "Additions against the 81 GW requirement, 2017 to 2025", unit: "GW a year · world · annual additions", src: 'IRENA (2026b), Renewable energy statistics 2026; IRENA, COP31 Presidency and GRA (2026) for the 2030 pathway requirement.', desc: "No year since 2017 reached the requirement. The best was 19.9 GW in 2021; 2025 added 8.4 GW, 10% of the 81 GW a year the pathway needs." },
+    { tab: 'outlook', id: 'outlook-invest', span: 'half', h: 'h330', title: "Cumulative investment gap at the 2025 build rate", unit: "USD bn · 2017 to 2025 · at USD 2,931/kW", src: 'IRENA (2026b); IRENA (2026c), Renewable power generation costs 2025, installed cost USD 2,931/kW; IRENA, COP31 Presidency and GRA (2026). Own calculation.', desc: "Each year's shortfall against the requirement valued at the 2025 installed cost of USD 2,931/kW. The 2025 gap alone is USD 213 bn." },
+    { tab: 'outlook', id: 'outlook-path', span: 'full', h: 'h330', title: "Capacity at the 2025 build rate to 2030", unit: "GW · world · 2025 to 2030", src: 'IRENA (2026b), Renewable energy statistics 2026; IRENA, COP31 Presidency and GRA (2026). Extrapolation at 8.4 GW a year and a straight line to the 494 GW pathway, own calculation.', desc: "Additions held at the 2025 rate of 8.4 GW a year reach 133 GW in 2030. The pathway asks for 494 GW." },
+
     /* resource */
     { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Technical potential by country", unit: "GW · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the technical potential of their waters.' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },    { tab: 'parked', id: 'map5', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map5', desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW · World Bank regions", src: 'ESMAP (2021)', draw: 'potregion'  , desc: 'Technical potential by region, split between fixed and floating foundations.' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },
@@ -1278,6 +1283,72 @@
       </div>`).join('')}</div>`;
   }
 
+  /* ---------- outlook ---------- */
+  reg('outlook-additions', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = (S.additions || []).filter(r => typeof r[1] === 'number');
+    const need = X.needed_per_year;
+    return Object.assign(base(t, { top: 46, bottom: 22 }), {
+      legend: { show: false },
+      tooltip: { trigger: 'item', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, formatter: x => `${rows[x.dataIndex][0]}<br/><b>${fmt(x.value, 1)} GW</b> added` },
+      xAxis: catAxis(t, rows.map(r => String(r[0])), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0 } }),
+      yAxis: valAxis(t, { min: 0, max: Math.ceil(need * 1.12), name: 'GW a year', nameLocation: 'end', nameRotate: 90, nameGap: 40, nameTextStyle: { color: t.muted, fontSize: 10.5 } }),
+      series: [{
+        type: 'bar', barWidth: '54%',
+        data: rows.map(r => r[1]),
+        itemStyle: { color: p[0], borderRadius: [4, 4, 0, 0] },
+        label: { show: true, position: 'top', color: t.muted, fontSize: 10.5, formatter: x => fmt(x.value, 1) },
+        markLine: {
+          symbol: 'none', silent: true,
+          data: [{ yAxis: need }],
+          lineStyle: { color: p[1], width: 1.8, type: 'dashed' },
+          label: { position: 'insideEndTop', color: t.ink, fontSize: 10.5, fontWeight: 600, formatter: '81 GW a year' },
+        },
+      }],
+    });
+  });
+
+  reg('outlook-invest', () => {
+    const t = tokens(); const p = PALETTE();
+    const rows = (S.additions || []).filter(r => typeof r[1] === 'number');
+    const tic = X.tic_now, need = X.needed_per_year;
+    let run = 0;
+    const cum = rows.map(r => { run += (need - r[1]) * tic / 1000; return [String(r[0]), Math.round(run)]; });
+    return Object.assign(base(t, { top: 46, bottom: 22, right: 96 }), {
+      legend: { show: false },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => 'USD ' + fmt(v, 0) + ' bn' },
+      xAxis: catAxis(t, cum.map(r => r[0]), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0 } }),
+      yAxis: valAxis(t, { name: 'USD bn', nameLocation: 'end', nameRotate: 90, nameGap: 46, nameTextStyle: { color: t.muted, fontSize: 10.5 } }),
+      series: [{
+        type: 'line', data: cum.map(r => r[1]), symbol: 'none', connectNulls: false,
+        lineStyle: { width: 1.8, color: p[0] }, itemStyle: { color: p[0] },
+        areaStyle: { color: hexa(p[0], 0.08) },
+        endLabel: { show: true, color: t.ink, fontSize: 11.5, fontWeight: 600, formatter: x => 'USD ' + fmt(x.value, 0) + ' bn' },
+      }],
+    });
+  });
+
+  reg('outlook-path', () => {
+    const t = tokens(); const p = PALETTE();
+    const add = X.added_2025;
+    const yrs = [2025, 2026, 2027, 2028, 2029, 2030];
+    const rate = yrs.map(y => +(X.capacity_now + add * (y - 2025)).toFixed(1));
+    const path = yrs.map(y => +(X.capacity_now + (X.pathway_2030 - X.capacity_now) * (y - 2025) / 5).toFixed(1));
+    return Object.assign(base(t, { top: 46, bottom: 22 }), {
+      grid: { left: 8, right: 110, top: 46, bottom: 22, containLabel: true },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12 }, valueFormatter: v => fmt(v, 1) + ' GW' },
+      legend: { show: false },
+      xAxis: catAxis(t, yrs.map(String), { axisLabel: { color: t.muted, fontSize: 10.5, interval: 0 } }),
+      yAxis: valAxis(t, { name: 'GW', nameLocation: 'end', nameRotate: 90, nameGap: 40, nameTextStyle: { color: t.muted, fontSize: 10.5 } }),
+      series: [
+        { name: 'Pathway to 494 GW', type: 'line', data: path, symbol: 'none', lineStyle: { width: 1.8, color: p[0], type: 'dashed' }, itemStyle: { color: p[0] },
+          endLabel: { show: true, color: t.ink, fontSize: 11.5, fontWeight: 600, formatter: x => fmt(x.value, 0) + ' GW pathway' } },
+        { name: 'At 8.4 GW a year', type: 'line', data: rate, symbol: 'none', lineStyle: { width: 1.8, color: p[1] }, itemStyle: { color: p[1] },
+          endLabel: { show: true, color: t.ink, fontSize: 11.5, fontWeight: 600, formatter: x => fmt(x.value, 0) + ' GW at 8.4 a year' } },
+      ],
+    });
+  });
+
   /* ---------- KPI strip ---------- */
   function kpiStrip() {
     const items = [
@@ -1314,6 +1385,7 @@
     { id: 'system', label: 'System' },
     { id: 'costs', label: 'Economics' },
     { id: 'new', label: 'New' },
+    { id: 'outlook', label: 'Outlook' },
     { id: 'sim', label: 'Simulator' },
     { id: 'data', label: 'Data' },
     { id: 'parked', label: 'Temp' },
