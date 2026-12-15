@@ -225,7 +225,8 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: "Headline measures and reference years", unit: "GW · TWh · MW · USD/kWh", src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
 
     /* resource */
-    { tab: 'parked', id: 'map2', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' },
+    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Technical potential by country", unit: "GW · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the technical potential of their waters.' },
+    { tab: 'parked', id: 'map5', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map5', desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW · World Bank regions", src: 'ESMAP (2021)', draw: 'potregion'  , desc: 'Technical potential by region, split between fixed and floating foundations.' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: "Technical potential by country and area", unit: "GW · all entries", src: 'ESMAP (2021)', kind: 'table' },
 
@@ -470,7 +471,7 @@
   let WORLD_GEO = null;
   let DECK = null;
   const hexRGB = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
-  const MAPS = { map: { metric: 'potential', view: '2d' }, map2: { metric: 'share', view: '2d' } };
+  const MAPS = { map: { metric: 'potential', view: '2d' }, map2: { metric: 'potential', view: '2d', metrics: ['potential', 'floating', 'capacity'] }, map5: { metric: 'share', view: '2d', fixed: true } };
   const NAME_FIX = {
     'Russian Federation': 'Russia', 'United States': 'United States', 'Republic of Korea': 'Korea',
     'Democratic People\'s Republic of Korea': 'Dem. Rep. Korea', 'Viet Nam': 'Vietnam',
@@ -858,7 +859,7 @@
       + `<span class="bin"><i style="background:#e9e6df"></i>No data</span>`
       + (hostId === 'map2' ? `<span class="bin-sep">Sea depth</span>` + SEA_LEGEND.map(([bb, lab]) => `<span class="bin"><i style="background:rgb(${SEA_RAMP[bb].join(',')})"></i>${lab}</span>`).join('') : '');
       host.innerHTML = `<div class="mapbar">
-        <select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>
+        ${ST.fixed ? '' : `<select id="mapmetric-${hostId}" class="mapsel" aria-label="Metric">${Object.keys(MAPVIEW).filter(k => !ST.metrics || ST.metrics.includes(k)).map(k => `<option value="${k}"${k === m ? ' selected' : ''}>${MAPVIEW[k].label}</option>`).join('')}</select>`}
         ${hostId === 'map' ? `<div class="mapviews" role="group" aria-label="View">${['2d','3d','globe'].map(v => `<button class="mapview${ST.view === v ? ' on' : ''}" data-view="${v}">${v === '2d' ? '2D' : v === '3d' ? '3D' : 'Globe'}</button>`).join('')}</div>` : ''}
       </div>
       <div id="mapcanvas-${hostId}" class="mapcanvas"></div>
@@ -1435,7 +1436,7 @@
         if (!el.dataset.done) { el.innerHTML = svgBuild[p.build](); el.dataset.done = '1'; el.setAttribute('data-theme-drawn','1'); }
       } else if (p.kind === 'cards') {
         if (!el.dataset.done) { renderCards(el, p.cards); el.dataset.done = '1'; }
-      } else if (p.id === 'map' || p.id === 'map2') {
+      } else if (p.id === 'map' || p.id === 'map2' || p.id === 'map5') {
         drawMap(p.id);
       } else if (p.id === 'map3') {
         drawPipeline();
