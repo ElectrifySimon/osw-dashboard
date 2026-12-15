@@ -225,30 +225,24 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: "Headline measures and reference years", unit: "GW · TWh · MW · USD/kWh", src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', kind: 'lead', id: 'resource-lead', text: 'Offshore wind potential is a function of wind speed and water depth. Beyond roughly 60 m of water the turbine has to float, which changes which countries can use the resource they hold.' },
     { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' },
     { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW · World Bank regions", src: 'ESMAP (2021)', draw: 'potregion'  , desc: 'Technical potential by region, split between fixed and floating foundations.' },
-    { tab: 'resource', id: 'sids', span: 'half', h: 'h330', title: "Technical potential of small island states", unit: "GW · countries above 1 GW", src: 'ESMAP (2021)', draw: 'sids'  , desc: 'Small island states holding more than 1 GW of technical potential, all of it within their own waters.' },
     { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: "Technical potential by country and area", unit: "GW · all entries", src: 'ESMAP (2021)', kind: 'table' },
 
     /* technology */
-    { tab: 'technology', kind: 'lead', id: 'technology-lead', text: 'Turbines grew larger, farms grew larger, and the industry concentrated into fewer markets. Capacity, machine size and project size move together, and together they set the demand for vessels, blades and cable.' },
     { tab: 'technology', kind: 'divider', id: 'tech-dep', label: 'Deployment and scale', note: 'Capacity additions, average machine size and project size move together, and together they set the demand for vessels, blades and cable.' },
-    { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: "Annual capacity additions, 2010 to 2025", unit: "GW/year", src: 'IRENA (2026b)', draw: 'additions'  , desc: 'Annual additions in gigawatts per year.' },
-    { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: "Average turbine capacity, 2010 to 2025", unit: "MW · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'turbine'  , desc: 'Machine capacity weighted across the fleet, with the 5th to 95th percentile band.' },
-    { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: "Average offshore wind farm capacity", unit: "MW · mean per project", src: 'IRENA (2026c)', draw: 'size'  , desc: 'Average capacity per farm, in megawatts.' },
-    { tab: 'technology', kind: 'divider', id: 'tech-inv', label: 'Innovation and industry', note: 'Patent families mark where component research concentrates, and country shares mark who installs the most.' },
-    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: "Patent families by technology component", unit: "families · international", src: 'IRENA (2026a)', draw: 'patents'  , desc: 'International patent families by component, showing where research effort concentrates.' },
-    { tab: 'technology', id: 'top10', span: 'half', h: 'h330', title: "Installed capacity and share by country, 2025", unit: "GW and % of world total", src: 'IRENA (2026b)', draw: 'top10'  , desc: 'Installed capacity and share of the world total by country.' },
-    { tab: 'technology', id: 'cards-tech', span: 'half', h: 'hauto', title: "Designs and components in commercial use", unit: "Commercial deployment status", src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' },
-
+    { tab: 'technology', id: 'additions', span: 'half', h: 'h300', title: "Annual capacity additions, 2010 to 2025", unit: "GW/year", src: 'IRENA (2026b)', draw: 'additions'  },
+    { tab: 'technology', id: 'turbine', span: 'half', h: 'h300', title: "Average turbine capacity, 2010 to 2025", unit: "MW · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'turbine'  },
+    { tab: 'technology', id: 'size', span: 'half', h: 'h300', title: "Average offshore wind farm capacity", unit: "MW · mean per project", src: 'IRENA (2026c)', draw: 'size'  },
+    { tab: 'technology', kind: 'divider', id: 'tech-inv', label: 'Innovation and industry' },
+    { tab: 'technology', id: 'patents', span: 'half', h: 'h300', title: "Patent families by technology component", unit: "families · international", src: 'IRENA (2026a)', draw: 'patents'  },
     /* costs */
     { tab: 'costs', kind: 'lead', id: 'costs-lead', text: 'Costs fell for a decade, then flattened as materials, vessels and financing tightened. Building cost, running cost and the price of money now explain most of the difference between markets.' },
     { tab: 'costs', kind: 'divider', id: 'cost-perf', label: 'Cost and performance', note: 'Installed cost, levelised price and capacity factor describe one project from three angles: what it costs to build, what it costs to produce, and how much it produces.' },
-    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity price, 2010 to 2025", unit: "per kWh · real, 2025 US dollars · global and regional", src: 'IRENA (2026c)', draw: 'lcoe'  , desc: 'Levelised price per kWh, globally and by region, in real 2025 US dollars.' },
-    { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: "Capital expenditure split by component", unit: "%", src: 'IRENA (2026c)', draw: 'breakdown'  , desc: 'Capital expenditure by component, as a share of the total.' },
+    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity cost, 2010 to 2025", unit: "per kWh · real, 2025 US dollars · global and regional", src: 'IRENA (2026c)', draw: 'lcoe'  , desc: 'Levelised price per kWh, globally and by region, in real 2025 US dollars.' },
+    { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: "Capital expenditure split by component, %", unit: "%", src: 'IRENA (2026c)', draw: 'breakdown'  },
     { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: "Installed capex, 2010 to 2025", unit: "per kW · real, 2025 US dollars · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'tic'  , desc: 'Installed capex per kW, with the 5th to 95th percentile band.' },
-    { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: "Capacity factor of new projects, 2010 to 2025", unit: "% · newly commissioned", src: 'IRENA (2026c)', draw: 'cf'  , desc: 'Capacity factor of newly commissioned projects.' },
+    { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: "Capacity factor of new projects, 2010 to 2025, %", unit: "% · newly commissioned", src: 'IRENA (2026c)', draw: 'cf'  , desc: 'Capacity factor of newly commissioned projects.' },
     { tab: 'costs', kind: 'divider', id: 'cost-fin', label: 'Operation and finance', note: 'Running costs and financing rates feed the price a developer offers, and both vary more between markets than between years.' },
     { tab: 'costs', id: 'omtrend', span: 'third', h: 'h300', title: "Fixed O&M expenditure, 2010 to 2025", unit: "per kW/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'omtrend'  , desc: 'Fixed running cost per kW per year.' },
     { tab: 'costs', id: 'omcountry', span: 'third', h: 'h300', title: "Fixed O&M expenditure by country, 2025", unit: "per kW/year · real, 2025 US dollars", src: 'IRENA (2026c)', draw: 'omcountry'  , desc: 'Fixed running cost per kW per year by country.' },
@@ -257,9 +251,9 @@
     /* new */
     { tab: 'new', kind: 'lead', id: 'new-lead', text: 'The next farms move into deeper water and further from shore, and the price they need comes from support schemes and wholesale markets. Depth, distance and capacity factor describe those sites.' },
     { tab: 'new', kind: 'divider', id: 'div-econ', label: 'Economics' },
-    { tab: 'new', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
+    { tab: 'costs', id: 'price-lcoe', span: 'two', h: 'h360', title: "Wholesale price against offshore LCOE, 2015 to 2025", unit: "USD/MWh · real, 2025 US dollars · annual mean", src: 'Ember (2026), European wholesale electricity prices; ECB HICP and reference rates; IRENA (2026c)', draw: 'price_lcoe' },
     { tab: 'new', kind: 'divider', id: 'new-mkt', label: 'Market and support', note: 'Whether a project recovers its cost depends on wholesale prices and support auctions.' },
-    { tab: 'new', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd'  , desc: 'Strike price and capacity awarded by round in the UK contracts for difference.' },
+    { tab: 'costs', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd'  , desc: 'Strike price and capacity awarded by round in the UK contracts for difference.' },
     { tab: 'system', kind: 'lead', id: 'sys-lead', text: 'Offshore wind generation depends on a small set of physical components: a foundation fixed to the seabed, a tower and rotor assembled above it, and a cable connecting the installation to the onshore grid. Water depth and ground conditions determine which foundation can be used, and that choice constrains the size of the turbine and the vessels required to install it.' },
     { tab: 'system', kind: 'machine', id: 'machine', span: 'full', title: 'Offshore turbine at full scale', unit: '15 MW class \u00b7 236 m rotor \u00b7 geometry in metres', src: 'Dimensions from the Vestas V236-15.0 MW product data. Power, thrust and tip speed are computed inside the model from a maximum power coefficient of 0.44.' },
     { tab: 'system', kind: 'divider', id: 'div-fl', label: 'Foundations and structures', note: 'Depth ranks first among the constraints on a foundation. In shallow water a single steel tube, a monopile, is driven into the ground; at greater depth a four-legged frame, a jacket, spreads the load across four points. Above roughly 60 m of water, floating platforms on chain moorings become the lower-cost option.' },
@@ -294,7 +288,7 @@
     { tab: 'new', id: 'dist', span: 'half', h: 'h360', title: "Distance to shore against project capacity, 2026 pipeline", unit: "km · capacity in MW · 100 MW and above", src: 'Natural Earth 1:10m land polygons; Global Wind Power Tracker, February 2026; distances above 200 km not plotted', draw: 'dist'  , desc: 'Project capacity against distance to shore for phases of 100 MW and above.' },
     { tab: 'new', id: 'cf-fleet', span: 'half', h: 'h300', title: "Capacity factor of operating offshore wind, 2010 to 2025", unit: "% · capacity-weighted mean · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'cf-fleet' },
         { tab: 'new', id: 'depthbands', span: 'half', h: 'h300', title: "Water depth of fleet against pipeline, 2026", unit: "phases · 100 MW and above · 25 m bands", src: 'ETOPO1 relief sampled at each project coordinate; Global Wind Power Tracker, February 2026; 80 phases reading deeper than 300 m excluded as coordinate or bathymetry errors', draw: 'depthbands'  , desc: 'Phases counted in 25 m water depth bands, fleet against pipeline.' },
-    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
+    { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025, selected regions and markets", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
   ];
 
   /* ---------- derived claim helpers ---------- */
@@ -481,7 +475,7 @@
     'Bolivarian Republic of Venezuela': 'Venezuela', 'Cabo Verde': 'Cape Verde',
     'Kingdom of the Netherlands': 'Netherlands', 'Dominican Republic': 'Dominican Rep.',
     'Solomon Islands': 'Solomon Is.', 'Western Sahara': 'W. Sahara',
-    'Antigua and Barbuda': 'Antigua and Barb.', 'Chinese Taipei': 'Taiwan',
+    'Antigua and Barbuda': 'Antigua and Barb.',
   };
   const MAPVIEW = {
     potential: { label: 'Technical potential (GW)', unit: 'GW', short: 'Technical potential' },
@@ -874,7 +868,27 @@
   }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-  function shortName(s) { return String(s).replace('United Kingdom', 'UK').replace('United States', 'US').replace('Chinese Taipei', 'Taiwan').replace('Republic of Korea', 'Korea').replace('Russian Federation', 'Russia'); }
+
+  /* source lines: resolve a citation against the bibliography so the card
+     carries the full report title and a link to its landing page */
+  function srcHTML(text) {
+    const bib = (window.__DATA__ && window.__DATA__.sources) || [];
+    return String(text).split(';').map(part => {
+      const p = part.trim();
+      if (!p) return '';
+      let hit = null;
+      for (const b of bib) {
+        if (b.citation && (p === b.citation || p.indexOf(b.citation) === 0)) { if (!hit || b.citation.length > hit.citation.length) hit = b; }
+      }
+      if (!hit) return esc(p);
+      const rest = p.slice(hit.citation.length).replace(/^[,\s]+/, '');
+      const title = hit.title || '';
+      const linked = hit.url ? `<a href="${esc(hit.url)}" target="_blank" rel="noopener">${esc(title)}</a>` : esc(title);
+      const lead = rest && !title.toLowerCase().startsWith(rest.toLowerCase().slice(0, 12)) ? esc(rest) + ': ' : '';
+      return esc(hit.citation) + ': ' + lead + linked;
+    }).filter(Boolean).join('; ');
+  }
+  function shortName(s) { return String(s).replace('United Kingdom', 'UK').replace('United States', 'US').replace('Republic of Korea', 'Korea').replace('Russian Federation', 'Russia'); }
 
   reg('potregion', () => {
     const t = tokens(); const p = PALETTE();
@@ -1346,7 +1360,7 @@
           <div><dt>Rotor diameter</dt><dd>236 <i>m</i><span>three blades</span></div>
           <div><dt>Tip speed</dt><dd>77 <i>m/s</i><span>at rated output</span></div>
         </dl>
-        ${p.src ? `<p class="src"><b>Source:</b> ${esc(p.src)}</p>` : ''}`;
+        ${p.src ? `<p class="src"><b>Source:</b> ${srcHTML(p.src)}</p>` : ''}`;
       el.querySelector('.mach-run').addEventListener('click', () => {
         window.open('assets/machine/offshore-turbine.html?v=15', '_blank', 'noopener');
       });
@@ -1369,7 +1383,7 @@
       ${p.kind === 'svg' ? `<button class="zoom" data-zoom="${p.id}" aria-label="Enlarge drawing">Enlarge</button>` : ''}      ${p.mtext ? `<div class="mmob">${p.mtext}</div>` : ''}
 
       ${p.desc ? `<p class="cdesc">${esc(p.desc)}</p>` : ''}
-      ${p.src ? `<p class="src"><b>Source:</b> ${esc(p.src)}</p>` : ''}`;
+      ${p.src ? `<p class="src"><b>Source:</b> ${srcHTML(p.src)}</p>` : ''}`;
     return el;
   }
 
@@ -1427,10 +1441,7 @@
       seen.add(k); return true;
     }).map(s => `<div class="srcline"><span class="st">${esc(s.title || '')}</span><span class="sc">${esc(s.citation || '')}</span></div>`).join('');
     return `<div class="notes">
-      <div class="block">
-        <h3>How to read this page</h3>
-        <p>Capacity figures are cumulative installed capacity at the end of the year. Technical potential is the offshore wind resource that could be built with today's technology, before any economic or grid constraint. Cost figures are in 2025 prices and refer to projects commissioned in 2025 unless the panel says otherwise.</p>
-      </div>
+      
       <div class="block">
         <h3>Definitions</h3>
         <ul>
@@ -1446,7 +1457,7 @@
         <div class="srclist">${srcList}</div>
       </div>
       <div class="block">
-        <h3>Data quality</h3>
+        <h3>Data points</h3>
         <div class="kv-row"><span>Countries and areas in the potential dataset</span><span>${fmt(X.potential_countries)}</span></div>
         <div class="kv-row"><span>Sum of country potential</span><span>${fmt(Math.round(X.potential_total))} GW</span></div>
         <div class="kv-row"><span>Sum of regional potential, fixed plus floating</span><span>${fmt(X.potential_fixed + X.potential_floating)} GW</span></div>
