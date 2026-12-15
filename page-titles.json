@@ -1,8 +1,10 @@
 {
  "names": [
-  "Offshore Wind Dashboard"
+  "Offshore Wind Dashboard",
+  "Levelised Cost Simulation"
  ],
  "pages": {
-  "osw-dashboard": "Offshore Wind Dashboard"
+  "osw-dashboard": "Offshore Wind Dashboard",
+  "simulator": "Levelised Cost Simulation"
  }
 }

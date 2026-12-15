@@ -239,7 +239,7 @@
     /* costs */
     { tab: 'costs', kind: 'lead', id: 'costs-lead', text: 'Costs fell for a decade, then flattened as materials, vessels and financing tightened. Building cost, running cost and the price of money now explain most of the difference between markets.' },
     { tab: 'costs', kind: 'divider', id: 'cost-perf', label: 'Cost and performance', note: 'Installed cost, levelised price and capacity factor describe one project from three angles: what it costs to build, what it costs to produce, and how much it produces.' },
-    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity cost, 2010 to 2025", unit: "per kWh · real, 2025 US dollars · global and regional", src: 'IRENA (2026c)', draw: 'lcoe'  , desc: 'Levelised price per kWh, globally and by region, in real 2025 US dollars.' },
+    { tab: 'costs', id: 'lcoe', span: 'full', h: 'h330', title: "Levelised electricity price, 2010 to 2025", unit: "per kWh · real, 2025 US dollars · global and regional", src: 'IRENA (2026c)', draw: 'lcoe'  , desc: 'Levelised price per kWh, globally and by region, in real 2025 US dollars.' },
     { tab: 'costs', id: 'breakdown', span: 'third', h: 'h330', title: "Capital expenditure split by component, %", unit: "%", src: 'IRENA (2026c)', draw: 'breakdown'  },
     { tab: 'costs', id: 'tic', span: 'third', h: 'h300', title: "Installed capex, 2010 to 2025", unit: "per kW · real, 2025 US dollars · weighted average · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'tic'  , desc: 'Installed capex per kW, with the 5th to 95th percentile band.' },
     { tab: 'costs', id: 'cf', span: 'third', h: 'h300', title: "Capacity factor of new projects, 2010 to 2025, %", unit: "% · newly commissioned", src: 'IRENA (2026c)', draw: 'cf'  , desc: 'Capacity factor of newly commissioned projects.' },
@@ -255,7 +255,8 @@
     { tab: 'new', kind: 'divider', id: 'new-mkt', label: 'Market and support', note: 'Whether a project recovers its cost depends on wholesale prices and support auctions.' },
     { tab: 'costs', id: 'cfd', span: 'third', h: 'h360', title: "UK CfD strike price and capacity by round", unit: "GBP/MWh · capacity-weighted · offshore awards", src: 'Low Carbon Contracts Company, auction outcomes, allocation rounds 1 to 7; AR5 awarded no offshore capacity', draw: 'cfd'  , desc: 'Strike price and capacity awarded by round in the UK contracts for difference.' },
     { tab: 'system', kind: 'lead', id: 'sys-lead', text: 'Offshore wind generation depends on a small set of physical components: a foundation fixed to the seabed, a tower and rotor assembled above it, and a cable connecting the installation to the onshore grid. Water depth and ground conditions determine which foundation can be used, and that choice constrains the size of the turbine and the vessels required to install it.' },
-    { tab: 'system', kind: 'figure', id: 'system-figure', title: 'Offshore wind farm and its connection to shore', unit: 'Cutaway · turbines, offshore substation, export cable, landfall', img: 'assets/img/system_cutaway.webp', alt: 'Cutaway of an offshore wind farm: monopile turbines and a jacket-mounted offshore substation above the sea, array cables on rock berms joining them, and an export cable running along the seabed to a buried landfall at an onshore substation.', src: 'Concept illustration' },
+    { tab: 'system', kind: 'figure', span: 'half', id: 'system-figure', title: 'Offshore wind farm and its connection to shore', unit: 'Cutaway · turbines, offshore substation, export cable, landfall', img: 'assets/img/system_cutaway.webp', alt: 'Cutaway of an offshore wind farm: monopile turbines and a jacket-mounted offshore substation above the sea, array cables on rock berms joining them, and an export cable running along the seabed to a buried landfall at an onshore substation.', src: 'Concept illustration' },
+    { tab: 'system', kind: 'figure', span: 'half', id: 'system-floating', title: 'Floating wind farm and its moorings', unit: 'Cutaway · floating turbines, semisubmersible substation, mooring lines, subsea export cable', img: 'assets/img/system_floating.webp', alt: 'Cutaway of a floating offshore wind farm: white turbines on yellow semisubmersible platforms, a larger floating substation, mooring chains to the seabed, and cables with orange buoyancy modules curving along the ocean floor.', src: 'Concept illustration' },
     { tab: 'parked', kind: 'machine', id: 'machine', span: 'full', title: 'Offshore turbine at full scale', unit: '15 MW class \u00b7 236 m rotor \u00b7 geometry in metres', src: 'Dimensions from the Vestas V236-15.0 MW product data. Power, thrust and tip speed are computed inside the model from a maximum power coefficient of 0.44.' },
     { tab: 'system', kind: 'divider', id: 'div-fl', label: 'Foundations and structures', note: 'Depth ranks first among the constraints on a foundation. In shallow water a single steel tube, a monopile, is driven into the ground; at greater depth a four-legged frame, a jacket, spreads the load across four points. Above roughly 60 m of water, floating platforms on chain moorings become the lower-cost option.' },
     { tab: 'system', kind: 'svg', id: 'foundations', span: 'full', h: 'h400', title: "Foundation type and water depth", unit: "GW · operating fleet against pipeline · depth at site", src: 'Global Wind Power Tracker, February 2026; ETOPO1 relief sampled at each project coordinate. Foundation envelopes are typical industry ranges.', build: 'foundations'  },
@@ -1377,7 +1378,7 @@
     }
     if (p.kind === 'figure') {
       const el = document.createElement('article');
-      el.className = 'card full fig';
+      el.className = 'card ' + (p.span === 'half' ? 'half' : 'full') + ' fig';
       el.id = 'card-' + p.id;
       el.innerHTML = `<div class="hd"><h3>${esc(p.title)}</h3><p class="unit">${esc(p.unit)}</p></div>
         <figure><img src="${p.img}" alt="${esc(p.alt || '')}" loading="lazy" decoding="async"></figure>
@@ -2073,24 +2074,24 @@
     </div>
     <div class="sim-layout">
       <aside class="sim-rail">
-        <h2>Market</h2>
+        <div class="sim-sec">Market</div>
         <div class="sim-markets">${chips}</div>
-        <div class="sim-grp"><h2>Project</h2>
+        <div class="sim-grp"><div class="sim-sec">Project</div>
           ${simField('size', 'Capacity', 'MW', '1,000')}
           ${simField('life', 'Project life', 'years', '20')}
         </div>
-        <div class="sim-grp"><h2>Finance</h2>
+        <div class="sim-grp"><div class="sim-sec">Finance</div>
           ${simField('equity', 'Equity share', '%', '30.0', 1)}
           ${simField('infl', 'Inflation', '%', '4.33', 1)}
           ${simField('rate', 'Debt interest', '%', '8.10', 1)}
           ${simField('tax', 'Corporate tax', '%', '24.0')}
           ${simField('fit', 'Feed-in tariff', '$/MWh', '271')}
         </div>
-        <div class="sim-grp"><h2>Cost</h2>
+        <div class="sim-grp"><div class="sim-sec">Cost</div>
           ${simField('capex', 'CAPEX', '$/MW', '7,600,000')}
           ${simField('opex', 'OPEX', '$/MW·yr', '210,000', 1)}
         </div>
-        <div class="sim-grp"><h2>Resource</h2>
+        <div class="sim-grp"><div class="sim-sec">Resource</div>
           ${simField('cf', 'Capacity factor', '%', '45.0')}
           ${simField('k', 'Weibull shape', 'k', '2.33')}
           ${simField('c', 'Weibull scale', 'm/s', '11.24')}
@@ -2111,18 +2112,18 @@
           </div>
         </section>
         <section class="sim-card">
-          <h3>Distribution of levelised cost, 1,000 simulations</h3>
-          <p class="sim-unit">Levelised cost of electricity (USD/MWh) under the assumptions entered in the panel</p>
+          <h3>Distribution of levelised electricity price, 1,000 simulations</h3>
+          <p class="sim-unit">USD/MWh · under the assumptions entered in the panel</p>
           <div id="sim-hist" class="sim-plot"></div>
         </section>
         <section class="sim-card">
-          <h3>Weighted average cost of capital over the project life</h3>
-          <p class="sim-unit">Real weighted average cost of capital (%), median path and 5th to 95th percentile band</p>
+          <h3>Weighted average financing rate over the project life</h3>
+          <p class="sim-unit">Real, % · median path and 5th to 95th percentile band</p>
           <div id="sim-fan" class="sim-plot"></div>
         </section>
         <section class="sim-card">
-          <h3>Median levelised cost by market preset</h3>
-          <p class="sim-unit">Median levelised cost of electricity (USD/MWh) under each market preset, 150 simulations per market</p>
+          <h3>Median levelised electricity price by market preset</h3>
+          <p class="sim-unit">USD/MWh · 150 simulations per market</p>
           <div id="sim-mkt" class="sim-plot"></div>
         </section>
         <p class="sim-foot">Built on the MARINEWIND LCOE tool, University of York, Department of Economics and Related Studies.</p>
