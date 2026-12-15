@@ -225,11 +225,9 @@
     { tab: 'overview', id: 't-overview', span: 'third', h: 'hauto', title: "Headline measures and reference years", unit: "GW · TWh · MW · USD/kWh", src: 'IRENA (2026a); ESMAP (2021)', kind: 'summary' },
 
     /* resource */
-    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Technical potential by country", unit: "GW · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the technical potential of their waters.' },
-    { tab: 'parked', kind: 'lead', id: 'resource-lead', text: 'Technical potential counts capacity only in water within 200 km of shore, and only where wind averages more than 7 m/s at 100 m. ESMAP puts water shallower than 50 m in the fixed-bottom column and 50 to 1,000 m in the floating one. Of the 71 TW counted here, 51 TW sits past 50 m.' },
-    { tab: 'parked', id: 'map5', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map5', desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' },
-    { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW · World Bank regions", src: 'ESMAP (2021)', draw: 'potregion'  , desc: 'Technical potential by region, split between fixed and floating foundations.' },
-    { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: "Technical potential by country and area", unit: "GW · all entries", src: 'ESMAP (2021)', kind: 'table' },
+    { tab: 'resource', id: 'map2', span: 'full', h: 'hauto', title: "Technical potential by country", unit: "GW · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map2'  , desc: 'Countries shaded by the technical potential of their waters.' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },    { tab: 'parked', id: 'map5', span: 'full', h: 'hauto', title: "Floating share of technical potential by country", unit: "% · 2021 dataset", src: 'ESMAP (2021), Offshore wind technical potential. Sea depth bands: Natural Earth 10m bathymetry (public domain)', draw: 'map5', desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },
+    { tab: 'resource', id: 'potregion', span: 'half', h: 'h330', title: "Technical potential by region, fixed and floating", unit: "GW · World Bank regions", src: 'ESMAP (2021)', draw: 'potregion'  , desc: 'Technical potential by region, split between fixed and floating foundations.' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },
+    { tab: 'resource', id: 't-potential', span: 'full', h: 'hauto', title: "Technical potential by country and area", unit: "GW · all entries", src: 'ESMAP (2021)', kind: 'table' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },
 
     /* technology */
     { tab: 'technology', kind: 'divider', id: 'tech-dep', label: 'Deployment and scale', note: 'Capacity additions, average machine size and project size move together, and together they set the demand for vessels, blades and cable.' },
@@ -292,7 +290,7 @@
         { tab: 'new', id: 'depthbands', span: 'half', h: 'h300', title: "Water depth of fleet against pipeline, 2026", unit: "phases · 100 MW and above · 25 m bands", src: 'ETOPO1 relief sampled at each project coordinate; Global Wind Power Tracker, February 2026; 80 phases reading deeper than 300 m excluded as coordinate or bathymetry errors', draw: 'depthbands'  , desc: 'Phases counted in 25 m water depth bands, fleet against pipeline.' },
     { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025, selected regions and markets", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
     /* parked: removed in the DEV-1 review, kept for a decision */
-    { tab: 'parked', id: 'sids', span: 'half', h: 'h330', title: "Technical potential of small island states", unit: "GW · countries above 1 GW", src: 'ESMAP (2021)', draw: 'sids'  , desc: 'Small island states holding more than 1 GW of technical potential, all of it within their own waters.' },
+    { tab: 'parked', id: 'sids', span: 'half', h: 'h330', title: "Technical potential of small island states", unit: "GW · countries above 1 GW", src: 'ESMAP (2021)', draw: 'sids'  , desc: 'Small island states holding more than 1 GW of technical potential, all of it within their own waters.' , note: 'Technical potential here is water within 200 km of shore with winds above 7 m/s at 100 m. ESMAP counts fixed foundations below 50 m and floating from 50 to 1,000 m.' },
     { tab: 'parked', id: 'top10', span: 'half', h: 'h330', title: "Installed capacity and share by country, 2025", unit: "GW and % of world total", src: 'IRENA (2026b)', draw: 'top10'  , desc: 'Installed capacity and share of the world total by country.' },
     { tab: 'parked', id: 'cards-tech', span: 'half', h: 'hauto', title: "Designs and components in commercial use", unit: "Commercial deployment status", src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' }
   ];
@@ -1413,7 +1411,8 @@
       ${p.kind === 'svg' ? `<button class="zoom" data-zoom="${p.id}" aria-label="Enlarge drawing">Enlarge</button>` : ''}      ${p.mtext ? `<div class="mmob">${p.mtext}</div>` : ''}
 
       ${p.desc ? `<p class="cdesc">${esc(p.desc)}</p>` : ''}
-      ${p.src ? `<p class="src"><b>Source:</b> ${srcHTML(p.src)}</p>` : ''}`;
+      ${p.src ? `<p class="src"><b>Source:</b> ${srcHTML(p.src)}</p>` : ''}
+      ${p.note ? `<p class="cnote">${esc(p.note)}</p>` : ''}`;
     return el;
   }
 
