@@ -289,8 +289,11 @@
     { tab: 'new', id: 'cf-fleet', span: 'half', h: 'h300', title: "Capacity factor of operating offshore wind, 2010 to 2025", unit: "% · capacity-weighted mean · 5th to 95th percentile band", src: 'IRENA (2026c)', draw: 'cf-fleet' },
         { tab: 'new', id: 'depthbands', span: 'half', h: 'h300', title: "Water depth of fleet against pipeline, 2026", unit: "phases · 100 MW and above · 25 m bands", src: 'ETOPO1 relief sampled at each project coordinate; Global Wind Power Tracker, February 2026; 80 phases reading deeper than 300 m excluded as coordinate or bathymetry errors', draw: 'depthbands'  , desc: 'Phases counted in 25 m water depth bands, fleet against pipeline.' },
     { tab: 'costs', id: 't-market', span: 'two', h: 'hauto', title: "Installed capex by market, 2025, selected regions and markets", unit: "per kW · real, 2025 US dollars · weighted average", src: 'IRENA (2026c)', kind: 'table', table: 'market_2025' },
+    /* parked: removed in the DEV-1 review, kept for a decision */
+    { tab: 'parked', id: 'sids', span: 'half', h: 'h330', title: "Technical potential of small island states", unit: "GW · countries above 1 GW", src: 'ESMAP (2021)', draw: 'sids'  , desc: 'Small island states holding more than 1 GW of technical potential, all of it within their own waters.' },
+    { tab: 'parked', id: 'top10', span: 'half', h: 'h330', title: "Installed capacity and share by country, 2025", unit: "GW and % of world total", src: 'IRENA (2026b)', draw: 'top10'  , desc: 'Installed capacity and share of the world total by country.' },
+    { tab: 'parked', id: 'cards-tech', span: 'half', h: 'hauto', title: "Designs and components in commercial use", unit: "Commercial deployment status", src: 'IRENA (2026a)', kind: 'cards', cards: 'tech_cards' }
   ];
-
   /* ---------- derived claim helpers ---------- */
   function topRegion() { const r = [...S.regions].sort((a, b) => b[1] - a[1])[0]; return r[0]; }
   function topRegionShare() { const tot = S.regions.reduce((s, r) => s + (r[1] || 0), 0); return ((topRegionValue() / tot) * 100).toFixed(0); }
@@ -482,6 +485,14 @@
     floating: { label: 'Floating potential (GW)', unit: 'GW', short: 'Floating potential' },
     share: { label: 'Floating share of potential', unit: '%', short: 'Floating share' },
     capacity: { label: 'Installed capacity, 2025 (GW)', unit: 'GW', short: 'Installed capacity' },
+  };
+
+  /* what the card is showing, per dropdown choice */
+  const MAPVIEW_HEAD = {
+    potential: { title: 'Technical potential by country', desc: 'Countries shaded by the technical potential of their waters.' },
+    floating: { title: 'Floating technical potential by country', desc: 'Countries shaded by the part of their technical potential that needs floating turbines.' },
+    share: { title: 'Floating share of technical potential by country', desc: 'Countries shaded by the share of their technical potential that requires floating turbines, which rises with water depth.' },
+    capacity: { title: 'Installed offshore wind capacity by country, 2025', desc: 'Countries shaded by installed offshore wind capacity at the end of 2025.' },
   };
 
   async function ensureWorld() {
@@ -810,6 +821,22 @@
     if (m) m.classList.remove('open');
   }
 
+  function mapHead(hostId) {
+    const host = document.getElementById(hostId);
+    const card = host && host.closest('.card');
+    if (!card) return;
+    const m = (MAPS[hostId] || {}).metric;
+    const head = MAPVIEW_HEAD[m];
+    const view = MAPVIEW[m];
+    if (!head || !view) return;
+    const h3 = card.querySelector('.hd h3');
+    if (h3) h3.textContent = head.title;
+    const unit = card.querySelector('.hd .unit');
+    if (unit) unit.textContent = view.unit + ' · 2021 dataset';
+    const desc = card.querySelector('.cdesc');
+    if (desc) desc.textContent = head.desc;
+  }
+
   function drawMap(hostId) {
     hostId = hostId || 'map';
     const host = document.getElementById(hostId);
@@ -858,7 +885,7 @@
       ST.overlay && ST.overlay.setProps({ layers: deckLayersFor(hostId) });
     }
     const sel = document.getElementById('mapmetric-' + hostId);
-    if (sel) sel.addEventListener('change', e => { MAPS[hostId].metric = e.target.value; drawMap(hostId); });
+    if (sel) sel.addEventListener('change', e => { MAPS[hostId].metric = e.target.value; mapHead(hostId); drawMap(hostId); });
     host.querySelectorAll('.mapview').forEach(b => b.addEventListener('click', () => {
       host.querySelectorAll('.mapview').forEach(x => x.classList.toggle('on', x === b));
       MAPS[hostId].view = b.dataset.view;
@@ -1287,6 +1314,7 @@
     { id: 'new', label: 'New' },
     { id: 'sim', label: 'Simulator' },
     { id: 'data', label: 'Data' },
+    { id: 'parked', label: 'Temp' },
   ];
   let current = 'overview';
   if (typeof ensureWorld === 'function') ensureWorld(); // preload the world map
